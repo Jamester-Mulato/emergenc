@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EmergenC · Facility detail arrangements</title>
+<style>
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("fonts/PlusJakartaSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("fonts/PlusJakartaSans-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("fonts/PlusJakartaSans-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("fonts/PlusJakartaSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("fonts/PlusJakartaSans-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("fonts/Inter-Variable.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Material Icons";
+    src: url("fonts/MaterialIcons-Regular.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+  }
+
+  :root {
+    --emerald-950: #042616;
+    --emerald-900: #052f1c;
+    --emerald-800: #084326;
+    --emerald-700: #0a5b2f;
+    --emerald-600: #0e7a3e;
+    --emerald-500: #15984f;
+    --emerald-300: #7fd3a1;
+    --emerald-200: #b9e8ca;
+    --emerald-100: #dcf3e4;
+    --emerald-50: #f0faf3;
+    --mint: #eaf9f0;
+    --mint-deep: #d3f3df;
+    --bg: #f3f9f5;
+    --surface: #ffffff;
+    --surface-2: #f2faf5;
+    --ink: #122019;
+    --ink-2: #33463b;
+    --ink-soft: #4a6354;
+    --muted: #6b7b70;
+    --muted-soft: #9bb3a5;
+    --border: #e4efe8;
+    --border-strong: #cfe2d6;
+    --hairline: #edf5f0;
+    --lime: #c7f26a;
+    --lime-deep: #a3d84a;
+    --amber: #b45309;
+    --amber-800: #8a4b06;
+    --amber-soft: #fef3c7;
+    --red: #d92d20;
+    --red-soft: #fee4e2;
+    --blue: #1d4ed8;
+    --blue-800: #1e3a8a;
+    --blue-soft: #e4edff;
+    --violet: #6d28d9;
+    --violet-soft: #f5e8ff;
+    --radius-xl: 28px;
+    --radius-lg: 22px;
+    --radius-md: 18px;
+    --shadow-soft: 0 1px 3px rgba(11, 31, 20, 0.04), 0 8px 18px rgba(11, 31, 20, 0.07);
+    --shadow-panel: 0 2px 4px rgba(11, 31, 20, 0.04), 0 14px 32px rgba(11, 31, 20, 0.09);
+    --shadow-float: 0 6px 12px rgba(11, 31, 20, 0.06), 0 22px 50px rgba(11, 31, 20, 0.14);
+    --heading: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    padding: 24px 18px 34px;
+    font-family: var(--body);
+    color: var(--ink);
+    background:
+      radial-gradient(900px 520px at 8% -10%, rgba(21, 152, 79, 0.20), transparent 62%),
+      radial-gradient(760px 500px at 100% 4%, rgba(199, 242, 106, 0.24), transparent 58%),
+      radial-gradient(820px 620px at 50% 112%, rgba(56, 189, 248, 0.10), transparent 66%),
+      linear-gradient(180deg, #f7fbf8 0%, #edf7f1 55%, #e6f3eb 100%);
+    background-attachment: fixed;
+  }
+
+  button { font: inherit; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--emerald-500); outline-offset: 2px; }
+
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon.solid { fill: currentColor; stroke: none; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .page { width: min(100%, 1120px); margin: 0 auto; }
+
+  /* ---------------------------------------------------------------- top bar */
+  .proto-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 0 4px 20px;
+  }
+  .proto-brand { display: flex; align-items: center; gap: 11px; min-width: 250px; }
+  .proto-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    background: linear-gradient(145deg, var(--emerald-800), var(--emerald-600));
+    box-shadow: 0 10px 22px rgba(14, 122, 62, 0.24);
+    display: grid;
+    place-items: center;
+    color: var(--lime);
+  }
+  .proto-mark .icon { width: 22px; height: 22px; stroke-width: 2.2; }
+  .proto-title { display: grid; gap: 2px; }
+  .proto-title strong {
+    font-family: var(--heading);
+    font-size: 17px;
+    letter-spacing: -0.35px;
+    line-height: 1.2;
+  }
+  .proto-title span {
+    font-size: 10.5px;
+    letter-spacing: 0.75px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--emerald-700);
+  }
+
+  .seg {
+    display: inline-flex;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(14px);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button {
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  }
+  .seg button em {
+    font-style: normal;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    opacity: 0.55;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--emerald-800);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(8, 67, 38, 0.20);
+  }
+  .seg button[aria-pressed="true"] em { opacity: 0.7; }
+
+  .scope-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: -8px auto 16px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+    text-align: center;
+  }
+  .scope-note .icon { width: 13px; height: 13px; color: var(--emerald-600); flex: none; }
+  .scope-note strong { color: var(--ink-soft); font-weight: 700; }
+
+  /* ----------------------------------------------------------------- stage */
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+  .device {
+    position: relative;
+    width: min(100%, 432px);
+    padding: 9px;
+    border-radius: 52px;
+    background: linear-gradient(160deg, #0a2418 0%, #103a27 50%, #06170f 100%);
+    box-shadow:
+      0 2px 0 rgba(255, 255, 255, 0.10) inset,
+      0 32px 80px rgba(3, 20, 11, 0.32),
+      0 10px 28px rgba(3, 20, 11, 0.20);
+  }
+  .device::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 43px;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .screen {
+    position: relative;
+    height: min(830px, calc(100vh - 196px));
+    min-height: 700px;
+    border-radius: 43px;
+    overflow: hidden;
+    background:
+      radial-gradient(430px 300px at 8% 0%, rgba(199, 242, 106, 0.17), transparent 60%),
+      linear-gradient(180deg, #f8fdfa 0%, var(--bg) 34%, #eaf6ee 100%);
+    display: flex;
+    flex-direction: column;
+  }
+  .camera-dot {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    border-radius: 50%;
+    background: #071d12;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+    z-index: 9;
+  }
+
+  .statusbar {
+    flex: none;
+    height: 36px;
+    padding: 0 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    position: relative;
+    z-index: 8;
+  }
+  .status-icons { display: flex; align-items: center; gap: 5px; opacity: 0.88; }
+  .status-icons .bar { width: 3px; border-radius: 2px; background: currentColor; display: inline-block; }
+  .status-icons .bar:nth-child(1) { height: 4px; }
+  .status-icons .bar:nth-child(2) { height: 6px; }
+  .status-icons .bar:nth-child(3) { height: 8px; }
+  .status-icons .bar:nth-child(4) { height: 10px; opacity: 0.35; }
+  .status-icons .battery {
+    width: 19px;
+    height: 9px;
+    border: 1.4px solid currentColor;
+    border-radius: 3px;
+    margin-left: 3px;
+    position: relative;
+  }
+  .status-icons .battery::before {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    right: 5px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .status-icons .battery::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 2px;
+    width: 2px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 1px;
+  }
+
+  .screen-scroll {
+    position: relative;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 91, 47, 0.16) transparent;
+    padding-bottom: 34px;
+  }
+  .screen-scroll::-webkit-scrollbar { width: 4px; }
+  .screen-scroll::-webkit-scrollbar-thumb {
+    background: rgba(10, 91, 47, 0.16);
+    border-radius: 99px;
+  }
+
+  .view { display: none; padding: 2px 18px 0; }
+  .view.is-active { display: block; animation: viewIn 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --------------------------------------------------------------- header */
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 4px 0 13px;
+  }
+  .detail-copy { flex: 1; min-width: 0; padding-top: 1px; }
+  .eyebrow {
+    font-size: 10.5px;
+    line-height: 1.2;
+    letter-spacing: 1.35px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    text-transform: uppercase;
+  }
+  .detail-title {
+    margin: 3px 0 0;
+    font-family: var(--heading);
+    font-size: 20px;
+    line-height: 1.12;
+    letter-spacing: -0.55px;
+    font-weight: 800;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .detail-sub {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .head-actions { display: flex; align-items: center; gap: 7px; flex: none; padding-top: 2px; }
+  .icon-btn {
+    width: 39px;
+    height: 39px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: var(--shadow-soft);
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: transform 150ms ease, background 150ms ease;
+  }
+  .icon-btn:hover { background: #fff; transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn .icon { width: 17px; height: 17px; }
+  .icon-btn.back { background: rgba(255, 255, 255, 0.94); }
+  .icon-btn.is-saved {
+    background: var(--mint);
+    border-color: var(--emerald-200);
+    color: var(--emerald-700);
+  }
+  .icon-btn.is-saved .icon { fill: currentColor; }
+
+  /* ------------------------------------------------------------- section */
+  .section-title {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    margin: 20px 0 10px;
+  }
+  .section-title .copy { flex: 1; min-width: 0; }
+  .section-title h2 {
+    margin: 3px 0 0;
+    font-family: var(--heading);
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: -0.7px;
+    font-weight: 800;
+  }
+  .section-title p {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .section-title .trailing {
+    flex: none;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    padding: 5px 0 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .section-title .trailing .icon { width: 13px; height: 13px; }
+
+  /* ---------------------------------------------------------------- panels */
+  .panel {
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .type-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .type-label {
+    font-size: 10.5px;
+    letter-spacing: 1.15px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    text-transform: uppercase;
+  }
+  .lgu-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 99px;
+    background: var(--lime);
+    color: var(--emerald-900);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+  }
+  .lgu-pill .icon { width: 11px; height: 11px; stroke-width: 2.2; }
+  .open-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 99px;
+    background: var(--mint);
+    border: 1px solid var(--emerald-200);
+    color: var(--emerald-700);
+    padding: 4px 7px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .open-pill .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--emerald-500); }
+  .soft-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    color: var(--muted);
+    padding: 4px 7px;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+
+  /* ---------------------------------------------------------- identity */
+  .identity-panel { padding: 14px; }
+  .address {
+    margin: 9px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+  }
+  .status-row .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--muted-soft); }
+  .distance-row {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .distance-row strong {
+    font-family: var(--heading);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+  }
+  .distance-row .spacer { flex: 1; }
+  .distance-row .freshness {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--emerald-700);
+    font-weight: 600;
+  }
+  .distance-row .freshness .icon { width: 11px; height: 11px; }
+
+  /* -------------------------------------------------------- quick actions */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin-top: 11px;
+  }
+  .quick-btn {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 9px 4px 8px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+  .quick-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+  .quick-btn:active { transform: scale(0.97); }
+  .quick-btn .icon { width: 16px; height: 16px; color: var(--emerald-700); }
+  .quick-btn.primary {
+    background: linear-gradient(155deg, var(--emerald-900), var(--emerald-700));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 9px 19px rgba(10, 91, 47, 0.24);
+  }
+  .quick-btn.primary .icon { color: var(--lime); }
+  .quick-btn.saved { background: var(--mint); border-color: var(--emerald-200); color: var(--emerald-700); }
+  .quick-btn.saved .icon { fill: currentColor; }
+
+  /* ------------------------------------------------------- verification */
+  .verify-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, #f4fdf7, #eaf9f0);
+    border: 1px solid var(--emerald-200);
+    box-shadow: var(--shadow-soft);
+  }
+  .verify-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid rgba(10, 91, 47, 0.10);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-shadow: 0 4px 10px rgba(10, 91, 47, 0.06);
+  }
+  .verify-icon .icon { width: 18px; height: 18px; }
+  .verify-copy { flex: 1; min-width: 0; }
+  .verify-copy strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 13px;
+    letter-spacing: -0.2px;
+    line-height: 1.35;
+  }
+  .verify-copy span {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .verify-copy .source {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--emerald-700);
+    font-weight: 600;
+  }
+  .verify-copy .source .icon { width: 11px; height: 11px; }
+  .published-pill {
+    flex: none;
+    padding: 4px 7px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--emerald-200);
+    color: var(--emerald-700);
+    font-size: 9px;
+    letter-spacing: 0.4px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  /* ------------------------------------------------------------------ map */
+  .map-card,
+  .map-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-panel);
+    background: #e9f1e7;
+  }
+  .map-strip {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-soft);
+    background: #e9f1e7;
+  }
+  .map-hero > svg.map-svg { display: block; width: 100%; height: 300px; }
+  .map-card > svg.map-svg { display: block; width: 100%; height: 196px; }
+  .map-strip > svg.map-svg { display: block; width: 100%; height: 150px; }
+  .map-hero .map-svg,
+  .map-card .map-svg,
+  .map-strip .map-svg { pointer-events: none; }
+  .route-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .map-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .map-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(228, 239, 232, 0.95);
+    box-shadow: var(--shadow-soft);
+    color: var(--emerald-800);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+  }
+  .map-chip .icon { width: 12px; height: 12px; }
+  .map-chip.muted { color: var(--muted); letter-spacing: 0; text-transform: none; font-weight: 700; }
+  .map-top .spacer { flex: 1; }
+  .map-fab {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: var(--shadow-soft);
+    color: var(--emerald-800);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+  }
+  .map-fab .icon { width: 16px; height: 16px; }
+  .map-pin {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: var(--emerald-700);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 14px rgba(3, 20, 11, 0.28);
+    transform: translate(-50%, -50%);
+  }
+  .map-pin .icon { width: 14px; height: 14px; stroke-width: 2.2; }
+  .map-pin.hospital { background: var(--red); }
+  .map-pin.user {
+    background: #fff;
+    color: var(--emerald-700);
+    box-shadow: 0 0 0 6px rgba(199, 242, 106, 0.25), 0 6px 14px rgba(3, 20, 11, 0.22);
+  }
+  .map-pin.user::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--emerald-600);
+  }
+  .map-overlay {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 17px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-panel);
+  }
+  .map-overlay .copy { flex: 1; min-width: 0; }
+  .map-overlay .eyebrow { font-size: 9.5px; color: var(--emerald-700); letter-spacing: 0.9px; }
+  .map-overlay strong {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--heading);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .map-overlay .meta { display: block; margin-top: 1px; font-size: 10.5px; color: var(--muted); }
+  .map-overlay .btn { height: 34px; padding: 0 11px; flex: none; font-size: 11px; }
+  .map-shade {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 120px;
+    background: linear-gradient(180deg, rgba(4, 38, 22, 0) 0%, rgba(4, 38, 22, 0.40) 100%);
+    pointer-events: none;
+  }
+  .map-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    border-top: 1px solid var(--hairline);
+    background: #fff;
+  }
+  .map-foot strong {
+    font-family: var(--heading);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .map-foot span { font-size: 10.5px; color: var(--muted); }
+  .map-foot .spacer { flex: 1; }
+  .map-foot .open-pill { margin-left: auto; }
+
+  /* --------------------------------------------------------------- buttons */
+  .btn {
+    height: 39px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); }
+  .btn:active { transform: scale(0.98); }
+  .btn .icon { width: 14px; height: 14px; }
+  .btn.primary { background: var(--emerald-800); border-color: transparent; color: #fff; }
+  .btn.lime { background: var(--lime); border-color: transparent; color: var(--emerald-900); }
+  .btn.ghost { background: var(--surface-2); }
+  .btn.full { width: 100%; margin-top: 2px; }
+  .btn.big { height: 46px; border-radius: 14px; font-size: 12.5px; }
+  .btn.big .icon { width: 16px; height: 16px; }
+
+  /* ---------------------------------------------------------------- lists */
+  .list-panel { padding: 5px 13px; }
+  .list-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .list-row + .list-row { border-top: 1px solid var(--hairline); }
+  .row-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  .row-icon .icon { width: 18px; height: 18px; }
+  .row-copy { flex: 1; min-width: 0; }
+  .row-copy strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 12.5px;
+    line-height: 1.25;
+    letter-spacing: -0.15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-copy span { display: block; margin-top: 2px; font-size: 10.5px; color: var(--muted); }
+  .row-status {
+    flex: none;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+    background: var(--mint);
+    border: 1px solid var(--emerald-200);
+    border-radius: 99px;
+    padding: 3px 6px;
+  }
+  .row-status.limited {
+    background: var(--amber-soft);
+    border-color: #f3dba0;
+    color: var(--amber-800);
+  }
+  .row-confirm { display: block; margin-top: 2px; font-size: 9.5px; color: var(--muted-soft); }
+
+  .service-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .service-card {
+    padding: 11px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-soft);
+    min-width: 0;
+  }
+  .service-card.wide { grid-column: 1 / -1; }
+  .service-head { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  .service-head .row-icon { width: 29px; height: 29px; border-radius: 9px; }
+  .service-head .row-icon .icon { width: 15px; height: 15px; }
+  .service-head h3 {
+    margin: 0;
+    min-width: 0;
+    font-family: var(--heading);
+    font-size: 11.5px;
+    line-height: 1.2;
+    letter-spacing: -0.15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .service-card p { margin: 0; font-size: 10px; line-height: 1.4; color: var(--muted); }
+  .service-card .confirm { display: block; margin-top: 2px; font-size: 9px; color: var(--muted-soft); }
+  .service-card .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+    padding: 3px 6px;
+    border-radius: 99px;
+    background: var(--mint);
+    border: 1px solid var(--emerald-200);
+    color: var(--emerald-700);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .service-card .state.limited {
+    background: var(--amber-soft);
+    border-color: #f3dba0;
+    color: var(--amber-800);
+  }
+  .service-card .state .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  .row-action {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--mint);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+  }
+  .row-action .icon { width: 15px; height: 15px; }
+  .row-chev { color: var(--muted-soft); display: grid; place-items: center; flex: none; }
+  .row-chev .icon { width: 15px; height: 15px; }
+
+  .info-panel { padding: 3px 13px; }
+  .info-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; }
+  .info-row + .info-row { border-top: 1px solid var(--hairline); }
+  .info-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-top: 1px;
+  }
+  .info-icon .icon { width: 15px; height: 15px; }
+  .info-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .info-copy strong {
+    font-family: var(--heading);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+  }
+  .info-copy span { font-size: 10.5px; line-height: 1.4; color: var(--muted); }
+  .info-copy .positive { color: var(--emerald-700); font-weight: 700; }
+
+  /* -------------------------------------------------------------- trust */
+  .trust-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    color: #fff;
+    background:
+      radial-gradient(230px 180px at 94% 4%, rgba(199, 242, 106, 0.22), transparent 64%),
+      radial-gradient(220px 180px at 0% 112%, rgba(127, 211, 161, 0.14), transparent 64%),
+      linear-gradient(148deg, #052f1c 0%, #084326 46%, #0a5b2f 100%);
+    box-shadow: 0 18px 36px rgba(5, 47, 28, 0.26);
+  }
+  .trust-hero::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    right: -130px;
+    top: -140px;
+    border-radius: 50%;
+    border: 1px solid rgba(199, 242, 106, 0.16);
+    pointer-events: none;
+  }
+  .trust-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .trust-kicker {
+    font-size: 10.5px;
+    letter-spacing: 1.4px;
+    font-weight: 800;
+    color: var(--lime);
+    text-transform: uppercase;
+  }
+  .trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #eaffdc;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+  }
+  .trust-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+  .trust-main { position: relative; display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .trust-shield {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--lime);
+  }
+  .trust-shield .icon { width: 26px; height: 26px; }
+  .trust-copy { flex: 1; min-width: 0; }
+  .trust-copy h2 {
+    margin: 0;
+    font-family: var(--heading);
+    font-size: 21px;
+    line-height: 1.08;
+    letter-spacing: -0.7px;
+    font-weight: 800;
+  }
+  .trust-copy p {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #c9e2d5;
+  }
+  .trust-evidence {
+    position: relative;
+    display: grid;
+    gap: 7px;
+    margin-top: 13px;
+    padding: 10px 11px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.075);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .evidence-row { display: flex; align-items: flex-start; gap: 7px; font-size: 10.5px; line-height: 1.4; color: #d7ecdf; }
+  .evidence-row .icon { width: 12px; height: 12px; color: var(--lime); margin-top: 1px; }
+  .trust-foot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 11px;
+    font-size: 10px;
+    color: #c9e2d5;
+  }
+  .trust-foot .spacer { flex: 1; }
+  .trust-foot button {
+    border: 0;
+    background: transparent;
+    color: var(--lime);
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .trust-foot .icon { width: 12px; height: 12px; }
+
+  .snapshot-panel { padding: 14px; margin-top: 11px; }
+  .snapshot-status { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .snapshot-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 11px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .snapshot-metrics > div { text-align: center; }
+  .snapshot-metrics > div + div { border-left: 1px solid var(--hairline); }
+  .snapshot-metrics strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.45px;
+    line-height: 1;
+  }
+  .snapshot-metrics span { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); }
+
+  /* -------------------------------------------------------------- triage */
+  .triage-card {
+    position: relative;
+    overflow: hidden;
+    padding: 15px;
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(220px 160px at 100% 0%, rgba(199, 242, 106, 0.22), transparent 64%),
+      #fff;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-panel);
+  }
+  .triage-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .triage-top .lgu-mini {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    color: var(--emerald-700);
+    text-transform: uppercase;
+  }
+  .triage-top .lgu-mini .icon { width: 12px; height: 12px; }
+  .triage-card h2 {
+    margin: 11px 0 0;
+    font-family: var(--heading);
+    font-size: 23px;
+    line-height: 1.08;
+    letter-spacing: -0.75px;
+    font-weight: 800;
+  }
+  .triage-card > p { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+  .triage-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .triage-metrics > div { text-align: center; }
+  .triage-metrics > div + div { border-left: 1px solid var(--hairline); }
+  .triage-metrics strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 23px;
+    line-height: 1;
+    letter-spacing: -0.7px;
+    font-weight: 800;
+  }
+  .triage-metrics span { display: block; margin-top: 3px; font-size: 10px; color: var(--muted); }
+  .triage-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
+  .triage-secondary { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 10px; color: var(--muted); }
+  .triage-secondary button {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 99px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .triage-secondary button .icon { width: 12px; height: 12px; color: var(--emerald-700); }
+  .triage-secondary .spacer { flex: 1; }
+
+  .fact-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 10px;
+    padding: 11px 4px;
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
+  .fact { text-align: center; padding: 0 4px; }
+  .fact + .fact { border-left: 1px solid var(--hairline); }
+  .fact .icon-tile {
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 6px;
+  }
+  .fact .icon-tile .icon { width: 15px; height: 15px; }
+  .fact strong { display: block; font-family: var(--heading); font-size: 12.5px; font-weight: 800; letter-spacing: -0.15px; }
+  .fact span { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); }
+
+  .tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 9px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    font-size: 10.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(11, 31, 20, 0.03);
+  }
+  .tag .icon { width: 12px; height: 12px; color: var(--emerald-700); }
+  .tag.strong { background: var(--mint); border-color: var(--emerald-200); color: var(--emerald-800); }
+
+  /* -------------------------------------------------------------- timeline */
+  .timeline { padding: 4px 13px; }
+  .timeline-row { display: flex; gap: 10px; padding: 9px 0; }
+  .timeline-row + .timeline-row { border-top: 1px solid var(--hairline); }
+  .timeline-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(21, 152, 79, 0.12);
+    flex: none;
+    margin-top: 4px;
+  }
+  .timeline-dot.lime { background: var(--lime-deep); box-shadow: 0 0 0 3px rgba(199, 242, 106, 0.22); }
+  .timeline-dot.muted { background: var(--muted-soft); box-shadow: 0 0 0 3px rgba(155, 179, 165, 0.13); }
+  .timeline-copy { flex: 1; min-width: 0; }
+  .timeline-copy strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+  }
+  .timeline-copy span { display: block; margin-top: 2px; font-size: 10px; line-height: 1.4; color: var(--muted); }
+  .timeline-copy em {
+    font-style: normal;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--emerald-700);
+    margin-left: 5px;
+  }
+
+  .note-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 10px 11px;
+    border-radius: 14px;
+    background: var(--amber-soft);
+    border: 1px solid #f3dba0;
+    color: var(--amber-800);
+    font-size: 10.5px;
+    line-height: 1.45;
+    margin-top: 10px;
+  }
+  .note-box .icon { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+
+  /* ----------------------------------------------------------- live status */
+  .live-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    padding: 15px;
+    color: #fff;
+    background:
+      radial-gradient(220px 160px at 100% 0%, rgba(199, 242, 106, 0.16), transparent 62%),
+      linear-gradient(150deg, #042416 0%, #073a27 55%, #0a4b30 100%);
+    box-shadow: 0 15px 30px rgba(4, 36, 22, 0.24);
+    margin-top: 10px;
+  }
+  .live-top { display: flex; align-items: center; gap: 6px; }
+  .live-top .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px rgba(199, 242, 106, 0.16); }
+  .live-kicker {
+    flex: 1;
+    font-size: 10px;
+    letter-spacing: 1.1px;
+    font-weight: 800;
+    color: var(--lime);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-top .stamp { font-size: 10px; color: #c9e2d5; flex: none; }
+  .live-title {
+    margin: 7px 0 0;
+    font-family: var(--heading);
+    font-size: 20px;
+    line-height: 1.1;
+    letter-spacing: -0.6px;
+    font-weight: 800;
+  }
+  .live-note { margin: 4px 0 0; font-size: 10.5px; line-height: 1.45; color: #c9e2d5; }
+  .live-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 10px;
+    padding: 9px 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .live-stats > div { padding: 0 9px; }
+  .live-stats > div + div { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  .live-stats strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.25px;
+    line-height: 1.1;
+  }
+  .live-stats span { display: block; margin-top: 2px; font-size: 9.5px; color: #c9e2d5; }
+  .live-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 9px;
+    font-size: 10px;
+    line-height: 1.4;
+    color: #c9e2d5;
+  }
+  .live-foot .icon { width: 11px; height: 11px; color: var(--lime); margin-top: 1px; }
+
+  /* --------------------------------------------------------- public info */
+  .public-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .public-tile {
+    padding: 10px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+  }
+  .public-tile .tile-head { display: flex; align-items: center; gap: 4px; }
+  .public-tile .tile-head .icon { width: 11px; height: 11px; color: var(--emerald-700); }
+  .public-tile .tile-head span {
+    min-width: 0;
+    font-size: 9.5px;
+    letter-spacing: 0.4px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .public-tile p {
+    margin: 4px 0 0;
+    font-size: 10.5px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  /* ------------------------------------------------------- source rows */
+  .source-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 0 2px;
+    border-top: 1px solid var(--hairline);
+    margin-top: 2px;
+    color: var(--emerald-700);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .source-link .icon { width: 13px; height: 13px; margin-left: auto; }
+
+  /* ------------------------------------------------------ report / 911 */
+  .report-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px;
+    border-radius: 16px;
+    background: #fffdf7;
+    border: 1px solid #f3dba0;
+    margin-top: 10px;
+  }
+  .report-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--amber-soft);
+    color: var(--amber-800);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .report-icon .icon { width: 16px; height: 16px; }
+  .report-copy { flex: 1; min-width: 0; }
+  .report-copy strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+  }
+  .report-copy span { display: block; margin-top: 1px; font-size: 10px; line-height: 1.4; color: var(--muted); }
+  .report-btn {
+    flex: none;
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: 1px solid #f3dba0;
+    background: #fff;
+    color: var(--amber-800);
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .emergency-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px;
+    border-radius: 15px;
+    background: var(--red-soft);
+    border: 1px solid #f9c6c1;
+    margin-top: 8px;
+  }
+  .emergency-card > .icon { width: 17px; height: 17px; color: var(--red); flex: none; }
+  .emergency-card span { flex: 1; font-size: 11px; line-height: 1.4; font-weight: 600; color: var(--red); }
+  .emergency-card button {
+    flex: none;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .disclaimer {
+    margin: 10px 2px 0;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .route-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .route-links .btn { height: 33px; flex: 1; font-size: 10.5px; border-radius: 10px; }
+  .route-links .link {
+    border: 0;
+    background: transparent;
+    color: var(--emerald-700);
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .route-status {
+    margin: 5px 0 0;
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .home-indicator {
+    position: absolute;
+    left: 50%;
+    bottom: 7px;
+    width: 120px;
+    height: 4px;
+    margin-left: -60px;
+    border-radius: 99px;
+    background: rgba(18, 32, 25, 0.24);
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  /* -------------------------------------------------------------- caption */
+  .caption {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: min(100%, 640px);
+    min-height: 58px;
+    margin: 0 auto;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+  }
+  .caption-index {
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: var(--emerald-800);
+    color: var(--lime);
+    font-family: var(--heading);
+    font-size: 11px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .caption-copy strong {
+    display: block;
+    font-family: var(--heading);
+    font-size: 12.5px;
+    letter-spacing: -0.15px;
+  }
+  .caption-copy span {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .caption-hint {
+    margin-left: auto;
+    align-self: center;
+    flex: none;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--muted-soft);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 720px) {
+    body { padding: 16px 10px 26px; }
+    .proto-bar { justify-content: center; padding-bottom: 14px; }
+    .proto-brand { min-width: 0; }
+    .seg { width: 100%; }
+    .seg button { flex: 1; justify-content: center; padding: 9px 6px; font-size: 10.5px; }
+    .seg button em { display: none; }
+    .device { width: 100%; border-radius: 40px; padding: 7px; }
+    .screen { border-radius: 34px; height: min(760px, calc(100vh - 210px)); min-height: 560px; }
+    .caption { min-height: 0; }
+    .caption-hint { display: none; }
+    .view { padding-left: 15px; padding-right: 15px; }
+    .detail-title { font-size: 19px; }
+    .head-actions .icon-btn { width: 36px; height: 36px; }
+    .quick-grid { gap: 5px; }
+    .quick-btn { font-size: 9.5px; }
+  }
+  @media (max-width: 400px) {
+    .detail-title { font-size: 18px; }
+    .section-title h2 { font-size: 20px; }
+    .quick-btn { font-size: 9px; padding: 8px 2px 7px; }
+    .quick-btn .icon { width: 15px; height: 15px; }
+    .triage-card h2 { font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body data-view="record">
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 6v5.1c0 4.3-2.9 7.5-7 8.7-4.1-1.2-7-4.4-7-8.7V6l7-2.8Z"/>
+    <path d="m9 11.7 2.1 2.1 4-4"/>
+  </symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24">
+    <path d="M20 12H4M10 18l-6-6 6-6"/>
+  </symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24">
+    <path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4.1L6 20V5.5a1 1 0 0 1 1-1Z"/>
+  </symbol>
+  <symbol id="i-bookmark-fill" viewBox="0 0 24 24">
+    <path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-4.1L6 20V5.5a1 1 0 0 1 1-1Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <path d="M12 3v11M8 7l4-4 4 4"/>
+    <path d="M5 13v6.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13"/>
+  </symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <path d="M6.4 3.6 9 6.2 7.2 8a13.4 13.4 0 0 0 8.8 8.8l1.8-1.8 2.6 2.6-2.3 2.4a2 2 0 0 1-2.2.4A17.8 17.8 0 0 1 3.4 8.9a2 2 0 0 1 .4-2.2l2.6-3.1Z"/>
+  </symbol>
+  <symbol id="i-navigation" viewBox="0 0 24 24">
+    <path d="M12 3 20 21l-8-4-8 4L12 3Z"/>
+  </symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21s6.5-5.5 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15.5 12 21 12 21Z"/>
+    <circle cx="12" cy="10" r="2.3"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7.5V12l3 2"/>
+  </symbol>
+  <symbol id="i-hospital" viewBox="0 0 24 24">
+    <path d="M5 20V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5V20"/>
+    <path d="M3 20h18M12 9v5M9.5 11.5h5"/>
+  </symbol>
+  <symbol id="i-ambulance" viewBox="0 0 24 24">
+    <path d="M3 16.5V7h11v9.5M14 10h4l3 3.5v3h-7"/>
+    <path d="M3 16.5h2M9 16.5h5M17.5 16.5H21"/>
+    <circle cx="6" cy="17.5" r="1.6"/>
+    <circle cx="16.5" cy="17.5" r="1.6"/>
+    <path d="M8.5 9.5v4M6.5 11.5h4"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24">
+    <path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>
+    <path d="M8 12h8"/>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20s-7.5-4.7-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.3-7.5 10-7.5 10Z"/>
+  </symbol>
+  <symbol id="i-users" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.3a3 3 0 0 1 0 5.7M17 14.2a5.5 5.5 0 0 1 3.5 4.8"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="m5 12.5 4.5 4.5L19 7"/>
+  </symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24">
+    <path d="m9 5 7 7-7 7"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24">
+    <path d="M4 12h16M14 6l6 6-6 6"/>
+  </symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="6.5"/>
+    <circle cx="12" cy="12" r="2"/>
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+  </symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24">
+    <path d="M20 11a8 8 0 0 0-14.6-4M4 5v5h5M4 13a8 8 0 0 0 14.6 4M20 19v-5h-5"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M12 3.5 21 20H3L12 3.5Z"/>
+    <path d="M12 9.5v5M12 17.5v.2"/>
+  </symbol>
+  <symbol id="i-door" viewBox="0 0 24 24">
+    <path d="M5 20V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V20"/>
+    <path d="M3 20h18M15 12h.01"/>
+  </symbol>
+  <symbol id="i-document" viewBox="0 0 24 24">
+    <path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V3.5Z"/>
+    <path d="M14 3.5v4h4M9 12h6M9 15.5h6"/>
+  </symbol>
+
+  <symbol id="map-art" viewBox="0 0 400 300">
+    <rect width="400" height="300" fill="#edf3e9"/>
+    <path d="M0 0h112l-16 42 10 34-24 38 16 38-28 44 14 34-12 70H0Z" fill="#d8edf6"/>
+    <path d="M0 0h80l-6 26-34 12L8 22Z" fill="#e7f2e5"/>
+    <path d="M268 0h132v78l-44-10-30 18-38-26-30 12Z" fill="#e3efe1"/>
+    <path d="M250 214l36-18 42 12 34-10 38 22v80H224l-8-34 18-28Z" fill="#e6f1e3"/>
+    <g fill="#e0eade">
+      <rect x="128" y="42" width="46" height="24" rx="4"/>
+      <rect x="186" y="52" width="52" height="32" rx="4"/>
+      <rect x="248" y="94" width="58" height="26" rx="4"/>
+      <rect x="120" y="148" width="44" height="38" rx="4"/>
+      <rect x="180" y="162" width="62" height="26" rx="4"/>
+      <rect x="268" y="160" width="48" height="34" rx="4"/>
+      <rect x="128" y="220" width="54" height="32" rx="4"/>
+      <rect x="206" y="234" width="42" height="28" rx="4"/>
+      <rect x="76" y="96" width="42" height="28" rx="4"/>
+    </g>
+    <g stroke="#ffffff" stroke-linecap="round" fill="none">
+      <path d="M96 -10c20 54 6 92 58 130s62 84 44 190" stroke-width="15"/>
+      <path d="M-10 110c62 16 82 2 128 34s76 28 122 18 92 10 170 0" stroke-width="13"/>
+      <path d="M244 -10c-8 58 18 74 8 118s-34 66-20 106 12 66 8 96" stroke-width="12"/>
+    </g>
+    <g stroke="#f3d489" stroke-linecap="round" fill="none">
+      <path d="M-10 110c62 16 82 2 128 34s76 28 122 18 92 10 170 0" stroke-width="9"/>
+      <path d="M96 -10c20 54 6 92 58 130s62 84 44 190" stroke-width="7"/>
+    </g>
+    <g stroke="#ffffff" stroke-linecap="round" fill="none" opacity="0.92">
+      <path d="M28 48c42 18 58 14 82 34M18 198c50 6 66 22 98 20M164 24c-6 42 10 52 4 86M190 260c12-38 4-54 18-86M286 30v58M318 104c-20 26-14 44-28 66M336 190c-22 16-24 38-34 62"/>
+    </g>
+    <text x="166" y="122" font-family="Inter, sans-serif" font-size="9" font-weight="800" letter-spacing="1.6" fill="#7b8d7f">POBLACION</text>
+    <text x="36" y="200" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#7f9b8b">Tolosa</text>
+    <text x="246" y="264" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#7f9b8b">Caraga State University</text>
+  </symbol>
+</svg>
+
+<div class="page">
+  <header class="proto-bar">
+    <div class="proto-brand">
+      <div class="proto-mark"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf86f;</text></svg></div>
+      <div class="proto-title">
+        <strong>Facility detail · four arrangements</strong>
+        <span>EmergenC · citizen app</span>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="Facility detail arrangement">
+      <button type="button" data-target="record" aria-pressed="true"><em>01</em> Record</button>
+      <button type="button" data-target="route" aria-pressed="false"><em>02</em> Route</button>
+      <button type="button" data-target="trust" aria-pressed="false"><em>03</em> Trust</button>
+      <button type="button" data-target="triage" aria-pressed="false"><em>04</em> Triage</button>
+    </div>
+  </header>
+
+  <p class="scope-note">
+    <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf636;</text></svg>
+    <span>Every published record section is included in all four. <strong>Only the hierarchy and emphasis change.</strong></span>
+  </p>
+
+  <div class="stage">
+    <div class="device">
+      <div class="camera-dot"></div>
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="status-icons" aria-hidden="true">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            <span class="battery"></span>
+          </div>
+        </div>
+
+        <main class="screen-scroll" id="scroll">
+
+          <!-- ==================================================== 01 · RECORD -->
+          <section class="view is-active" data-view="record" aria-label="Record arrangement">
+            <header class="detail-header">
+              <button class="icon-btn back" type="button" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf572;</text></svg></button>
+              <div class="detail-copy">
+                <div class="eyebrow">Facility record</div>
+                <h1 class="detail-title">Cabadbaran District Hospital</h1>
+                <p class="detail-sub">Hospital · Public · LGU-verified</p>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn is-saved" type="button" aria-label="Saved"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg></button>
+                <button class="icon-btn" type="button" aria-label="Share"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf826;</text></svg></button>
+              </div>
+            </header>
+
+            <div class="panel identity-panel">
+              <div class="type-row">
+                <span class="type-label">Hospital · Public</span>
+                <span class="lgu-pill" style="margin-left:auto"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg>LGU-verified</span>
+              </div>
+              <p class="address">A. Dagani Street, Poblacion 11, Cabadbaran · updated today at 11:58 AM</p>
+              <div class="status-row">
+                <span class="open-pill"><span class="dot"></span>Open now</span>
+                <span>Open 24/7</span>
+                <span class="dot-sep"></span>
+                <span>Emergency &amp; inpatient care</span>
+              </div>
+              <p class="route-status" style="margin-top:6px">Updated today at 11:58 AM by the Cabadbaran City Health Office</p>
+              <div class="distance-row">
+                <strong>1.9 km</strong><span>route</span>
+                <strong>7 min</strong><span>drive</span>
+                <span class="spacer"></span>
+                <span class="freshness"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg>11:58 AM</span>
+              </div>
+              <div class="quick-grid">
+                <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg>Call</button>
+                <button class="quick-btn primary" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Navigate</button>
+                <button class="quick-btn saved" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg>Saved</button>
+                <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016a;</text></svg>Share</button>
+              </div>
+            </div>
+
+            <div class="live-card">
+              <div class="live-top">
+                <span class="dot"></span>
+                <span class="live-kicker">Live hospital status</span>
+                <span class="stamp">today at 11:58 AM</span>
+              </div>
+              <h2 class="live-title">Open · emergency care available</h2>
+              <p class="live-note">No diversion reported. On-duty desk: +63 85 343 1000</p>
+              <div class="live-stats">
+                <div><strong>2</strong><span>ER beds</span></div>
+                <div><strong>0</strong><span>Diversions</span></div>
+                <div><strong>24/7</strong><span>ER coverage</span></div>
+              </div>
+              <div class="live-foot">
+                <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg>
+                <span>Field-confirmed by the City Health Office · today at 11:58 AM</span>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Trust &amp; audit</div>
+                <h2>Verified by the LGU</h2>
+                <p>The field evidence behind this published record.</p>
+              </div>
+            </div>
+            <div class="verify-panel">
+              <div class="verify-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg></div>
+              <div class="verify-copy">
+                <strong>Field visit today at 11:58 AM</strong>
+                <span>Pin, services and contacts confirmed on site by the city health office.</span>
+                <div class="source"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>Cabadbaran City Health Office · v7</div>
+              </div>
+              <span class="published-pill">Published</span>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Getting there</div>
+                <h2>Route &amp; entrance</h2>
+                <p>Live route from your pin to the emergency room.</p>
+              </div>
+              <span class="trailing">Navigate <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></span>
+            </div>
+            <div class="map-card">
+              <svg class="map-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-art"/></svg>
+              <svg class="route-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <path d="M124 234C156 218 148 190 186 172S216 130 228 99" fill="none" stroke="#0a5b2f" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <div class="map-top">
+                <span class="map-chip"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>LGU-plotted pin</span>
+                <span class="spacer"></span>
+                <span class="map-chip muted"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7b6;</text></svg>8 m accuracy</span>
+              </div>
+              <span class="map-pin user" style="left:31%;top:78%" aria-hidden="true"></span>
+              <span class="map-pin hospital" style="left:57%;top:33%" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf86f;</text></svg></span>
+              <div class="map-overlay">
+                <div class="copy">
+                  <span class="eyebrow">Arrival</span>
+                  <strong>Emergency Room · A. Dagani St.</strong>
+                  <span class="meta">1.9 km · 7 min drive · open now</span>
+                </div>
+                <button class="btn lime" type="button">Go</button>
+              </div>
+              <div class="map-foot">
+                <strong>1.9 km</strong><span>route</span>
+                <strong>7 min</strong><span>drive</span>
+                <span class="open-pill"><span class="dot"></span>Open now</span>
+              </div>
+              <div style="padding:9px 13px 12px;background:#fff">
+                <p class="route-status"><strong>Entrance:</strong> Emergency Room, A. Dagani Street, Poblacion 11</p>
+                <p class="route-status">Live Mapbox route from your current position.</p>
+                <div class="route-links">
+                  <button class="btn ghost" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Route preview</button>
+                  <button class="link" type="button">Open directions →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Care capabilities</div>
+                <h2>Services</h2>
+                <p>Each service carries its own LGU confirmation.</p>
+              </div>
+              <span class="trailing">5 listed</span>
+            </div>
+            <div class="panel list-panel">
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Emergency</strong>
+                  <span>Adult and pediatric triage · 24/7 · ER entrance</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5b4;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Hospital care</strong>
+                  <span>Ward and private rooms · referral may be required</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012f;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Laboratory</strong>
+                  <span>CBC, urinalysis and blood chemistry · same-day results</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf6ce;</text></svg></div>
+                <div class="row-copy">
+                  <strong>X-Ray</strong>
+                  <span>Walk-in imaging during facility hours · bring previous films</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status limited">Limited</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--violet-soft);color:var(--violet)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf738;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Maternity</strong>
+                  <span>Prenatal, delivery and postpartum · call ahead for transfer</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Operations</div>
+                <h2>Hours &amp; contact</h2>
+                <p>Published hours and verified desk numbers.</p>
+              </div>
+            </div>
+            <div class="panel info-panel">
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg></div>
+                <div class="info-copy"><strong>Hours</strong><span>Open 24 hours · every day</span><span class="positive">No holiday closure reported</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                <div class="info-copy"><strong>Emergency room</strong><span>Open 24/7</span><span class="positive">Open now</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="info-copy"><strong>Verified contact</strong><span>+63 85 343 1000</span><span class="positive">Confirmed by the LGU</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="info-copy"><strong>Field visit</strong><span>Field visit today at 11:58 AM</span><span>Cabadbaran City Health Office · sample record</span></div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Navigation layer</div>
+                <h2>Public information</h2>
+                <p>Maintained by the LGU for navigation and care decisions.</p>
+              </div>
+            </div>
+            <div class="public-grid">
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf520;</text></svg><span>PhilHealth</span></div>
+                <p>Accepted for inpatient and ER stabilization</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg><span>Requirements</span></div>
+                <p>Valid ID · referral if transferring · PhilHealth number</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf51b;</text></svg><span>Accessibility</span></div>
+                <p>Wheelchair ramp at entrance · assisted entry available</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf876;</text></svg><span>Parking &amp; drop-off</span></div>
+                <p>On-site slots · ER drop-off beside the red sign</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg><span>Visiting hours</span></div>
+                <p>9:00–11:00 AM · 3:00–5:00 PM daily</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf55e;</text></svg><span>Referral</span></div>
+                <p>Call the ER desk before transfer · no online referral yet</p>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Trust &amp; audit</div>
+                <h2>Where this came from</h2>
+                <p>The field evidence behind this published record.</p>
+              </div>
+              <span class="trailing">v7</span>
+            </div>
+            <div class="panel list-panel">
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="row-copy"><strong>LGU field survey</strong><span>Cabadbaran City Health Office · today at 11:58 AM</span></div>
+                <span class="row-badge">Primary</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="row-copy"><strong>Phone confirmation</strong><span>+63 85 343 1000 · today at 09:10</span></div>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--amber-soft);color:var(--amber-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg></div>
+                <div class="row-copy"><strong>Official facility document</strong><span>Service list and PhilHealth accreditation · 12 Nov 2026</span></div>
+              </div>
+              <div class="source-link">View full audit trail <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></div>
+            </div>
+
+            <div class="report-card">
+              <div class="report-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf00ff;</text></svg></div>
+              <div class="report-copy">
+                <strong>See something outdated?</strong>
+                <span>Send a correction to the City Health Office for review.</span>
+              </div>
+              <button class="report-btn" type="button">Report</button>
+            </div>
+            <div class="emergency-card">
+              <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg>
+              <span>Life-threatening emergency? Call 911 instead of travelling.</span>
+              <button type="button">Call 911</button>
+            </div>
+            <p class="disclaimer">EmergenC supports 911 and never replaces it. For a life-threatening emergency, call 911. This record is maintained by the Cabadbaran City Health Office and cached for offline use.</p>
+          </section>
+
+          <!-- ===================================================== 02 · ROUTE -->
+          <section class="view" data-view="route" aria-label="Route arrangement">
+            <header class="detail-header">
+              <button class="icon-btn back" type="button" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf572;</text></svg></button>
+              <div class="detail-copy">
+                <div class="eyebrow">Facility record</div>
+                <h1 class="detail-title">Cabadbaran District Hospital</h1>
+                <p class="detail-sub">Hospital · Public · LGU-verified</p>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn is-saved" type="button" aria-label="Saved"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg></button>
+                <button class="icon-btn" type="button" aria-label="Share"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf826;</text></svg></button>
+              </div>
+            </header>
+
+            <div class="map-hero">
+              <svg class="map-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-art"/></svg>
+              <svg class="route-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <path d="M124 234C156 218 148 190 186 172S216 130 228 99" fill="none" stroke="#0a5b2f" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <div class="map-shade"></div>
+              <div class="map-top">
+                <span class="map-chip"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>LGU-plotted pin</span>
+                <span class="map-chip muted"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7b6;</text></svg>8 m accuracy</span>
+                <span class="spacer"></span>
+              </div>
+              <span class="map-pin user" style="left:31%;top:78%" aria-hidden="true"></span>
+              <span class="map-pin hospital" style="left:57%;top:33%" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf86f;</text></svg></span>
+              <div class="map-overlay">
+                <div class="copy">
+                  <span class="eyebrow">To the emergency room</span>
+                  <strong>1.9 km · 7 min drive</strong>
+                  <span class="meta">Open now · A. Dagani Street entrance</span>
+                </div>
+                <button class="btn lime" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Go</button>
+              </div>
+            </div>
+            <div class="route-links" style="margin-top:8px">
+              <button class="btn ghost" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Route preview</button>
+              <button class="link" type="button">Open directions →</button>
+            </div>
+            <p class="route-status"><strong>Entrance:</strong> Emergency Room, A. Dagani Street, Poblacion 11 · Live Mapbox route from your current position.</p>
+
+            <div class="quick-grid">
+              <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg>Call</button>
+              <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg>Saved</button>
+              <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016a;</text></svg>Share</button>
+              <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg>Hours</button>
+            </div>
+
+            <div class="verify-panel" style="margin-top:10px">
+              <div class="verify-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg></div>
+              <div class="verify-copy">
+                <strong>Verified by the LGU</strong>
+                <span>Field visit today at 11:58 AM · pin, services and contacts confirmed.</span>
+                <div class="source"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>Cabadbaran City Health Office</div>
+              </div>
+              <span class="published-pill">Published</span>
+            </div>
+            <p class="route-status">Updated today at 11:58 AM by the Cabadbaran City Health Office</p>
+
+            <div class="live-card">
+              <div class="live-top">
+                <span class="dot"></span>
+                <span class="live-kicker">Live hospital status</span>
+                <span class="stamp">today at 11:58 AM</span>
+              </div>
+              <h2 class="live-title">Open · emergency care available</h2>
+              <p class="live-note">No diversion reported. On-duty desk: +63 85 343 1000</p>
+              <div class="live-stats">
+                <div><strong>2</strong><span>ER beds</span></div>
+                <div><strong>0</strong><span>Diversions</span></div>
+                <div><strong>24/7</strong><span>ER coverage</span></div>
+              </div>
+              <div class="live-foot">
+                <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg>
+                <span>Field-confirmed by the City Health Office · today at 11:58 AM</span>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Status</div>
+                <h2>Open right now</h2>
+                <p>Emergency and inpatient care, 24 hours a day.</p>
+              </div>
+              <span class="trailing">Hospital · Public</span>
+            </div>
+            <div class="panel info-panel">
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg></div>
+                <div class="info-copy"><strong>Hours</strong><span>Open 24 hours · every day</span><span class="positive">No holiday closure reported</span></div>
+                <span class="open-pill"><span class="dot"></span>Open</span>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                <div class="info-copy"><strong>Emergency room</strong><span>Open 24/7 · ER driveway on A. Dagani Street</span><span class="positive">Open now</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="info-copy"><strong>Verified contact</strong><span>+63 85 343 1000</span><span class="positive">Confirmed by the LGU</span></div>
+                <button class="row-action" type="button" aria-label="Call hospital"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></button>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="info-copy"><strong>Field visit</strong><span>Field visit today at 11:58 AM</span><span>Cabadbaran City Health Office · sample record</span></div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Care capabilities</div>
+                <h2>What they can handle</h2>
+                <p>Confirmed services for this record.</p>
+              </div>
+              <span class="trailing">5</span>
+            </div>
+            <div class="service-grid">
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                  <h3>Emergency</h3>
+                </div>
+                <p>Adult and pediatric triage · 24/7 · ER entrance</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5b4;</text></svg></div>
+                  <h3>Hospital care</h3>
+                </div>
+                <p>Ward and private rooms · referral may be required</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012f;</text></svg></div>
+                  <h3>Laboratory</h3>
+                </div>
+                <p>CBC, urinalysis and blood chemistry · same-day results</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf6ce;</text></svg></div>
+                  <h3>X-Ray</h3>
+                </div>
+                <p>Walk-in imaging during facility hours · bring previous films</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state limited"><span class="dot"></span>Limited</span>
+              </article>
+              <article class="service-card wide">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--violet-soft);color:var(--violet)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf738;</text></svg></div>
+                  <h3>Maternity</h3>
+                </div>
+                <p>Prenatal, delivery and postpartum · call ahead for transfer</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Public information</div>
+                <h2>Before you arrive</h2>
+                <p>Requirements, access and practical notes from the LGU.</p>
+              </div>
+            </div>
+            <div class="public-grid">
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf520;</text></svg><span>PhilHealth</span></div>
+                <p>Accepted for inpatient and ER stabilization</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg><span>Requirements</span></div>
+                <p>Valid ID · referral if transferring · PhilHealth number</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf51b;</text></svg><span>Accessibility</span></div>
+                <p>Wheelchair ramp at entrance · assisted entry available</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf876;</text></svg><span>Parking &amp; drop-off</span></div>
+                <p>On-site slots · ER drop-off beside the red sign</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg><span>Visiting hours</span></div>
+                <p>9:00–11:00 AM · 3:00–5:00 PM daily</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf55e;</text></svg><span>Referral</span></div>
+                <p>Call the ER desk before transfer · no online referral yet</p>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Trust &amp; audit</div>
+                <h2>Where this came from</h2>
+                <p>The field evidence behind this published record.</p>
+              </div>
+              <span class="trailing">v7</span>
+            </div>
+            <div class="panel list-panel">
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="row-copy"><strong>LGU field survey</strong><span>Cabadbaran City Health Office · today at 11:58 AM</span></div>
+                <span class="row-badge">Primary</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="row-copy"><strong>Phone confirmation</strong><span>+63 85 343 1000 · today at 09:10</span></div>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--amber-soft);color:var(--amber-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg></div>
+                <div class="row-copy"><strong>Official facility document</strong><span>Service list and PhilHealth accreditation · 12 Nov 2026</span></div>
+              </div>
+              <div class="source-link">View full audit trail <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></div>
+            </div>
+
+            <div class="report-card">
+              <div class="report-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf00ff;</text></svg></div>
+              <div class="report-copy">
+                <strong>See something outdated?</strong>
+                <span>Send a correction to the City Health Office for review.</span>
+              </div>
+              <button class="report-btn" type="button">Report</button>
+            </div>
+            <div class="emergency-card">
+              <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg>
+              <span>Life-threatening emergency? Call 911 instead of travelling.</span>
+              <button type="button">Call 911</button>
+            </div>
+            <p class="disclaimer">EmergenC supports 911 and never replaces it. For a life-threatening emergency, call 911. This record is maintained by the Cabadbaran City Health Office and cached for offline use.</p>
+          </section>
+
+          <!-- ===================================================== 03 · TRUST -->
+          <section class="view" data-view="trust" aria-label="Trust arrangement">
+            <header class="detail-header">
+              <button class="icon-btn back" type="button" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf572;</text></svg></button>
+              <div class="detail-copy">
+                <div class="eyebrow">Facility record</div>
+                <h1 class="detail-title">Cabadbaran District Hospital</h1>
+                <p class="detail-sub">Hospital · Public · LGU-verified</p>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn is-saved" type="button" aria-label="Saved"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg></button>
+                <button class="icon-btn" type="button" aria-label="Share"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf826;</text></svg></button>
+              </div>
+            </header>
+
+            <div class="trust-hero">
+              <div class="trust-top">
+                <span class="trust-kicker">LGU verified</span>
+                <span class="trust-pill"><span class="dot"></span>Published</span>
+              </div>
+              <div class="trust-main">
+                <div class="trust-shield"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg></div>
+                <div class="trust-copy">
+                  <h2>Checked in person.</h2>
+                  <p>The pin, services and contacts were confirmed on site.</p>
+                </div>
+              </div>
+              <div class="trust-evidence">
+                <div class="evidence-row"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf636;</text></svg><span>Field visit today at 11:58 AM</span></div>
+                <div class="evidence-row"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf636;</text></svg><span>Emergency room and public entrance confirmed</span></div>
+                <div class="evidence-row"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf636;</text></svg><span>Cabadbaran City Health Office · v7</span></div>
+              </div>
+              <div class="trust-foot">
+                <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg>
+                Next review in 30 days
+                <span class="spacer"></span>
+                <button type="button">See audit <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></button>
+              </div>
+            </div>
+            <p class="route-status" style="margin-top:7px">Updated today at 11:58 AM by the Cabadbaran City Health Office</p>
+
+            <div class="panel snapshot-panel">
+              <div class="snapshot-status">
+                <span class="open-pill"><span class="dot"></span>Open now</span>
+                <span class="type-label">Hospital · Public</span>
+                <span class="soft-pill" style="margin-left:auto">24/7</span>
+              </div>
+              <div class="snapshot-metrics">
+                <div><strong>1.9 km</strong><span>route</span></div>
+                <div><strong>7 min</strong><span>drive</span></div>
+                <div><strong>8 m</strong><span>pin accuracy</span></div>
+              </div>
+              <div class="quick-grid">
+                <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg>Call</button>
+                <button class="quick-btn primary" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Navigate</button>
+                <button class="quick-btn saved" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg>Saved</button>
+                <button class="quick-btn" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016a;</text></svg>Share</button>
+              </div>
+            </div>
+
+            <div class="live-card">
+              <div class="live-top">
+                <span class="dot"></span>
+                <span class="live-kicker">Live hospital status</span>
+                <span class="stamp">today at 11:58 AM</span>
+              </div>
+              <h2 class="live-title">Open · emergency care available</h2>
+              <p class="live-note">No diversion reported. On-duty desk: +63 85 343 1000</p>
+              <div class="live-stats">
+                <div><strong>2</strong><span>ER beds</span></div>
+                <div><strong>0</strong><span>Diversions</span></div>
+                <div><strong>24/7</strong><span>ER coverage</span></div>
+              </div>
+              <div class="live-foot">
+                <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg>
+                <span>Field-confirmed by the City Health Office · today at 11:58 AM</span>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Care capabilities</div>
+                <h2>Services confirmed</h2>
+                <p>Every listed service has an LGU confirmation time.</p>
+              </div>
+              <span class="trailing">5</span>
+            </div>
+            <div class="panel list-panel">
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Emergency</strong>
+                  <span>Adult and pediatric triage · 24/7 · ER entrance</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5b4;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Hospital care</strong>
+                  <span>Ward and private rooms · referral may be required</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012f;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Laboratory</strong>
+                  <span>CBC, urinalysis and blood chemistry · same-day results</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf6ce;</text></svg></div>
+                <div class="row-copy">
+                  <strong>X-Ray</strong>
+                  <span>Walk-in imaging during facility hours · bring previous films</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status limited">Limited</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--violet-soft);color:var(--violet)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf738;</text></svg></div>
+                <div class="row-copy">
+                  <strong>Maternity</strong>
+                  <span>Prenatal, delivery and postpartum · call ahead for transfer</span>
+                  <span class="row-confirm">Confirmed today at 11:58 AM</span>
+                </div>
+                <span class="row-status">Available</span>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Operations</div>
+                <h2>Hours &amp; contact</h2>
+                <p>Verified desk information.</p>
+              </div>
+            </div>
+            <div class="panel info-panel">
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg></div>
+                <div class="info-copy"><strong>Hours</strong><span>Open 24 hours · every day</span><span class="positive">No holiday closure reported</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                <div class="info-copy"><strong>Emergency room</strong><span>Open 24/7 · ER driveway on A. Dagani Street</span><span class="positive">Open now</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="info-copy"><strong>Verified contact</strong><span>+63 85 343 1000</span><span class="positive">Confirmed by the LGU</span></div>
+                <button class="row-action" type="button" aria-label="Call hospital"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></button>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="info-copy"><strong>Field visit</strong><span>Field visit today at 11:58 AM</span><span>Cabadbaran City Health Office · sample record</span></div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Public information</div>
+                <h2>Before you arrive</h2>
+                <p>Requirements, access and practical notes from the LGU.</p>
+              </div>
+            </div>
+            <div class="public-grid">
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf520;</text></svg><span>PhilHealth</span></div>
+                <p>Accepted for inpatient and ER stabilization</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg><span>Requirements</span></div>
+                <p>Valid ID · referral if transferring · PhilHealth number</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf51b;</text></svg><span>Accessibility</span></div>
+                <p>Wheelchair ramp at entrance · assisted entry available</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf876;</text></svg><span>Parking &amp; drop-off</span></div>
+                <p>On-site slots · ER drop-off beside the red sign</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg><span>Visiting hours</span></div>
+                <p>9:00–11:00 AM · 3:00–5:00 PM daily</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf55e;</text></svg><span>Referral</span></div>
+                <p>Call the ER desk before transfer · no online referral yet</p>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Approach</div>
+                <h2>Route preview</h2>
+                <p>A short look at the last leg.</p>
+              </div>
+              <span class="trailing">Navigate <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></span>
+            </div>
+            <div class="map-strip">
+              <svg class="map-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-art"/></svg>
+              <svg class="route-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <path d="M124 234C156 218 148 190 186 172S216 130 228 99" fill="none" stroke="#0a5b2f" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <span class="map-pin user" style="left:31%;top:78%" aria-hidden="true"></span>
+              <span class="map-pin hospital" style="left:57%;top:33%" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf86f;</text></svg></span>
+              <div class="map-top">
+                <span class="map-chip"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>LGU pin · 1.9 km · 7 min</span>
+                <span class="spacer"></span>
+                <span class="map-chip muted"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7b6;</text></svg>8 m</span>
+              </div>
+            </div>
+            <div class="route-links" style="margin-top:8px">
+              <button class="btn ghost" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Route preview</button>
+              <button class="link" type="button">Open directions →</button>
+            </div>
+            <p class="route-status">Live Mapbox route from your current position.</p>
+            <div class="panel info-panel" style="margin-top:8px">
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg></div>
+                <div class="info-copy"><strong>Entrance note</strong><span>Main gate is on A. Dagani Street. Follow ER signs to the ambulance bay.</span></div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Trust &amp; audit</div>
+                <h2>Where this came from</h2>
+                <p>The field evidence behind this published record.</p>
+              </div>
+              <span class="trailing">v7</span>
+            </div>
+            <div class="panel list-panel">
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="row-copy"><strong>LGU field survey</strong><span>Cabadbaran City Health Office · today at 11:58 AM</span></div>
+                <span class="row-badge">Primary</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="row-copy"><strong>Phone confirmation</strong><span>+63 85 343 1000 · today at 09:10</span></div>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--amber-soft);color:var(--amber-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg></div>
+                <div class="row-copy"><strong>Official facility document</strong><span>Service list and PhilHealth accreditation · 12 Nov 2026</span></div>
+              </div>
+              <div class="source-link">View full audit trail <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></div>
+            </div>
+
+            <div class="report-card">
+              <div class="report-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf00ff;</text></svg></div>
+              <div class="report-copy">
+                <strong>See something outdated?</strong>
+                <span>Send a correction to the City Health Office for review.</span>
+              </div>
+              <button class="report-btn" type="button">Report</button>
+            </div>
+            <div class="emergency-card">
+              <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg>
+              <span>Life-threatening emergency? Call 911 instead of travelling.</span>
+              <button type="button">Call 911</button>
+            </div>
+            <p class="disclaimer">EmergenC supports 911 and never replaces it. For a life-threatening emergency, call 911. This record is maintained by the Cabadbaran City Health Office and cached for offline use.</p>
+          </section>
+
+          <!-- ==================================================== 04 · TRIAGE -->
+          <section class="view" data-view="triage" aria-label="Triage arrangement">
+            <header class="detail-header">
+              <button class="icon-btn back" type="button" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf572;</text></svg></button>
+              <div class="detail-copy">
+                <div class="eyebrow">Facility record</div>
+                <h1 class="detail-title">Cabadbaran District Hospital</h1>
+                <p class="detail-sub">Hospital · Public · LGU-verified</p>
+              </div>
+              <div class="head-actions">
+                <button class="icon-btn is-saved" type="button" aria-label="Saved"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg></button>
+                <button class="icon-btn" type="button" aria-label="Share"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf826;</text></svg></button>
+              </div>
+            </header>
+
+            <div class="triage-card">
+              <div class="triage-top">
+                <span class="open-pill"><span class="dot"></span>Open now · 24/7</span>
+                <span class="lgu-mini"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg>LGU verified</span>
+              </div>
+              <h2>Open · emergency care available</h2>
+              <p>Hospital · Public · A. Dagani Street, Poblacion 11</p>
+              <p class="route-status" style="color:var(--muted)">No diversion reported. On-duty desk: +63 85 343 1000</p>
+              <div class="triage-metrics">
+                <div><strong>1.9</strong><span>km route</span></div>
+                <div><strong>7</strong><span>min drive</span></div>
+                <div><strong>8</strong><span>m accuracy</span></div>
+              </div>
+              <div class="triage-actions">
+                <button class="btn primary big" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg>Call ER</button>
+                <button class="btn lime big" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Navigate</button>
+              </div>
+              <div class="triage-secondary">
+                <button type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5d1;</text></svg>Saved</button>
+                <button type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016a;</text></svg>Share</button>
+                <span class="spacer"></span>
+                Updated 11:58 AM
+              </div>
+            </div>
+
+            <div class="fact-strip">
+              <div class="fact">
+                <div class="icon-tile" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf86f;</text></svg></div>
+                <strong>2</strong><span>ER beds</span>
+              </div>
+              <div class="fact">
+                <div class="icon-tile" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg></div>
+                <strong>0</strong><span>Diversions</span>
+              </div>
+              <div class="fact">
+                <div class="icon-tile" style="background:var(--red-soft);color:var(--red)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg></div>
+                <strong>24/7</strong><span>ER coverage</span>
+              </div>
+            </div>
+            <p class="route-status">Field-confirmed by the City Health Office · today at 11:58 AM</p>
+
+            <div class="verify-panel" style="margin-top:9px">
+              <div class="verify-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg></div>
+              <div class="verify-copy">
+                <strong>Verified by the LGU</strong>
+                <span>Field visit today at 11:58 AM · pin, services and contacts confirmed.</span>
+                <div class="source"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>Cabadbaran City Health Office · v7</div>
+              </div>
+              <span class="published-pill">Published</span>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">What they can handle</div>
+                <h2>Services</h2>
+                <p>Confirmed capabilities for this visit.</p>
+              </div>
+              <span class="trailing">5 listed</span>
+            </div>
+            <div class="service-grid">
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                  <h3>Emergency</h3>
+                </div>
+                <p>Adult and pediatric triage · 24/7 · ER entrance</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf5b4;</text></svg></div>
+                  <h3>Hospital care</h3>
+                </div>
+                <p>Ward and private rooms · referral may be required</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012f;</text></svg></div>
+                  <h3>Laboratory</h3>
+                </div>
+                <p>CBC, urinalysis and blood chemistry · same-day results</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+              <article class="service-card">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf6ce;</text></svg></div>
+                  <h3>X-Ray</h3>
+                </div>
+                <p>Walk-in imaging during facility hours · bring previous films</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state limited"><span class="dot"></span>Limited</span>
+              </article>
+              <article class="service-card wide">
+                <div class="service-head">
+                  <div class="row-icon" style="background:var(--violet-soft);color:var(--violet)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf738;</text></svg></div>
+                  <h3>Maternity</h3>
+                </div>
+                <p>Prenatal, delivery and postpartum · call ahead for transfer</p>
+                <span class="confirm">Confirmed today at 11:58 AM</span>
+                <span class="state"><span class="dot"></span>Available</span>
+              </article>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Getting in</div>
+                <h2>Entrance &amp; hours</h2>
+                <p>Use the emergency driveway on A. Dagani Street.</p>
+              </div>
+            </div>
+            <div class="panel info-panel">
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg></div>
+                <div class="info-copy"><strong>Emergency Room entrance</strong><span>A. Dagani Street · Poblacion 11</span><span class="positive">Open now · ER driveway</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg></div>
+                <div class="info-copy"><strong>Hours</strong><span>Open 24 hours · every day</span><span class="positive">No holiday closure reported</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg></div>
+                <div class="info-copy"><strong>Emergency room</strong><span>Open 24/7</span><span class="positive">Open now</span></div>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="info-copy"><strong>Verified contact</strong><span>+63 85 343 1000</span><span class="positive">Confirmed by the LGU</span></div>
+                <button class="row-action" type="button" aria-label="Call hospital"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></button>
+              </div>
+              <div class="info-row">
+                <div class="info-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="info-copy"><strong>Field visit</strong><span>Field visit today at 11:58 AM</span><span>Cabadbaran City Health Office · sample record</span></div>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Public information</div>
+                <h2>Before you arrive</h2>
+                <p>Requirements, access and practical notes from the LGU.</p>
+              </div>
+            </div>
+            <div class="public-grid">
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf520;</text></svg><span>PhilHealth</span></div>
+                <p>Accepted for inpatient and ER stabilization</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg><span>Requirements</span></div>
+                <p>Valid ID · referral if transferring · PhilHealth number</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf51b;</text></svg><span>Accessibility</span></div>
+                <p>Wheelchair ramp at entrance · assisted entry available</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf876;</text></svg><span>Parking &amp; drop-off</span></div>
+                <p>On-site slots · ER drop-off beside the red sign</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf012b;</text></svg><span>Visiting hours</span></div>
+                <p>9:00–11:00 AM · 3:00–5:00 PM daily</p>
+              </div>
+              <div class="public-tile">
+                <div class="tile-head"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf55e;</text></svg><span>Referral</span></div>
+                <p>Call the ER desk before transfer · no online referral yet</p>
+              </div>
+            </div>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Approach</div>
+                <h2>Route preview</h2>
+                <p>Last leg from your pin.</p>
+              </div>
+              <span class="trailing">Navigate <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></span>
+            </div>
+            <div class="map-strip">
+              <svg class="map-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-art"/></svg>
+              <svg class="route-svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <path d="M124 234C156 218 148 190 186 172S216 130 228 99" fill="none" stroke="#0a5b2f" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <span class="map-pin user" style="left:31%;top:78%" aria-hidden="true"></span>
+              <span class="map-pin hospital" style="left:57%;top:33%" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf86f;</text></svg></span>
+              <div class="map-top">
+                <span class="map-chip"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf009b;</text></svg>LGU pin · 1.9 km · 7 min</span>
+                <span class="spacer"></span>
+                <span class="map-chip muted"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7b6;</text></svg>8 m</span>
+              </div>
+            </div>
+            <div class="route-links" style="margin-top:8px">
+              <button class="btn ghost" type="button"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf8f6;</text></svg>Route preview</button>
+              <button class="link" type="button">Open directions →</button>
+            </div>
+            <p class="route-status">Live Mapbox route from your current position.</p>
+
+            <div class="section-title">
+              <div class="copy">
+                <div class="eyebrow">Trust &amp; audit</div>
+                <h2>Verified record</h2>
+                <p>The field evidence behind this published record.</p>
+              </div>
+              <span class="trailing">v7</span>
+            </div>
+            <div class="verify-panel">
+              <div class="verify-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf016b;</text></svg></div>
+              <div class="verify-copy">
+                <strong>Field visit today at 11:58 AM</strong>
+                <span>Pin, services and contacts confirmed by the City Health Office.</span>
+                <div class="source"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf636;</text></svg>Published · next review in 30 days</div>
+              </div>
+            </div>
+            <div class="panel list-panel" style="margin-top:8px">
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--mint);color:var(--emerald-700)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf7c8;</text></svg></div>
+                <div class="row-copy"><strong>LGU field survey</strong><span>Cabadbaran City Health Office · today at 11:58 AM</span></div>
+                <span class="row-badge">Primary</span>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--blue-soft);color:var(--blue-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf608;</text></svg></div>
+                <div class="row-copy"><strong>Phone confirmation</strong><span>+63 85 343 1000 · today at 09:10</span></div>
+              </div>
+              <div class="list-row">
+                <div class="row-icon" style="background:var(--amber-soft);color:var(--amber-800)"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf69b;</text></svg></div>
+                <div class="row-copy"><strong>Official facility document</strong><span>Service list and PhilHealth accreditation · 12 Nov 2026</span></div>
+              </div>
+              <div class="source-link">View full audit trail <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf63b;</text></svg></div>
+            </div>
+
+            <div class="report-card">
+              <div class="report-icon"><svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf00ff;</text></svg></div>
+              <div class="report-copy">
+                <strong>See something outdated?</strong>
+                <span>Send a correction to the City Health Office for review.</span>
+              </div>
+              <button class="report-btn" type="button">Report</button>
+            </div>
+            <div class="emergency-card">
+              <svg class="icon" viewBox="0 0 24 24"><text x="12" y="23.5" text-anchor="middle" font-family="Material Icons" font-size="24" style="fill:currentColor;stroke:none">&#xf0313;</text></svg>
+              <span>Life-threatening emergency? Call 911 instead of travelling.</span>
+              <button type="button">Call 911</button>
+            </div>
+            <p class="disclaimer">EmergenC supports 911 and never replaces it. For a life-threatening emergency, call 911. This record is maintained by the Cabadbaran City Health Office and cached for offline use.</p>
+          </section>
+
+        </main>
+
+        <span class="home-indicator" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="caption" aria-live="polite">
+      <span class="caption-index" id="captionIndex">01</span>
+      <div class="caption-copy">
+        <strong id="captionTitle">Record-first</strong>
+        <span id="captionBody">The full LGU record reads like a Profile page: identity, verification, route, services and audit in one calm stack.</span>
+      </div>
+      <span class="caption-hint">Scroll · ← →</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const captions = {
+    record: {
+      index: "01",
+      title: "Record-first",
+      body: "The full LGU record reads like a Profile page: identity, verification, route, services and audit in one calm stack."
+    },
+    route: {
+      index: "02",
+      title: "Route-first",
+      body: "The map becomes the hero with live distance and one obvious Go action; verification and services follow underneath."
+    },
+    trust: {
+      index: "03",
+      title: "Trust-first",
+      body: "The LGU field visit leads the screen, then a compact snapshot and confirmed services make the record easy to believe."
+    },
+    triage: {
+      index: "04",
+      title: "Action-first",
+      body: "Open status, distance and the two calls that matter — Call ER and Navigate — sit above everything else."
+    }
+  };
+
+  const order = ["record", "route", "trust", "triage"];
+  const buttons = Array.from(document.querySelectorAll(".seg [data-target]"));
+  const views = Array.from(document.querySelectorAll(".view"));
+  const scroller = document.getElementById("scroll");
+  const captionIndex = document.getElementById("captionIndex");
+  const captionTitle = document.getElementById("captionTitle");
+  const captionBody = document.getElementById("captionBody");
+
+  function activate(target) {
+    if (!captions[target]) return;
+    views.forEach((view) => {
+      view.classList.toggle("is-active", view.dataset.view === target);
+    });
+    buttons.forEach((button) => {
+      button.setAttribute("aria-pressed", button.dataset.target === target);
+    });
+    const caption = captions[target];
+    captionIndex.textContent = caption.index;
+    captionTitle.textContent = caption.title;
+    captionBody.textContent = caption.body;
+    document.body.dataset.view = target;
+    scroller.scrollTop = 0;
+    history.replaceState(null, "", "#" + target);
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => activate(button.dataset.target));
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const current = document.body.dataset.view || "record";
+    const index = order.indexOf(current);
+    const next = event.key === "ArrowRight"
+      ? order[(index + 1) % order.length]
+      : order[(index - 1 + order.length) % order.length];
+    activate(next);
+  });
+
+  const initial = (location.hash || "").replace("#", "");
+  if (captions[initial]) activate(initial);
+</script>
+</body>
+</html>

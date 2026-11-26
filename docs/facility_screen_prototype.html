@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EmergenC · Facility record prototype</title>
+<style>
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../assets/fonts/PlusJakartaSans-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../assets/fonts/PlusJakartaSans-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../assets/fonts/PlusJakartaSans-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../assets/fonts/PlusJakartaSans-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("../assets/fonts/PlusJakartaSans-ExtraBold.ttf") format("truetype");
+    font-weight: 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("../assets/fonts/Inter-Variable.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  :root {
+    --emerald-950: #042616;
+    --emerald-900: #052f1c;
+    --emerald-800: #084326;
+    --emerald-700: #0a5b2f;
+    --emerald-600: #0e7a3e;
+    --emerald-500: #15984f;
+    --emerald-300: #7fd3a1;
+    --emerald-200: #b9e8ca;
+    --mint: #eaf9f0;
+    --mint-deep: #d3f3df;
+    --bg: #f3f9f5;
+    --surface: #ffffff;
+    --surface-2: #f2faf5;
+    --ink: #122019;
+    --ink-2: #33463b;
+    --ink-soft: #4a6354;
+    --muted: #6b7b70;
+    --muted-soft: #9bb3a5;
+    --border: #e4efe8;
+    --hairline: #edf5f0;
+    --lime: #c7f26a;
+    --lime-deep: #a3d84a;
+    --amber: #b45309;
+    --amber-800: #8a4b06;
+    --amber-soft: #fef3c7;
+    --red: #d92d20;
+    --red-soft: #fee4e2;
+    --blue: #1d4ed8;
+    --blue-soft: #e4edff;
+    --violet: #6d28d9;
+    --violet-soft: #f5e8ff;
+    --radius-xl: 28px;
+    --radius-lg: 24px;
+    --radius-md: 20px;
+    --shadow-soft: 0 1px 3px rgba(11, 31, 20, 0.04), 0 8px 18px rgba(11, 31, 20, 0.07);
+    --shadow-panel: 0 2px 4px rgba(11, 31, 20, 0.04), 0 14px 32px rgba(11, 31, 20, 0.09);
+    --shadow-float: 0 6px 12px rgba(11, 31, 20, 0.06), 0 22px 50px rgba(11, 31, 20, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    padding: 28px 18px 36px;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(21, 152, 79, 0.18), transparent 62%),
+      radial-gradient(700px 500px at 100% 10%, rgba(199, 242, 106, 0.22), transparent 58%),
+      radial-gradient(800px 600px at 50% 110%, rgba(56, 189, 248, 0.10), transparent 65%),
+      linear-gradient(180deg, #f7fbf8 0%, #edf7f1 55%, #e7f4ec 100%);
+    background-attachment: fixed;
+  }
+
+  button { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--emerald-500);
+    outline-offset: 2px;
+  }
+
+  .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon.solid { fill: currentColor; stroke: none; }
+
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .page {
+    width: min(100%, 1080px);
+    margin: 0 auto;
+  }
+
+  .proto-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 0 4px 18px;
+  }
+  .proto-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 220px;
+  }
+  .proto-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--emerald-800), var(--emerald-600));
+    box-shadow: 0 10px 22px rgba(14, 122, 62, 0.24);
+    display: grid;
+    place-items: center;
+    color: var(--lime);
+  }
+  .proto-mark .icon { width: 21px; height: 21px; stroke-width: 2.2; }
+  .proto-title { display: grid; gap: 2px; }
+  .proto-title strong {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+  }
+  .proto-title span {
+    font-size: 10.5px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--emerald-700);
+  }
+
+  .proto-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--emerald-800);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(8, 67, 38, 0.18);
+  }
+
+  .stage {
+    display: flex;
+    justify-content: center;
+  }
+
+  .device {
+    position: relative;
+    width: min(100%, 438px);
+    padding: 9px;
+    border-radius: 52px;
+    background: linear-gradient(160deg, #0a2418 0%, #103a27 50%, #06170f 100%);
+    box-shadow:
+      0 2px 0 rgba(255, 255, 255, 0.10) inset,
+      0 32px 80px rgba(3, 20, 11, 0.32),
+      0 10px 28px rgba(3, 20, 11, 0.20);
+  }
+  .device::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 43px;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .screen {
+    position: relative;
+    height: min(840px, calc(100vh - 155px));
+    min-height: 580px;
+    border-radius: 43px;
+    overflow: hidden;
+    background:
+      radial-gradient(420px 280px at 10% 0%, rgba(199, 242, 106, 0.16), transparent 60%),
+      linear-gradient(180deg, #f7fdf9 0%, var(--bg) 32%, #eaf6ee 100%);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen-scroll {
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(10, 91, 47, 0.18) transparent;
+    padding-bottom: 22px;
+  }
+  .screen-scroll::-webkit-scrollbar { width: 4px; }
+  .screen-scroll::-webkit-scrollbar-thumb {
+    background: rgba(10, 91, 47, 0.18);
+    border-radius: 99px;
+  }
+
+  .statusbar {
+    flex: none;
+    height: 34px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    position: relative;
+    z-index: 8;
+  }
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.9;
+  }
+  .status-icons .bar {
+    width: 3px;
+    border-radius: 2px;
+    background: currentColor;
+    display: inline-block;
+  }
+  .status-icons .bar:nth-child(1) { height: 4px; }
+  .status-icons .bar:nth-child(2) { height: 6px; }
+  .status-icons .bar:nth-child(3) { height: 8px; }
+  .status-icons .bar:nth-child(4) { height: 10px; opacity: 0.35; }
+  .status-icons .battery {
+    width: 19px;
+    height: 9px;
+    border: 1.4px solid currentColor;
+    border-radius: 3px;
+    margin-left: 3px;
+    position: relative;
+  }
+  .status-icons .battery::before {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    right: 5px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .status-icons .battery::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 2px;
+    width: 2px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .camera-dot {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    border-radius: 50%;
+    background: #071d12;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+    z-index: 9;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px 9px;
+    background: linear-gradient(180deg, rgba(249, 255, 251, 0.96) 30%, rgba(249, 255, 251, 0.00) 100%);
+    backdrop-filter: blur(14px);
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: var(--shadow-soft);
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: transform 150ms ease, background 150ms ease;
+  }
+  .icon-btn:hover { background: #fff; transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.96); }
+  .topbar-label {
+    flex: 1;
+    display: grid;
+    gap: 1px;
+    padding-left: 2px;
+  }
+  .topbar-label span {
+    font-size: 7.5px;
+    letter-spacing: 1.25px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    text-transform: uppercase;
+  }
+  .topbar-label strong {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 12.5px;
+    letter-spacing: -0.15px;
+    color: var(--ink);
+  }
+  .icon-btn.is-saved {
+    background: var(--mint);
+    border-color: var(--emerald-200);
+    color: var(--emerald-700);
+  }
+  .icon-btn.is-saved .icon { fill: currentColor; }
+
+  .content { padding: 0 16px; }
+
+  .hero {
+    padding: 4px 4px 0;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .kicker {
+    font-size: 8px;
+    letter-spacing: 1.4px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    text-transform: uppercase;
+  }
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 99px;
+    font-size: 7.5px;
+    letter-spacing: 0.7px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .role-badge .icon { width: 10px; height: 10px; }
+  .role-citizen {
+    background: var(--lime);
+    color: var(--emerald-900);
+  }
+  .role-lgu {
+    display: none;
+    background: var(--amber-soft);
+    color: var(--amber-800);
+    border: 1px solid #f3dba0;
+  }
+  body[data-mode="lgu"] .role-citizen { display: none; }
+  body[data-mode="lgu"] .role-lgu { display: inline-flex; }
+
+  h1 {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 30px;
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -1.1px;
+    color: var(--ink);
+  }
+  .address {
+    margin: 6px 0 0;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+    font-size: 9.5px;
+    color: var(--ink-soft);
+  }
+  .hero-meta strong { color: var(--emerald-700); font-weight: 700; }
+  .dot-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--muted-soft);
+    margin: 0 1px;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(21, 152, 79, 0.12);
+    flex: none;
+  }
+  .status-dot.closed { background: var(--amber); box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12); }
+  .status-dot.pending { background: var(--amber); box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12); }
+
+  .freshness {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 9px;
+    font-size: 8.5px;
+    color: var(--muted);
+  }
+  .freshness .icon { width: 11px; height: 11px; color: var(--emerald-600); }
+  .freshness strong { color: var(--ink-soft); font-weight: 700; }
+
+  .verify {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 13px 0 0;
+    padding: 11px 12px;
+    border-radius: 17px;
+    background: linear-gradient(135deg, #f3fdf6, #eaf9f0);
+    border: 1px solid var(--emerald-200);
+  }
+  .verify.pending {
+    background: linear-gradient(135deg, #fffaf0, #fef3c7);
+    border-color: #f3dba0;
+  }
+  .verify-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: #fff;
+    border: 1px solid rgba(10, 91, 47, 0.10);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-shadow: 0 4px 10px rgba(10, 91, 47, 0.06);
+  }
+  .verify.pending .verify-icon { color: var(--amber-800); border-color: #f3dba0; }
+  .verify-copy { flex: 1; display: grid; gap: 2px; min-width: 0; }
+  .verify-copy strong {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: -0.15px;
+  }
+  .verify-copy span {
+    font-size: 8.5px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .verify-pill {
+    flex: none;
+    padding: 4px 7px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--emerald-200);
+    color: var(--emerald-700);
+    font-size: 7px;
+    letter-spacing: 0.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .verify.pending .verify-pill {
+    color: var(--amber-800);
+    border-color: #f3dba0;
+  }
+
+  .pending-banner {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 9px;
+    padding: 10px 11px;
+    border-radius: 14px;
+    background: #fff8ea;
+    border: 1px solid #f3dba0;
+    color: var(--amber-800);
+    font-size: 8.5px;
+    line-height: 1.45;
+  }
+  .pending-banner .icon { width: 15px; height: 15px; margin-top: 1px; flex: none; }
+  .pending-banner strong { display: block; font-size: 9px; margin-bottom: 1px; }
+  body[data-plot="pending"] .pending-banner { display: flex; }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin: 12px 0 0;
+  }
+  .quick {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 16px;
+    padding: 10px 4px 8px;
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+  }
+  .quick:hover { transform: translateY(-1px); box-shadow: var(--shadow-panel); }
+  .quick:active { transform: scale(0.975); }
+  .quick .icon { width: 17px; height: 17px; color: var(--emerald-700); }
+  .quick span { font-size: 8px; font-weight: 700; color: var(--ink-soft); }
+  .quick.primary {
+    background: linear-gradient(155deg, var(--emerald-900), var(--emerald-700));
+    border-color: transparent;
+    box-shadow: 0 10px 22px rgba(10, 91, 47, 0.22);
+  }
+  .quick.primary .icon { color: var(--lime); }
+  .quick.primary span { color: #fff; }
+  .quick.is-saved { background: var(--mint); border-color: var(--emerald-200); }
+  .quick.is-saved .icon { fill: currentColor; }
+  body[data-plot="pending"] .quick.primary {
+    background: #eef3ef;
+    box-shadow: none;
+    border-color: var(--border);
+  }
+  body[data-plot="pending"] .quick.primary .icon,
+  body[data-plot="pending"] .quick.primary span { color: var(--muted); }
+  body[data-plot="pending"] [data-dirs] { opacity: 0.48; }
+
+  .lgu-panel {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #fffdf5, #fff8e8);
+    border: 1px solid #f3dba0;
+    box-shadow: var(--shadow-soft);
+  }
+  body[data-mode="lgu"] .lgu-panel { display: block; }
+  .lgu-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--amber-800);
+  }
+  .lgu-head .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+  }
+  .lgu-head span:last-child {
+    margin-left: auto;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+  }
+  .lgu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 9px;
+  }
+  .lgu-grid label {
+    display: grid;
+    gap: 3px;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lgu-grid input {
+    border: 1px solid #ead9ae;
+    background: #fff;
+    border-radius: 9px;
+    padding: 8px 9px;
+    font-size: 10px;
+    color: var(--ink);
+    min-width: 0;
+  }
+  .lgu-label {
+    margin: 11px 0 5px;
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lgu-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .lgu-chip {
+    border: 1px solid #ead9ae;
+    background: #fff;
+    color: var(--muted);
+    border-radius: 99px;
+    padding: 5px 8px;
+    font-size: 7.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lgu-chip.on {
+    background: var(--emerald-800);
+    border-color: var(--emerald-800);
+    color: #fff;
+  }
+  .lgu-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .lgu-note {
+    display: flex;
+    gap: 5px;
+    margin: 8px 0 0;
+    font-size: 7.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .lgu-note .icon { width: 11px; height: 11px; margin-top: 1px; flex: none; color: var(--amber-800); }
+
+  .section {
+    margin-top: 11px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(160deg, #ffffff, #fbfefc);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--shadow-soft);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .section-head .count {
+    margin-left: auto;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.45px;
+    text-transform: uppercase;
+    color: var(--emerald-700);
+    background: var(--mint);
+    border: 1px solid var(--emerald-200);
+    border-radius: 99px;
+    padding: 3px 6px;
+  }
+  .section-sub {
+    margin: 0 0 9px;
+    font-size: 8.5px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .map-card {
+    margin-top: 11px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .map-wrap { position: relative; }
+  .map-wrap svg { display: block; width: 100%; height: 205px; }
+  .map-pill, .map-accuracy, .map-pending {
+    position: absolute;
+    top: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(228, 239, 232, 0.94);
+    box-shadow: var(--shadow-soft);
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: var(--emerald-800);
+  }
+  .map-pill { left: 9px; }
+  .map-pill .icon { width: 10px; height: 10px; }
+  .map-accuracy { right: 9px; color: var(--muted); font-weight: 700; letter-spacing: 0; }
+  .map-pending {
+    display: none;
+    left: 9px;
+    background: #fff8e8;
+    border-color: #f3dba0;
+    color: var(--amber-800);
+  }
+  .map-pending .icon { width: 10px; height: 10px; }
+  body[data-plot="pending"] .map-pill,
+  body[data-plot="pending"] .map-accuracy { display: none; }
+  body[data-plot="pending"] .map-pending { display: inline-flex; }
+  body[data-plot="pending"] .route-group { display: none; }
+  body[data-plot="pending"] .map-pin { opacity: 0.42; filter: grayscale(1); }
+  body[data-plot="pending"] .pin-ring { display: block; }
+
+  .map-info { padding: 12px 14px 13px; }
+  .route-stats {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .route-stats .stat { display: flex; align-items: baseline; gap: 3px; }
+  .route-stats strong {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.35px;
+  }
+  .route-stats span {
+    font-size: 8px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .route-stats .open-chip {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 99px;
+    background: var(--mint);
+    color: var(--emerald-700);
+    font-size: 7.5px;
+    font-weight: 800;
+  }
+  .route-stats .open-chip .status-dot { width: 5px; height: 5px; box-shadow: none; }
+  .map-hint {
+    margin: 7px 0 0;
+    font-size: 8px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .map-hint strong { color: var(--ink-soft); font-weight: 700; }
+  .map-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+  }
+  .ghost-btn, .primary-btn, .mini-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 11px;
+    padding: 8px 10px;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+  }
+  .ghost-btn .icon, .primary-btn .icon, .mini-btn .icon { width: 13px; height: 13px; }
+  .primary-btn {
+    background: linear-gradient(150deg, var(--emerald-800), var(--emerald-600));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(10, 91, 47, 0.20);
+  }
+  .primary-btn .icon { color: var(--lime); }
+  .link-btn {
+    border: 0;
+    background: transparent;
+    padding: 6px 2px;
+    font-size: 8.5px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .link-btn .icon { width: 12px; height: 12px; }
+  .mini-btn { width: 100%; margin-top: 7px; justify-content: flex-start; background: #fffdf7; border-color: #ead9ae; color: var(--amber-800); }
+  .mini-btn .icon { color: var(--amber-800); }
+
+  .live-card {
+    margin-top: 11px;
+    padding: 15px;
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(260px 150px at 100% 0%, rgba(199, 242, 106, 0.18), transparent 65%),
+      linear-gradient(150deg, #042416, #0a4b30);
+    color: #fff;
+    box-shadow: 0 14px 34px rgba(4, 36, 22, 0.24);
+  }
+  .live-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 7.5px;
+    letter-spacing: 1px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--lime);
+  }
+  .live-top .fresh {
+    margin-left: auto;
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #c9e2d5;
+  }
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 0 0 rgba(199, 242, 106, 0.45);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(199, 242, 106, 0.40); }
+    70% { box-shadow: 0 0 0 7px rgba(199, 242, 106, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(199, 242, 106, 0); }
+  }
+  .live-card h2 {
+    margin: 8px 0 0;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 22px;
+    line-height: 1.12;
+    letter-spacing: -0.6px;
+    font-weight: 800;
+  }
+  .live-card p {
+    margin: 4px 0 0;
+    font-size: 9px;
+    line-height: 1.5;
+    color: #c9e2d5;
+  }
+  .live-card p strong { color: #fff; }
+  .live-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin-top: 11px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.10);
+  }
+  .live-stats div {
+    background: rgba(255, 255, 255, 0.055);
+    padding: 8px 9px;
+  }
+  .live-stats strong {
+    display: block;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .live-stats span {
+    display: block;
+    margin-top: 1px;
+    font-size: 7px;
+    color: #b7d3c4;
+  }
+  .live-foot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 9px;
+    font-size: 7.5px;
+    color: #c9e2d5;
+  }
+  .live-foot .icon { width: 11px; height: 11px; color: var(--lime); }
+
+  .service-list { display: grid; gap: 6px; }
+  .service {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+  }
+  .service-icon {
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--mint);
+    color: var(--emerald-700);
+  }
+  .service-icon.blue { background: var(--blue-soft); color: var(--blue); }
+  .service-icon.amber { background: var(--amber-soft); color: var(--amber-800); }
+  .service-icon.violet { background: var(--violet-soft); color: var(--violet); }
+  .service-icon .icon { width: 14px; height: 14px; }
+  .service-copy { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .service-copy strong {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .service-copy span {
+    font-size: 7.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .state {
+    flex: none;
+    padding: 4px 6px;
+    border-radius: 99px;
+    font-size: 6.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  .state.ok { background: var(--mint); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+  .state.warn { background: var(--amber-soft); color: var(--amber-800); border: 1px solid #f3dba0; }
+  .state.off { background: var(--red-soft); color: var(--red); border: 1px solid #f3c4c4; }
+  .service-confirm {
+    display: block;
+    margin-top: 2px;
+    font-size: 6.5px;
+    color: var(--muted-soft);
+  }
+
+  .info-list { display: grid; gap: 7px; }
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .info-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .info-icon {
+    width: 25px;
+    height: 25px;
+    border-radius: 8px;
+    background: var(--mint);
+    color: var(--emerald-700);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .info-icon .icon { width: 12px; height: 12px; }
+  .info-copy { flex: 1; display: grid; gap: 1px; }
+  .info-copy span:first-child {
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .info-copy strong {
+    font-size: 9px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .info-copy em {
+    font-style: normal;
+    color: var(--muted);
+    font-size: 7.5px;
+  }
+
+  .public-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .public-tile {
+    padding: 9px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    display: grid;
+    gap: 4px;
+  }
+  .public-tile .pt-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 6.5px;
+    font-weight: 800;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .public-tile .pt-head .icon { width: 10px; height: 10px; color: var(--emerald-700); }
+  .public-tile strong {
+    font-size: 8.5px;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .timeline { display: grid; gap: 7px; }
+  .timeline-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .timeline-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--mint);
+    border: 1px solid var(--emerald-200);
+    color: var(--emerald-700);
+    margin-top: 1px;
+  }
+  .timeline-mark .icon { width: 9px; height: 9px; }
+  .timeline-row:not(:last-child) .timeline-mark::after {
+    content: "";
+    display: block;
+  }
+  .timeline-copy { flex: 1; display: grid; gap: 1px; }
+  .timeline-copy strong { font-size: 8.5px; font-weight: 700; color: var(--ink); }
+  .timeline-copy span { font-size: 7.5px; line-height: 1.4; color: var(--muted); }
+  .timeline-pill {
+    flex: none;
+    padding: 3px 5px;
+    border-radius: 99px;
+    background: var(--lime);
+    color: var(--emerald-900);
+    font-size: 6px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .audit-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hairline);
+    font-size: 8px;
+    font-weight: 800;
+    color: var(--emerald-700);
+    cursor: pointer;
+  }
+  .audit-link .icon { width: 12px; height: 12px; }
+
+  .report-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 11px;
+    padding: 12px;
+    border-radius: 17px;
+    background: #fffdf7;
+    border: 1px dashed #ead9ae;
+  }
+  .report-card .info-icon { background: var(--amber-soft); color: var(--amber-800); }
+  .report-copy { flex: 1; display: grid; gap: 1px; }
+  .report-copy strong { font-size: 9px; font-weight: 700; }
+  .report-copy span { font-size: 7.5px; line-height: 1.4; color: var(--muted); }
+  .report-btn {
+    border: 1px solid #ead9ae;
+    background: #fff;
+    color: var(--amber-800);
+    border-radius: 9px;
+    padding: 7px 9px;
+    font-size: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .disclaimer {
+    margin: 12px 3px 0;
+    font-size: 7.5px;
+    line-height: 1.5;
+    color: var(--muted-soft);
+  }
+  .disclaimer strong { color: var(--muted); }
+
+  .caption {
+    margin: 15px auto 0;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.5;
+  }
+  .caption strong { color: var(--emerald-700); }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    align-items: flex-end;
+    background: rgba(4, 22, 13, 0.35);
+    backdrop-filter: blur(2px);
+    border-radius: 43px;
+  }
+  .overlay.open { display: flex; }
+  .sheet {
+    width: 100%;
+    padding: 16px 16px 18px;
+    border-radius: 26px 26px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -18px 40px rgba(4, 22, 13, 0.16);
+  }
+  .sheet-head { display: flex; align-items: center; gap: 8px; }
+  .sheet-head h3 {
+    margin: 0;
+    flex: 1;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+  .sheet-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .sheet p { margin: 5px 0 10px; font-size: 8.5px; line-height: 1.5; color: var(--muted); }
+  .report-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 9px;
+    margin-bottom: 5px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .report-option input { accent-color: var(--emerald-700); }
+  .sheet textarea {
+    width: 100%;
+    min-height: 58px;
+    margin-top: 3px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    resize: none;
+    font: inherit;
+    font-size: 8.5px;
+    color: var(--ink);
+  }
+  .sheet .primary-btn { width: 100%; margin-top: 8px; padding: 10px; }
+
+  .toast {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    z-index: 30;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--emerald-900);
+    color: #fff;
+    font-size: 9px;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 14px 30px rgba(4, 22, 13, 0.28);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  body[data-mode="lgu"] .citizen-report { display: none; }
+  body[data-mode="lgu"] .lgu-report { display: flex; }
+  .lgu-report { display: none; }
+
+  body[data-layout="full"] .screen {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body[data-layout="full"] .screen-scroll {
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  body[data-layout="full"] .topbar {
+    position: relative;
+    top: auto;
+  }
+  body[data-layout="full"] .overlay {
+    position: fixed;
+    border-radius: 0;
+    background: rgba(4, 22, 13, 0.48);
+  }
+  body[data-layout="full"] .sheet {
+    max-width: 438px;
+    margin: 0 auto;
+    border-radius: 26px 26px 0 0;
+  }
+
+  @media (max-width: 720px) {
+    body { padding: 16px 10px 26px; }
+    .proto-bar { justify-content: center; }
+    .proto-brand { width: 100%; justify-content: center; }
+    .proto-controls { justify-content: center; }
+    .screen { height: min(780px, calc(100vh - 205px)); }
+  }
+  @media (max-width: 420px) {
+    .device { padding: 7px; border-radius: 45px; }
+    .screen { border-radius: 38px; }
+    .overlay { border-radius: 38px; }
+    h1 { font-size: 27px; }
+    .content { padding: 0 12px; }
+    .quick-row { gap: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+</style>
+</head>
+<body data-mode="citizen" data-plot="plotted" data-layout="full">
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.8 11.8 2.2 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7A2 2 0 0 1 22 16.9Z"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.6 9.3A2 2 0 0 0 6.1 21h11.8a2 2 0 0 0 1.7-2.7L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5"/><path d="M12 17.5h.01"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4 16 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3l1.5-3Z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-access" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.4 3.5"/><path d="M4.2 14.5a5 5 0 0 0 6.9 6"/><path d="M13.8 17.5a5 5 0 0 0-6.9-6"/></symbol>
+  <symbol id="i-parking" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-4l2-5h14l2 5v4h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<div class="page">
+  <div class="proto-bar">
+    <div class="proto-brand">
+      <div class="proto-mark"><svg class="icon"><use href="#i-cross"></use></svg></div>
+      <div class="proto-title">
+        <strong>EmergenC</strong>
+        <span>Facility record · LGU-governed</span>
+      </div>
+    </div>
+    <div class="proto-controls">
+      <div class="seg" role="group" aria-label="Preview role">
+        <button type="button" data-mode-btn="citizen" aria-pressed="true">Citizen view</button>
+        <button type="button" data-mode-btn="lgu" aria-pressed="false">LGU edit</button>
+      </div>
+      <div class="seg" role="group" aria-label="Plotting state">
+        <button type="button" data-plot-btn="plotted" aria-pressed="true">Plotted</button>
+        <button type="button" data-plot-btn="pending" aria-pressed="false">Pending plot</button>
+      </div>
+      <div class="seg" role="group" aria-label="Preview layout">
+        <button type="button" data-layout-btn="phone" aria-pressed="false">Phone</button>
+        <button type="button" data-layout-btn="full" aria-pressed="true">Full page</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="device">
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="status-icons" aria-hidden="true">
+            <i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i>
+            <i class="battery"></i>
+          </span>
+          <div class="camera-dot" aria-hidden="true"></div>
+        </div>
+
+        <div class="screen-scroll">
+          <div class="topbar">
+            <button class="icon-btn" type="button" aria-label="Back" onclick="toast('Back to care near you')">
+              <svg class="icon"><use href="#i-back"></use></svg>
+            </button>
+            <div class="topbar-label">
+              <span>Facility record</span>
+              <strong>Cabadbaran District Hospital</strong>
+            </div>
+            <button class="icon-btn" type="button" data-save aria-pressed="true" aria-label="Save facility" onclick="toggleSave()">
+              <svg class="icon"><use href="#i-bookmark"></use></svg>
+            </button>
+            <button class="icon-btn" type="button" aria-label="Share facility" onclick="shareFacility()">
+              <svg class="icon"><use href="#i-share"></use></svg>
+            </button>
+          </div>
+
+          <div class="content">
+            <header class="hero">
+              <div class="hero-top">
+                <span class="kicker">Hospital · Public</span>
+                <span class="role-badge role-citizen"><svg class="icon"><use href="#i-shield"></use></svg>LGU-verified</span>
+                <span class="role-badge role-lgu"><svg class="icon"><use href="#i-edit"></use></svg>LGU edit mode</span>
+              </div>
+              <h1>Cabadbaran District Hospital</h1>
+              <p class="address" id="heroAddress">A. Dagani Street, Poblacion 11, Cabadbaran · 1.9 km route</p>
+              <div class="hero-meta">
+                <span class="status-dot" id="heroDot"></span>
+                <strong id="heroOpen">Open now</strong>
+                <span class="dot-sep"></span>
+                <span>Open 24/7</span>
+                <span class="dot-sep"></span>
+                <span>Emergency department</span>
+              </div>
+              <div class="freshness">
+                <svg class="icon"><use href="#i-refresh"></use></svg>
+                <span><strong id="freshnessText">Updated 18 min ago</strong> by the Cabadbaran City Health Office</span>
+              </div>
+            </header>
+
+            <div class="verify" id="verifyCard">
+              <div class="verify-icon"><svg class="icon"><use href="#i-shield"></use></svg></div>
+              <div class="verify-copy">
+                <strong id="verifyTitle">Verified by the LGU</strong>
+                <span id="verifySub">Field visit today at 14:20 · pin, services and contacts confirmed</span>
+              </div>
+              <span class="verify-pill" id="verifyPill">Published</span>
+            </div>
+
+            <div class="pending-banner">
+              <svg class="icon"><use href="#i-alert"></use></svg>
+              <div>
+                <strong>Coordinates pending LGU plotting</strong>
+                <span>This facility is not navigable yet. The LGU must plot and verify the entrance before directions unlock.</span>
+              </div>
+            </div>
+
+            <div class="lgu-panel lgu-only">
+              <div class="lgu-head">
+                <span class="dot"></span>
+                <span>LGU edit mode</span>
+                <span>Cabadbaran City Health Office</span>
+              </div>
+              <div class="lgu-grid">
+                <label>Latitude <input id="latInput" value="9.11480" inputmode="decimal" /></label>
+                <label>Longitude <input id="lngInput" value="125.52760" inputmode="decimal" /></label>
+              </div>
+              <button class="mini-btn" type="button" onclick="toast('Pin correction mode — drag the marker to the ER entrance')">
+                <svg class="icon"><use href="#i-pin"></use></svg>Correct pin &amp; entrance
+              </button>
+              <div class="lgu-label">Services confirmed today</div>
+              <div class="lgu-chips">
+                <button class="lgu-chip on" type="button">Emergency</button>
+                <button class="lgu-chip on" type="button">Hospital care</button>
+                <button class="lgu-chip on" type="button">Laboratory</button>
+                <button class="lgu-chip on" type="button">X-Ray</button>
+                <button class="lgu-chip" type="button">Pharmacy</button>
+                <button class="lgu-chip on" type="button">Maternity</button>
+              </div>
+              <div class="lgu-actions">
+                <button class="ghost-btn" type="button" onclick="toast('Draft saved to this device')">Save draft</button>
+                <button class="primary-btn" type="button" onclick="submitLgu()">Submit for approval</button>
+              </div>
+              <p class="lgu-note">
+                <svg class="icon"><use href="#i-lock"></use></svg>
+                Changes publish after EOC review. Every edit is attributed and versioned.
+              </p>
+            </div>
+
+            <div class="quick-row">
+              <button class="quick" type="button" onclick="callFacility()">
+                <svg class="icon"><use href="#i-phone"></use></svg>
+                <span>Call</span>
+              </button>
+              <button class="quick primary" type="button" data-nav onclick="navigate()">
+                <svg class="icon"><use href="#i-nav"></use></svg>
+                <span id="navBtnLabel">Navigate</span>
+              </button>
+              <button class="quick" type="button" data-save aria-pressed="true" onclick="toggleSave()">
+                <svg class="icon"><use href="#i-bookmark"></use></svg>
+                <span class="save-label">Saved</span>
+              </button>
+              <button class="quick" type="button" onclick="shareFacility()">
+                <svg class="icon"><use href="#i-share"></use></svg>
+                <span>Share</span>
+              </button>
+            </div>
+
+            <section class="section map-card" aria-label="Location and route">
+              <div class="map-wrap">
+                <svg viewBox="0 0 400 205" role="img" aria-label="Map preview from your location to Cabadbaran District Hospital">
+                  <defs>
+                    <linearGradient id="mapBg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#f1faf4"/>
+                      <stop offset="1" stop-color="#dfefea"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="205" fill="url(#mapBg)"/>
+                  <path d="M-12 195 C 60 150, 90 162, 150 172 C 235 186, 300 130, 420 118" fill="none" stroke="#bde5f4" stroke-width="24" opacity=".74"/>
+                  <path d="M-8 215 C 80 170, 150 195, 230 170 C 310 145, 360 158, 420 132" fill="none" stroke="#dff5fb" stroke-width="9" opacity=".8"/>
+                  <g fill="#d4ebdc">
+                    <rect x="28" y="26" width="60" height="34" rx="7"/>
+                    <rect x="111" y="19" width="46" height="38" rx="7"/>
+                    <rect x="187" y="25" width="58" height="30" rx="7"/>
+                    <rect x="286" y="19" width="66" height="42" rx="7"/>
+                    <rect x="20" y="83" width="54" height="27" rx="6"/>
+                    <rect x="287" y="88" width="82" height="36" rx="7"/>
+                    <rect x="26" y="132" width="40" height="22" rx="6"/>
+                    <rect x="304" y="151" width="62" height="34" rx="7"/>
+                  </g>
+                  <g stroke="#ffffff" stroke-linecap="round">
+                    <path d="M0 70 H400" stroke-width="8"/>
+                    <path d="M0 108 H400" stroke-width="6"/>
+                    <path d="M0 178 H400" stroke-width="5"/>
+                    <path d="M98 0 V205" stroke-width="7"/>
+                    <path d="M173 0 V205" stroke-width="5"/>
+                    <path d="M261 0 V205" stroke-width="8"/>
+                    <path d="M352 0 V205" stroke-width="5"/>
+                  </g>
+                  <path d="M-6 70 C 75 58, 150 86, 230 65 C 300 47, 356 62, 410 48" fill="none" stroke="#f0d181" stroke-width="7" opacity=".95"/>
+                  <path d="M-6 70 C 75 58, 150 86, 230 65 C 300 47, 356 62, 410 48" fill="none" stroke="#fff4c8" stroke-width="2" opacity=".8"/>
+                  <g class="route-group">
+                    <path d="M73 166 L73 140 L113 140 L113 118 L190 118 L190 104 L252 104" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M73 166 L73 140 L113 140 L113 118 L190 118 L190 104 L252 104" fill="none" stroke="#0e7a3e" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                  <g class="map-origin">
+                    <circle cx="73" cy="166" r="10" fill="#0e7a3e" opacity=".18"/>
+                    <circle cx="73" cy="166" r="5.5" fill="#0e7a3e" stroke="#ffffff" stroke-width="2"/>
+                  </g>
+                  <g class="map-pin" transform="translate(252 115)">
+                    <path d="M0 0C-13-15-22-25-22-35a22 22 0 0 1 44 0C22-25 13-15 0 0Z" fill="#0a5b2f" stroke="#ffffff" stroke-width="4"/>
+                    <circle cx="0" cy="-35" r="10" fill="#ffffff"/>
+                    <path d="M-4.5-35h9M0-39.5v9" stroke="#0a5b2f" stroke-width="3" stroke-linecap="round"/>
+                    <circle class="pin-ring" cx="0" cy="-35" r="30" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55" display="none"/>
+                  </g>
+                  <g fill="#8aa99a" font-family="Inter, sans-serif" font-size="7" font-weight="600" letter-spacing=".3">
+                    <text x="129" y="112">A. DAGANI ST</text>
+                    <text x="188" y="153">POBLACION 11</text>
+                    <text x="17" y="59">CABADBARAN</text>
+                  </g>
+                  <g fill="#6b7b70" font-family="Inter, sans-serif" font-size="6" font-weight="500">
+                    <text x="293" y="171">Caraga State University</text>
+                  </g>
+                </svg>
+                <span class="map-pill"><svg class="icon"><use href="#i-pin"></use></svg>LGU-plotted pin</span>
+                <span class="map-accuracy" id="plotAccuracy">8 m accuracy</span>
+                <span class="map-pending"><svg class="icon"><use href="#i-alert"></use></svg>Pin not plotted yet</span>
+              </div>
+              <div class="map-info">
+                <div class="route-stats">
+                  <span class="stat"><strong id="distanceValue">1.8 km</strong><span>route</span></span>
+                  <span class="stat"><strong id="driveValue">6 min</strong><span>drive</span></span>
+                  <span class="open-chip"><span class="status-dot"></span><span id="mapOpenLabel">Open now</span></span>
+                </div>
+                <p class="map-hint" id="plotSub">
+                  <strong>Entrance:</strong> Emergency Room, A. Dagani St · drop-off by the red ER sign
+                </p>
+                <div class="map-actions">
+                  <button class="ghost-btn" type="button" data-dirs onclick="navigate()">
+                    <svg class="icon"><use href="#i-nav"></use></svg>Route preview
+                  </button>
+                  <button class="link-btn" type="button" data-dirs onclick="navigate()">
+                    Open directions <svg class="icon"><use href="#i-external"></use></svg>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="live-card" aria-label="Live emergency status">
+              <div class="live-top">
+                <span class="pulse-dot"></span>
+                Live ER status
+                <span class="fresh">18 min ago</span>
+              </div>
+              <h2>Open · 2 ER beds reported</h2>
+              <p>No diversion reported. On-duty ER desk: <strong>+63 85 343 1000</strong></p>
+              <div class="live-stats">
+                <div><strong>2</strong><span>ER beds</span></div>
+                <div><strong>0</strong><span>Diversions</span></div>
+                <div><strong>24/7</strong><span>ER coverage</span></div>
+              </div>
+              <div class="live-foot">
+                <svg class="icon"><use href="#i-shield"></use></svg>
+                Field-confirmed by the City Health Office today at 14:20
+              </div>
+            </section>
+
+            <section class="section" aria-label="Services">
+              <div class="section-head">
+                <h2>Services</h2>
+                <span class="count">6 confirmed</span>
+              </div>
+              <p class="section-sub">Each service carries its own availability state and LGU confirmation time.</p>
+              <div class="service-list">
+                <div class="service">
+                  <span class="service-icon"><svg class="icon"><use href="#i-cross"></use></svg></span>
+                  <span class="service-copy">
+                    <strong>Emergency department</strong>
+                    <span>Adult and pediatric triage · 24/7 · ER entrance on A. Dagani St</span>
+                    <span class="service-confirm">Confirmed today 14:20 · M. Salazar</span>
+                  </span>
+                  <span class="state ok">Available</span>
+                </div>
+                <div class="service">
+                  <span class="service-icon"><svg class="icon"><use href="#i-bed"></use></svg></span>
+                  <span class="service-copy">
+                    <strong>Inpatient hospital care</strong>
+                    <span>Ward and private rooms · referral may be required</span>
+                    <span class="service-confirm">Confirmed today 14:20</span>
+                  </span>
+                  <span class="state ok">Available</span>
+                </div>
+                <div class="service">
+                  <span class="service-icon blue"><svg class="icon"><use href="#i-flask"></use></svg></span>
+                  <span class="service-copy">
+                    <strong>Laboratory</strong>
+                    <span>CBC, urinalysis, blood chemistry · results same day</span>
+                    <span class="service-confirm">Confirmed today 13:55</span>
+                  </span>
+                  <span class="state ok">Available</span>
+                </div>
+                <div class="service">
+                  <span class="service-icon blue"><svg class="icon"><use href="#i-scan"></use></svg></span>
+                  <span class="service-copy">
+                    <strong>X-Ray &amp; ultrasound</strong>
+                    <span>Walk-in until 17:00 · bring previous imaging if available</span>
+                    <span class="service-confirm">Confirmed today 13:55</span>
+                  </span>
+                  <span class="state warn">Limited</span>
+                </div>
+                <div class="service">
+                  <span class="service-icon violet"><svg class="icon"><use href="#i-heart"></use></svg></span>
+                  <span class="service-copy">
+                    <strong>Maternity &amp; lying-in</strong>
+                    <span>Prenatal, delivery and postpartum · call ahead for transfer</span>
+                    <span class="service-confirm">Confirmed yesterday 16:40</span>
+                  </span>
+                  <span class="state ok">Available</span>
+                </div>
+                <div class="service">
+                  <span class="service-icon amber"><svg class="icon"><use href="#i-pill"></use></svg></span>
+                  <span class="service-copy">
+                    <strong>Hospital pharmacy</strong>
+                    <span>Restock expected around 18:00 · ER stock separate</span>
+                    <span class="service-confirm">Confirmed today 14:20</span>
+                  </span>
+                  <span class="state off">Unavailable</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-label="Hours and contact">
+              <div class="section-head"><h2>Hours &amp; contact</h2></div>
+              <div class="info-list">
+                <div class="info-row">
+                  <span class="info-icon"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                  <span class="info-copy">
+                    <span>Emergency room</span>
+                    <strong>Open 24 hours · every day</strong>
+                    <em>No holiday closure reported</em>
+                  </span>
+                </div>
+                <div class="info-row">
+                  <span class="info-icon"><svg class="icon"><use href="#i-users"></use></svg></span>
+                  <span class="info-copy">
+                    <span>Outpatient &amp; admin</span>
+                    <strong>Monday–Friday · 8:00 AM–5:00 PM</strong>
+                    <em>Last field visit: today at 14:20 by M. Salazar</em>
+                  </span>
+                </div>
+                <div class="info-row">
+                  <span class="info-icon"><svg class="icon"><use href="#i-phone"></use></svg></span>
+                  <span class="info-copy">
+                    <span>Verified contact numbers</span>
+                    <strong>ER desk: +63 85 343 1000</strong>
+                    <em>Admin: +63 85 343 1001 · both confirmed today</em>
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-label="Public information">
+              <div class="section-head"><h2>Public information</h2></div>
+              <p class="section-sub">The information layer collected by the LGU for navigation and care decisions.</p>
+              <div class="public-grid">
+                <div class="public-tile">
+                  <span class="pt-head"><svg class="icon"><use href="#i-wallet"></use></svg>PhilHealth</span>
+                  <strong>Accepted for inpatient and ER stabilization</strong>
+                </div>
+                <div class="public-tile">
+                  <span class="pt-head"><svg class="icon"><use href="#i-file"></use></svg>Requirements</span>
+                  <strong>Valid ID · referral if transferring · PhilHealth number</strong>
+                </div>
+                <div class="public-tile">
+                  <span class="pt-head"><svg class="icon"><use href="#i-access"></use></svg>Accessibility</span>
+                  <strong>Wheelchair ramp at ER · assisted entry available</strong>
+                </div>
+                <div class="public-tile">
+                  <span class="pt-head"><svg class="icon"><use href="#i-parking"></use></svg>Parking &amp; drop-off</span>
+                  <strong>6 slots · ER drop-off beside the red sign</strong>
+                </div>
+                <div class="public-tile">
+                  <span class="pt-head"><svg class="icon"><use href="#i-clock"></use></svg>Visiting hours</span>
+                  <strong>9:00–11:00 AM · 3:00–5:00 PM daily</strong>
+                </div>
+                <div class="public-tile">
+                  <span class="pt-head"><svg class="icon"><use href="#i-radio"></use></svg>Referral</span>
+                  <strong>Call the ER desk before transfer · no online referral yet</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="section" aria-label="Information source and audit">
+              <div class="section-head">
+                <h2>Where this came from</h2>
+                <span class="count">v7</span>
+              </div>
+              <div class="timeline">
+                <div class="timeline-row">
+                  <span class="timeline-mark"><svg class="icon"><use href="#i-users"></use></svg></span>
+                  <span class="timeline-copy">
+                    <strong>LGU field survey</strong>
+                    <span>Cabadbaran City Health Office · today 14:20 · M. Salazar</span>
+                  </span>
+                  <span class="timeline-pill">Primary</span>
+                </div>
+                <div class="timeline-row">
+                  <span class="timeline-mark"><svg class="icon"><use href="#i-phone"></use></svg></span>
+                  <span class="timeline-copy">
+                    <strong>Phone confirmation</strong>
+                    <span>ER desk · today 09:10 · duty nurse</span>
+                  </span>
+                </div>
+                <div class="timeline-row">
+                  <span class="timeline-mark"><svg class="icon"><use href="#i-file"></use></svg></span>
+                  <span class="timeline-copy">
+                    <strong>Official facility document</strong>
+                    <span>Service list and PhilHealth accreditation · 12 Nov 2026</span>
+                  </span>
+                </div>
+              </div>
+              <div class="audit-link" onclick="toast('Opening the full version and audit history')">
+                View full audit trail
+                <svg class="icon"><use href="#i-chevron"></use></svg>
+              </div>
+              <p class="section-sub" style="margin:7px 0 0;">Published by the LGU. Citizens can report corrections; only authorised LGU staff can edit the record.</p>
+            </section>
+
+            <div class="report-card citizen-report">
+              <span class="info-icon"><svg class="icon"><use href="#i-alert"></use></svg></span>
+              <span class="report-copy">
+                <strong>See something outdated?</strong>
+                <span>Send a correction to the City Health Office for review.</span>
+              </span>
+              <button class="report-btn" type="button" onclick="openReport()">Report</button>
+            </div>
+            <div class="report-card lgu-report">
+              <span class="info-icon"><svg class="icon"><use href="#i-lock"></use></svg></span>
+              <span class="report-copy">
+                <strong>LGU record controls</strong>
+                <span>You can update services, hours, contacts and the plotted entrance.</span>
+              </span>
+              <button class="report-btn" type="button" onclick="toast('Opening version history and field evidence')">History</button>
+            </div>
+
+            <p class="disclaimer">
+              <strong>EmergenC supports 911 and never replaces it.</strong> For a life-threatening emergency, call 911. This record is maintained by the Cabadbaran City Health Office and cached for offline use · synced 18 min ago.
+            </p>
+          </div>
+        </div>
+
+        <div class="overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+          <div class="sheet">
+            <div class="sheet-head">
+              <h3 id="reportTitle">Report outdated info</h3>
+              <button class="sheet-close" type="button" aria-label="Close" onclick="closeReport()">
+                <svg class="icon"><use href="#i-x"></use></svg>
+              </button>
+            </div>
+            <p>Your report goes to the Cabadbaran City Health Office. It does not change the record automatically.</p>
+            <label class="report-option"><input type="radio" name="reason" checked /> Outdated hours or services</label>
+            <label class="report-option"><input type="radio" name="reason" /> Wrong location or entrance</label>
+            <label class="report-option"><input type="radio" name="reason" /> Wrong contact number</label>
+            <label class="report-option"><input type="radio" name="reason" /> Other information</label>
+            <textarea placeholder="What should the LGU check? (optional)"></textarea>
+            <button class="primary-btn" type="button" onclick="submitReport()">Send to City Health Office</button>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="caption">
+    One-page facility record prototype · switch between <strong>Citizen view</strong> and <strong>LGU edit</strong>, between a <strong>plotted</strong> record and <strong>pending coordinates</strong>, and use <strong>Full page</strong> to see the whole record in one scroll.
+  </p>
+</div>
+
+<script>
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function setMode(mode, silent = false) {
+    document.body.dataset.mode = mode;
+    document.querySelectorAll('[data-mode-btn]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.modeBtn === mode));
+    });
+    if (!silent) toast(mode === 'lgu' ? 'LGU edit mode — changes require EOC approval' : 'Citizen view');
+  }
+
+  function setLayout(layout, silent = false) {
+    document.body.dataset.layout = layout;
+    document.querySelectorAll('[data-layout-btn]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.layoutBtn === layout));
+    });
+    if (!silent) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function setPlot(plot, silent = false) {
+    const pending = plot === 'pending';
+    document.body.dataset.plot = plot;
+    document.querySelectorAll('[data-plot-btn]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.plotBtn === plot));
+    });
+
+    document.getElementById('plotAccuracy').textContent = pending ? 'Not verified' : '8 m accuracy';
+    document.getElementById('plotSub').innerHTML = pending
+      ? '<strong>Entrance not plotted:</strong> the LGU must place and verify the pin before navigation unlocks.'
+      : '<strong>Entrance:</strong> Emergency Room, A. Dagani St · drop-off by the red ER sign';
+    document.getElementById('distanceValue').textContent = pending ? '—' : '1.8 km';
+    document.getElementById('driveValue').textContent = pending ? '—' : '6 min';
+    document.getElementById('navBtnLabel').textContent = pending ? 'Plot pending' : 'Navigate';
+    document.getElementById('verifyTitle').textContent = pending ? 'Location not verified yet' : 'Verified by the LGU';
+    document.getElementById('verifySub').textContent = pending
+      ? 'Services and contacts are confirmed, but the facility has no verified map pin yet.'
+      : 'Field visit today at 14:20 · pin, services and contacts confirmed';
+    document.getElementById('verifyPill').textContent = pending ? 'Pending plot' : 'Published';
+    document.getElementById('verifyCard').classList.toggle('pending', pending);
+    document.getElementById('heroDot').classList.toggle('pending', pending);
+    document.getElementById('heroOpen').textContent = pending ? 'Location pending' : 'Open now';
+    document.getElementById('heroAddress').textContent = pending
+      ? 'A. Dagani Street, Poblacion 11, Cabadbaran · location not plotted'
+      : 'A. Dagani Street, Poblacion 11, Cabadbaran · 1.9 km route';
+    document.getElementById('mapOpenLabel').textContent = pending ? 'Map pin pending' : 'Open now';
+    document.getElementById('freshnessText').textContent = pending ? 'Services updated 18 min ago' : 'Updated 18 min ago';
+    if (!silent) toast(pending ? 'Previewing a facility the LGU has not plotted yet' : 'Previewing a fully plotted record');
+  }
+
+  let saved = true;
+  function applySaved() {
+    document.querySelectorAll('[data-save]').forEach((button) => {
+      button.classList.toggle('is-saved', saved);
+      button.setAttribute('aria-pressed', String(saved));
+      const label = button.querySelector('.save-label');
+      if (label) label.textContent = saved ? 'Saved' : 'Save';
+    });
+  }
+
+  function toggleSave() {
+    saved = !saved;
+    applySaved();
+    toast(saved ? 'Cabadbaran District Hospital saved' : 'Removed from saved facilities');
+  }
+
+  function callFacility() {
+    toast('Calling the ER desk · +63 85 343 1000 (demo)');
+  }
+
+  function navigate() {
+    if (document.body.dataset.plot === 'pending') {
+      toast('Navigation is locked until the LGU plots and verifies the pin.');
+      return;
+    }
+    toast('Opening the live Mapbox route preview · 1.8 km · 6 min');
+  }
+
+  function shareFacility() {
+    const link = 'emergenc.ph/facility/cabadbaran-district';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).catch(() => {});
+    }
+    toast('Facility link copied · ' + link);
+  }
+
+  function openReport() {
+    document.getElementById('reportOverlay').classList.add('open');
+  }
+
+  function closeReport() {
+    document.getElementById('reportOverlay').classList.remove('open');
+  }
+
+  function submitReport() {
+    closeReport();
+    toast('Report sent to the City Health Office. Thank you.');
+  }
+
+  function submitLgu() {
+    document.getElementById('freshnessText').textContent = 'Just now · pending approval';
+    toast('Change submitted for EOC approval.');
+  }
+
+  document.querySelectorAll('[data-mode-btn]').forEach((button) => {
+    button.addEventListener('click', () => setMode(button.dataset.modeBtn));
+  });
+
+  document.querySelectorAll('[data-plot-btn]').forEach((button) => {
+    button.addEventListener('click', () => setPlot(button.dataset.plotBtn));
+  });
+
+  document.querySelectorAll('[data-layout-btn]').forEach((button) => {
+    button.addEventListener('click', () => setLayout(button.dataset.layoutBtn));
+  });
+
+  document.querySelectorAll('.lgu-chip').forEach((chip) => {
+    chip.addEventListener('click', () => chip.classList.toggle('on'));
+  });
+
+  document.getElementById('reportOverlay').addEventListener('click', (event) => {
+    if (event.target === event.currentTarget) closeReport();
+  });
+
+  applySaved();
+
+  const params = new URLSearchParams(
+    (window.location.search || window.location.hash).replace(/^[?#]/, '')
+  );
+  if (params.get('mode') === 'lgu' || params.get('mode') === 'citizen') {
+    setMode(params.get('mode'), true);
+  }
+  if (params.get('plot') === 'pending' || params.get('plot') === 'plotted') {
+    setPlot(params.get('plot'), true);
+  }
+  if (params.get('layout') === 'phone' || params.get('layout') === 'full') {
+    setLayout(params.get('layout'), true);
+  }
+</script>
+</body>
+</html>
