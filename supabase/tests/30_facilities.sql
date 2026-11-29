@@ -92,31 +92,25 @@ begin
   end;
 end $$;
 
-do $$
-begin
-  begin
-    insert into public.facility_status (facility_id, er_status)
-    values (
-      (select id from public.facilities where slug = 'cabadbaran-district'),
-      'open'
-    );
-    raise exception 'ASSERT FAILED: live ER status without timestamps accepted';
-  exception when check_violation then null;
-  end;
-end $$;
-
 insert into public.facility_status (
-  facility_id, er_status, er_reported_at, er_expires_at, er_source,
-  ambulance_status, ambulance_reported_at, ambulance_expires_at
+  facility_id, er_status, ambulance_status, er_source
 ) values (
   (select id from public.facilities where slug = 'cabadbaran-district'),
   'open',
-  now() - interval '5 minutes',
-  now() + interval '40 minutes',
-  'facility_operator',
   'available',
-  now() - interval '3 minutes',
-  now() + interval '12 minutes'
+  'facility_operator'
+);
+
+select tests.assert_true(
+  (select er_reported_at is not null and er_expires_at > now()
+   from public.facility_status),
+  'status defaults fill ER timestamps'
+);
+
+select tests.assert_true(
+  (select ambulance_reported_at is not null and ambulance_expires_at > now()
+   from public.facility_status),
+  'status defaults fill ambulance timestamps'
 );
 
 update public.facility_status

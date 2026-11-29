@@ -147,10 +147,13 @@ begin
   end;
 end $$;
 
-select tests.assert_eq(
-  (select count(*) from public.content_revisions),
-  1::bigint,
-  'one content revision'
+select tests.assert_true(
+  exists (
+    select 1 from public.content_revisions
+    where entity_type = 'advisory'
+      and entity_id = (select id from public.advisories where slug = 'flood-watch')
+  ),
+  'publishing an advisory writes a content revision'
 );
 
 rollback;

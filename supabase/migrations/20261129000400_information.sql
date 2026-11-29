@@ -74,6 +74,7 @@ create table public.directory_entries (
   is_emergency boolean not null default false,
   status text not null default 'draft'
     check (status in ('draft', 'published', 'archived')),
+  version integer not null default 1,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   deleted_at timestamptz,
