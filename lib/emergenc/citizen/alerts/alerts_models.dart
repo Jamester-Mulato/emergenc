@@ -466,7 +466,7 @@ class AlertsSample {
     AlertSourceDesk(
       source: AlertSource.bfp,
       detail: 'Fire and rescue desk',
-      cadence: 'Incident status',
+      cadence: 'Advisory status',
       active: true,
       relay: 'Fire channel',
     ),

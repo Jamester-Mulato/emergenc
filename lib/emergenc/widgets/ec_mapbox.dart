@@ -20,7 +20,7 @@ import '../theme/ec_theme.dart';
 /// `flutter run --dart-define=MAPBOX_TOKEN=pk....`
 ///
 /// Then every [EcMapboxView] renders a real, interactive Mapbox map with the
-/// camera centred on the medical case. No token is committed to the repository.
+/// camera centred on the selected facility. No token is committed to the repository.
 class EcMapbox {
   EcMapbox._();
 

@@ -16,7 +16,7 @@ import 'care/care_route_screen.dart';
 import 'care/facility_profile.dart';
 import 'care/route_service.dart';
 import 'location/puck_engine.dart';
-import 'profile/profile_widgets.dart';
+import '../widgets/ec_section_title.dart';
 
 /// The citizen-facing facility record.
 ///
@@ -303,7 +303,7 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                   open: open,
                 ),
                 const SizedBox(height: 18),
-                ProfileSectionTitle(
+                EcSectionTitle(
                   eyebrow: 'Status',
                   title: open ? 'Open right now' : 'Closed right now',
                   subtitle:
@@ -350,7 +350,7 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                ProfileSectionTitle(
+                EcSectionTitle(
                   eyebrow: 'Care capabilities',
                   title: 'What they can handle',
                   subtitle: 'Services listed on the published record.',
@@ -359,7 +359,7 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                 const SizedBox(height: 8),
                 _ServicesGrid(services: profile.services),
                 const SizedBox(height: 18),
-                ProfileSectionTitle(
+                EcSectionTitle(
                   eyebrow: 'Navigation layer',
                   title: 'Public information',
                   subtitle:
@@ -368,7 +368,7 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                 const SizedBox(height: 8),
                 _PublicInfoGrid(tiles: profile.publicInfo),
                 const SizedBox(height: 18),
-                ProfileSectionTitle(
+                EcSectionTitle(
                   eyebrow: 'Trust & audit',
                   title: 'Where this came from',
                   subtitle: 'The field evidence behind this published record.',

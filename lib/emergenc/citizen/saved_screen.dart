@@ -17,7 +17,7 @@ import 'care/route_service.dart';
 import 'assistance/assistance_screen.dart';
 import 'facility_screen.dart';
 import 'location/puck_engine.dart';
-import 'profile/profile_widgets.dart';
+import '../widgets/ec_section_title.dart';
 
 /// The Saved tab: the citizen's short list for a bad day.
 ///
@@ -440,7 +440,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
           onManage: () => _saveOfflinePack(state),
         ),
         const SizedBox(height: 18),
-        ProfileSectionTitle(
+        EcSectionTitle(
           eyebrow: switch (_tab) {
             'Guides' => 'Kept handy',
             'Contacts' => 'In an emergency',
