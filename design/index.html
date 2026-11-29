@@ -99,12 +99,13 @@
     <div>
       <div class="eyebrow">Two sides of one care thread</div>
       <h1>The city's care, in the hand and on the desk.</h1>
-      <p>A calm citizen app for finding verified care and asking for help, and an LGU information console that publishes verified care records and coordinates local support after 911. Same contract, different weight.</p>
+      <p>A calm citizen app for finding verified care and asking for help, an LGU information console that publishes the care record, and a per-hospital operator desk that keeps ER status true. Same contract, different weight.</p>
       <div class="landing-actions">
         <a class="btn btn-primary btn-lg" href="citizen.html">Open citizen app <span class="material-icons">arrow_forward</span></a>
         <a class="btn btn-outline btn-lg" href="lgu.html">Open LGU workspace <span class="material-icons">open_in_new</span></a>
+        <a class="btn btn-ghost btn-lg" href="facility-operator.html">Open operator portal <span class="material-icons">open_in_new</span></a>
       </div>
-      <div class="landing-note">Static HTML/CSS/JS. Local fonts and brand marks. No build step.</div>
+      <div class="landing-note">Static HTML/CSS/JS. Local fonts and brand marks. The LGU console is HTML + Tailwind; the compiled CSS is checked in.</div>
     </div>
     <div class="preview-stack" aria-hidden="true">
       <div class="preview-phone">
@@ -145,7 +146,7 @@
             <div class="rail-link"><span class="material-icons">campaign</span>Advisories</div>
             <div class="rail-link"><span class="material-icons">volunteer_activism</span>Assistance</div>
             <div class="rail-link"><span class="material-icons">support_agent</span>Support</div>
-            <div class="rail-link"><span class="material-icons">account_tree</span>Offices</div>
+            <div class="rail-link"><span class="material-icons">badge</span>Operators</div>
           </div>
         </div>
         <div class="main">
@@ -182,7 +183,7 @@
     <p>One motif, one hierarchy, and a strict rule for what red and lime may mean.</p>
     <div class="principle-grid">
       <div class="principle"><span class="material-icons">timeline</span><strong>The care thread</strong><span>A single hairline and node grammar connects a citizen's tracked request, the LGU support board, and the facility record.</span></div>
-      <div class="principle"><span class="material-icons">layers</span><strong>Two material weights</strong><span>Citizens read on opaque paper; the LGU works on a dense light board with a deep forest rail. Chrome only blurs when it floats.</span></div>
+      <div class="principle"><span class="material-icons">layers</span><strong>Two material weights</strong><span>Citizens read on opaque paper; the LGU works on a dense light board with a deep forest rail. The console is a web-native HTML + Tailwind surface, not Flutter web.</span></div>
       <div class="principle"><span class="material-icons">verified</span><strong>Verified, or not shown</strong><span>Emerald and the word "verified" always travel together. Stale live status becomes "call to confirm", never a false "open".</span></div>
     </div>
   </section>

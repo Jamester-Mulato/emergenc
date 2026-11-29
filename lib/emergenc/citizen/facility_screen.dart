@@ -377,6 +377,7 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                   eyebrow: 'Facility record',
                   title: facility.name,
                   maxTitleLines: 2,
+                  titleSize: 22,
                   subtitle: facility.verified
                       ? '${facility.kind.label} · ${facility.ownership.label} · LGU-verified'
                       : '${facility.kind.label} · ${facility.ownership.label}',

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../state/ec_app_state.dart';
 import '../theme/ec_colors.dart';
 import '../widgets/ec_kit.dart';
+import '../widgets/v2/ec_v2_ambient.dart';
+import '../widgets/v2/ec_v2_nav.dart';
 import 'home_screen.dart';
 import 'map_screen.dart';
 import 'profile_screen.dart';
@@ -29,7 +31,7 @@ class CitizenShell extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const EcAmbient(),
+          const EcV2Ambient(),
           Scaffold(
             extendBody: true,
             resizeToAvoidBottomInset: false,
@@ -66,7 +68,7 @@ class CitizenShell extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: EcBottomNav(
+            child: EcV2BottomNav(
               index: state.citizenTab,
               onChanged: state.setCitizenTab,
               onSos: () => Navigator.of(context).push(
@@ -76,7 +78,7 @@ class CitizenShell extends StatelessWidget {
                 const EcNavDestination(
                   icon: Icons.home_outlined,
                   activeIcon: Icons.home_rounded,
-                  label: 'Home',
+                  label: 'Care',
                 ),
                 const EcNavDestination(
                   icon: Icons.map_outlined,
@@ -92,7 +94,7 @@ class CitizenShell extends StatelessWidget {
                 const EcNavDestination(
                   icon: Icons.person_outline_rounded,
                   activeIcon: Icons.person_rounded,
-                  label: 'Profile',
+                  label: 'You',
                 ),
               ],
             ),

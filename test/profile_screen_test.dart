@@ -33,7 +33,7 @@ void main() {
     await tester.pumpWidget(harness(state));
     await settle(tester);
 
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
     expect(find.text('Emergency actions'), findsOneWidget);
     expect(find.text('Medical ID'), findsWidgets);
 

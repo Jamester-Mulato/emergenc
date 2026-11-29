@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — Facility operator</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="operator-page">
+
+<!-- Facility operator sign in -->
+<div class="login-screen op-login is-active" aria-label="Facility operator sign in">
+  <div class="op-login-copy">
+    <div class="op-login-brand">
+      <img src="assets/brand/emergenc_app_icon.svg" alt="EmergenC">
+      <div><strong>EmergenC</strong><span>Facility operator · Cabadbaran City</span></div>
+    </div>
+    <div>
+      <div class="eyebrow">One hospital, one operator</div>
+      <h1>Keep the ER status true.</h1>
+      <p>Confirm what your emergency room can do right now. The citizen app shows your update for 45 minutes, then asks people to call and confirm.</p>
+      <div class="op-login-facility">
+        <span class="op-facility-icon"><span class="material-icons">local_hospital</span></span>
+        <div><strong>Cabadbaran District Hospital</strong><span>Poblacion 11 · Public · LGU verified</span></div>
+      </div>
+    </div>
+    <div class="op-login-foot">911 remains the emergency dispatch owner. This portal updates the facility record; it does not dispatch an ambulance or receive 911 calls.</div>
+  </div>
+  <div class="op-login-panel">
+    <div class="op-login-card">
+      <div class="eyebrow">Operator sign in</div>
+      <h2>Cabadbaran District Hospital</h2>
+      <p>Use the mobile number City Health Office registered for this facility. The account is tied to this hospital only.</p>
+      <div class="op-login-badge"><span class="material-icons">lock</span>Authorized for one facility</div>
+      <div class="field"><label for="op-mobile">Mobile number</label><input id="op-mobile" type="tel" value="+63 917 555 0101" autocomplete="tel"></div>
+      <div class="field"><label for="op-code">6-digit code</label><input id="op-code" inputmode="numeric" value="123456" autocomplete="one-time-code"></div>
+      <button class="btn btn-primary btn-lg" data-op-login-submit>Sign in to update status <span class="material-icons">arrow_forward</span></button>
+      <p class="login-note">Demo only — no code is sent and no credentials are checked. In production the code is delivered by SMS and expires in 10 minutes.</p>
+      <a class="btn btn-ghost" href="lgu.html" style="width:100%;margin-top:8px"><span class="material-icons">arrow_back</span>Back to the LGU console</a>
+    </div>
+  </div>
+</div>
+
+<div class="op-shell">
+  <header class="op-topbar">
+    <div class="op-brand">
+      <img src="assets/brand/emergenc_app_icon.svg" alt="EmergenC">
+      <div><strong>EmergenC</strong><span>Facility operator</span></div>
+    </div>
+    <div class="op-facility">
+      <span class="op-facility-icon"><span class="material-icons">local_hospital</span></span>
+      <div><strong>Cabadbaran District Hospital</strong><span>Poblacion 11 · Public · LGU verified</span></div>
+    </div>
+    <div class="op-live"><span class="status-dot"></span><span data-op-live-label>ER open · confirmed 2 min ago</span></div>
+    <button class="icon-btn" data-op-login aria-label="Switch operator account"><span class="material-icons">swap_horiz</span></button>
+  </header>
+
+  <nav class="op-tabbar" aria-label="Facility operator sections">
+    <button class="op-tab is-active" data-op-tab="status"><span class="material-icons">emergency</span>Status</button>
+    <button class="op-tab" data-op-tab="hours"><span class="material-icons">schedule</span><span>Hours<span class="op-tab-extra"> & exceptions</span></span></button>
+    <button class="op-tab" data-op-tab="history"><span class="material-icons">history</span>History</button>
+    <button class="op-tab" data-op-tab="account"><span class="material-icons">account_circle</span>Account</button>
+  </nav>
+
+  <main class="op-main">
+
+    <!-- STATUS -->
+    <section class="op-view is-active" data-op-view="status" data-title="Status">
+      <div class="op-head">
+        <div>
+          <div class="eyebrow" data-op-now>Sunday, 29 November · 14:32</div>
+          <h1>What is true at the ER right now?</h1>
+          <p>Choose one state, add a short public note, then confirm. Your update is live for 45 minutes. After that, citizens see “call to confirm.”</p>
+        </div>
+        <div class="op-head-actions">
+          <span class="pill pill-amber"><span class="material-icons">schedule</span><span data-op-remaining>43 min left</span></span>
+          <button class="btn btn-primary" data-op-confirm><span class="material-icons">check</span>Confirm status now</button>
+        </div>
+      </div>
+
+      <div class="op-grid">
+        <div class="op-col">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>Emergency room</h2><p>Citizens see this label first</p></div>
+              <span class="pill pill-green" data-op-status-badge>Open</span>
+            </div>
+            <div class="panel-body">
+              <div class="op-choice-grid" data-op-status-group>
+                <button class="op-choice is-active" data-op-status="Open" data-tone="green">
+                  <span class="material-icons">check_circle</span>
+                  <div><strong>Open</strong><span>Accepting walk-ins and 911 arrivals.</span></div>
+                </button>
+                <button class="op-choice" data-op-status="Divert" data-tone="amber">
+                  <span class="material-icons">alt_route</span>
+                  <div><strong>On divert</strong><span>Sending emergencies to another facility.</span></div>
+                </button>
+                <button class="op-choice" data-op-status="Limited" data-tone="amber">
+                  <span class="material-icons">error</span>
+                  <div><strong>Limited</strong><span>Open, but some services are paused.</span></div>
+                </button>
+                <button class="op-choice" data-op-status="Closed" data-tone="red">
+                  <span class="material-icons">cancel</span>
+                  <div><strong>Closed</strong><span>Not accepting patients right now.</span></div>
+                </button>
+                <button class="op-choice op-choice-wide" data-op-status="Unknown" data-tone="neutral">
+                  <span class="material-icons">help</span>
+                  <div><strong>Unknown</strong><span>No operator confirmation available. The citizen is asked to call the ER.</span></div>
+                </button>
+              </div>
+
+              <div class="op-freshness">
+                <div class="op-freshness-row">
+                  <span class="material-icons">schedule</span>
+                  <div>
+                    <strong data-op-freshness-label>Confirmed 2 minutes ago</strong>
+                    <span data-op-freshness-sub>Live until 15:17 · then citizens see “call to confirm”</span>
+                  </div>
+                </div>
+                <div class="op-freshness-bar"><span data-op-freshness-bar style="width:92%"></span></div>
+                <div class="freshness-meta"><span>Source: facility operator</span><span>45-minute freshness</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Admissions and ambulance</h2><p>Keep it simple; no bed-by-bed accounting</p></div></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="op-admissions">Accepting admissions</label>
+                  <select id="op-admissions" data-op-admissions>
+                    <option selected>Open</option>
+                    <option>Limited</option>
+                    <option>Diverted</option>
+                    <option>Closed</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="op-ambulance">Ambulance availability</label>
+                  <select id="op-ambulance" data-op-ambulance>
+                    <option selected>Available</option>
+                    <option>Unavailable</option>
+                    <option>Unknown</option>
+                  </select>
+                </div>
+              </div>
+              <div class="op-optional">
+                <div><strong>Share available ER beds</strong><span>Optional. Turn this on only if your ER can keep the number current. Otherwise leave it unpublished.</span></div>
+                <input type="text" value="Not published" disabled aria-label="Available ER beds" data-op-bed-input>
+                <button class="switch off" type="button" data-op-bed-toggle aria-label="Publish available ER beds"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Public note</h2><p>One or two sentences, plain language</p></div><span class="pill pill-neutral">Optional</span></div>
+            <div class="panel-body">
+              <textarea class="op-note" data-op-note>Adult and pediatric ER open. CT scan is unavailable tonight; X-ray and laboratory are open.</textarea>
+              <div class="op-note-foot"><span>Shown exactly as written on the facility page.</span><button class="btn btn-ghost btn-sm" data-toast="Public note cleared.">Clear</button></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="op-col">
+          <div class="op-preview">
+            <div class="op-preview-top">
+              <span class="eyebrow">Citizen preview</span>
+              <span class="pill pill-lime"><span class="status-dot"></span>Live</span>
+            </div>
+            <h2>Cabadbaran District Hospital</h2>
+            <div class="op-preview-status" data-op-preview-status><span class="material-icons" style="font-size:13px">check_circle</span><span>ER · Open</span></div>
+            <p data-op-preview-note>Adult and pediatric ER open. CT scan is unavailable tonight; X-ray and laboratory are open.</p>
+            <div class="op-preview-meta"><span class="material-icons">schedule</span><span data-op-preview-meta>Confirmed 2 min ago · expires 15:17</span></div>
+            <div class="op-preview-foot">
+              <button class="btn btn-soft btn-sm" data-toast="Citizen facility page opened."><span class="material-icons">open_in_new</span>Open page</button>
+              <button class="btn btn-ghost btn-sm" data-toast="Preview refreshed."><span class="material-icons">refresh</span>Refresh</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>What this updates</h2><p>Your scope as facility operator</p></div></div>
+            <div class="panel-body">
+              <div class="op-scope">
+                <div class="op-scope-row"><span class="material-icons">check_circle</span><div><strong>You can update</strong><span>ER status, admissions, ambulance, optional bed count, hours, temporary exceptions, public note.</span></div></div>
+                <div class="op-scope-row warn"><span class="material-icons">block</span><div><strong>You cannot edit</strong><span>Facility identity, ownership, services, accreditation, verification, or another hospital.</span></div></div>
+                <div class="op-scope-row"><span class="material-icons">history</span><div><strong>Every change is recorded</strong><span>The City Health Office sees who confirmed what, and when.</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>If the situation changes</h2><p>Use the right record</p></div></div>
+            <div class="panel-body" style="padding-top:8px">
+              <button class="op-link" data-op-tab="hours"><span class="material-icons">event_busy</span><div><strong>Temporary closure</strong><span>Close for a date range, with an alternative</span></div><span class="material-icons">chevron_right</span></button>
+              <button class="op-link" data-op-tab="hours"><span class="material-icons">build</span><div><strong>Service disruption</strong><span>CT down, OR closed, no blood</span></div><span class="material-icons">chevron_right</span></button>
+              <button class="op-link" data-op-tab="account"><span class="material-icons">support_agent</span><div><strong>Ask City Health</strong><span>Request a change outside your scope</span></div><span class="material-icons">chevron_right</span></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HOURS -->
+    <section class="op-view" data-op-view="hours" data-title="Hours & exceptions">
+      <div class="op-head">
+        <div>
+          <div class="eyebrow">Today and exceptions</div>
+          <h1>Hours, closures, and disruptions.</h1>
+          <p>The regular schedule is the baseline. A temporary exception overrides it for a date range and never changes the verified record.</p>
+        </div>
+        <div class="op-head-actions"><span class="pill pill-green"><span class="material-icons">verified</span>Today confirmed</span></div>
+      </div>
+
+      <div class="op-grid">
+        <div class="op-col">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Today’s hours</h2><p>Sunday, 29 November</p></div><button class="btn btn-outline btn-sm" data-toast="Hours editor opened."><span class="material-icons">edit</span>Edit hours</button></div>
+            <div class="panel-body" style="padding-top:8px">
+              <div class="op-hours-row"><span class="op-hours-icon"><span class="material-icons">emergency</span></span><div class="op-hours-main"><strong>Emergency room</strong><span>24 hours · always open</span></div><span class="pill pill-green">Open</span></div>
+              <div class="op-hours-row"><span class="op-hours-icon"><span class="material-icons">medical_services</span></span><div class="op-hours-main"><strong>Outpatient department</strong><span>8:00 AM – 5:00 PM · last patient 4:30 PM</span></div><span class="pill pill-neutral">Scheduled</span></div>
+              <div class="op-hours-row"><span class="op-hours-icon"><span class="material-icons">science</span></span><div class="op-hours-main"><strong>Laboratory</strong><span>7:00 AM – 4:00 PM · last sample 3:30 PM</span></div><span class="pill pill-neutral">Scheduled</span></div>
+              <div class="op-hours-row"><span class="op-hours-icon"><span class="material-icons">local_pharmacy</span></span><div class="op-hours-main"><strong>Pharmacy</strong><span>24 hours · in-house</span></div><span class="pill pill-green">Open</span></div>
+              <div class="op-hours-row"><span class="op-hours-icon"><span class="material-icons">image</span></span><div class="op-hours-main"><strong>Imaging</strong><span>X-ray 24 hours · CT until 8:00 PM</span></div><span class="pill pill-amber">Limited</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Publish a temporary closure</h2><p>For a fixed period, not a permanent schedule change</p></div><span class="pill pill-amber">Needs LGU review</span></div>
+            <div class="panel-body">
+              <div class="op-closure-banner" style="margin-bottom:12px"><span class="material-icons">info</span><div><strong>Closure banners can save a trip.</strong><span>Use this for a known closure, not for a busy ER. For a busy ER, set the ER status to Limited, Divert, or Closed.</span></div></div>
+              <div class="form-grid">
+                <div class="form-field"><label>Starts</label><input value="29 Nov 2026 · 6:00 PM"></div>
+                <div class="form-field"><label>Ends</label><input value="30 Nov 2026 · 6:00 AM"></div>
+                <div class="form-field"><label>Applies to</label><select><option selected>Emergency room</option><option>Outpatient department</option><option>Laboratory</option><option>Whole facility</option></select></div>
+                <div class="form-field"><label>Reason</label><select><option selected>No ER physician</option><option>Facility maintenance</option><option>Power interruption</option><option>Other</option></select></div>
+                <div class="form-field full"><label>Alternative for citizens</label><input value="Duay Hospital ER · 1.4 km away"></div>
+              </div>
+              <div class="settings-row" style="margin-top:4px"><span class="material-icons">campaign</span><div class="settings-main"><strong>Show a closure banner in the citizen app</strong><span>Citizens see the reason, dates, and alternative</span></div><button class="switch" data-toggle aria-label="Show closure banner"></button></div>
+              <button class="btn btn-primary" style="margin-top:12px" data-toast="Temporary closure published for review."><span class="material-icons">publish</span>Publish closure</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Report a service disruption</h2><p>Keep the capability matrix honest</p></div></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="form-field"><label>Service</label><select><option selected>CT scan</option><option>Laboratory</option><option>Blood bank</option><option>Operating room</option><option>Dialysis</option></select></div>
+                <div class="form-field"><label>State</label><select><option selected>Unavailable</option><option>Limited</option><option>Available again</option></select></div>
+                <div class="form-field full"><label>Public note</label><input value="CT scan unavailable tonight. X-ray remains open."></div>
+              </div>
+              <button class="btn btn-outline" style="margin-top:12px" data-toast="Service disruption published."><span class="material-icons">publish</span>Publish disruption</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="op-col">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Upcoming exceptions</h2><p>Already visible to citizens</p></div></div>
+            <div class="panel-body">
+              <div class="op-history-list">
+                <div class="op-history-entry"><span class="op-history-icon amber"><span class="material-icons">event_busy</span></span><div class="op-history-main"><strong>8 Dec · OPD closed</strong><span>Holiday · ER remains open 24 hours</span></div><span class="op-history-time">8 Dec</span></div>
+                <div class="op-history-entry"><span class="op-history-icon blue"><span class="material-icons">build</span></span><div class="op-history-main"><strong>CT scan maintenance</strong><span>6:00 PM – 10:00 PM today</span></div><span class="op-history-time">Today</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>What not to publish</h2><p>Keep the record useful</p></div></div>
+            <div class="panel-body">
+              <div class="op-scope">
+                <div class="op-scope-row warn"><span class="material-icons">block</span><div><strong>No bed-by-bed counts</strong><span>Only publish a number if your ER can keep it current.</span></div></div>
+                <div class="op-scope-row warn"><span class="material-icons">block</span><div><strong>No wait-time guesses</strong><span>“Busy” is fine as a note. A made-up number is not.</span></div></div>
+                <div class="op-scope-row"><span class="material-icons">check_circle</span><div><strong>Do publish an alternative</strong><span>When closing, point to the nearest verified ER.</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Need a record change?</h2><p>Identity and services are LGU-owned</p></div></div>
+            <div class="panel-body">
+              <p style="font-size:9.5px;color:var(--muted);line-height:1.55">Ask City Health Office to edit the facility name, address, contacts, services, accreditation, or verification evidence. The change is reviewed before it is published.</p>
+              <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%" data-toast="Request sent to City Health Office."><span class="material-icons">support_agent</span>Request a change</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="op-view" data-op-view="history" data-title="History">
+      <div class="op-head">
+        <div>
+          <div class="eyebrow">Audit trail</div>
+          <h1>What changed, and who confirmed it.</h1>
+          <p>Status changes are kept for 90 days. The City Health Office can see the same history, including the source and freshness window.</p>
+        </div>
+        <div class="op-head-actions"><button class="btn btn-outline" data-toast="History exported (sample)."><span class="material-icons">download</span>Export</button></div>
+      </div>
+
+      <div class="op-grid">
+        <div class="op-col">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Recent changes</h2><p>Cabadbaran District Hospital</p></div><span class="pill pill-neutral">Last 90 days</span></div>
+            <div class="panel-body">
+              <div class="op-filter" style="margin-bottom:8px"><button class="is-active" data-toast="Showing all changes.">All</button><button data-toast="Showing status changes.">Status</button><button data-toast="Showing hours and exceptions.">Hours</button><button data-toast="Showing closures and disruptions.">Disruptions</button></div>
+              <div class="op-history-list">
+                <div class="op-history-entry"><span class="op-history-icon"><span class="material-icons">check_circle</span></span><div class="op-history-main"><strong>ER status confirmed: Open</strong><span>Maria Santos · facility operator · fresh for 45 minutes</span></div><span class="op-history-time">2 min ago</span></div>
+                <div class="op-history-entry"><span class="op-history-icon amber"><span class="material-icons">alt_route</span></span><div class="op-history-main"><strong>ER status changed: Open → Divert</strong><span>Maria Santos · note: “No ER physician on duty; 911 advised.”</span></div><span class="op-history-time">11:42</span></div>
+                <div class="op-history-entry"><span class="op-history-icon"><span class="material-icons">check_circle</span></span><div class="op-history-main"><strong>ER status changed: Divert → Open</strong><span>Maria Santos · confirmed after the 11:00 shift handover</span></div><span class="op-history-time">11:18</span></div>
+                <div class="op-history-entry"><span class="op-history-icon blue"><span class="material-icons">build</span></span><div class="op-history-main"><strong>CT scan marked limited</strong><span>Service disruption · “CT unavailable until 10:00 PM.”</span></div><span class="op-history-time">09:05</span></div>
+                <div class="op-history-entry"><span class="op-history-icon blue"><span class="material-icons">event_busy</span></span><div class="op-history-main"><strong>OPD holiday exception added</strong><span>8 Dec · 8:00 AM – 12:00 PM · ER unchanged</span></div><span class="op-history-time">Yesterday</span></div>
+                <div class="op-history-entry"><span class="op-history-icon"><span class="material-icons">check_circle</span></span><div class="op-history-main"><strong>Ambulance marked available</strong><span>Maria Santos · facility-owned unit · fresh for 15 minutes</span></div><span class="op-history-time">Yesterday</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="op-col">
+          <div class="panel">
+            <div class="panel-head"><div><h2>How history works</h2><p>No silent edits</p></div></div>
+            <div class="panel-body">
+              <div class="op-scope">
+                <div class="op-scope-row"><span class="material-icons">history</span><div><strong>Every confirm is logged</strong><span>Status, operator, time, source, and freshness.</span></div></div>
+                <div class="op-scope-row"><span class="material-icons">visibility</span><div><strong>Visible to City Health</strong><span>The LGU uses it to spot stale or contradictory records.</span></div></div>
+                <div class="op-scope-row"><span class="material-icons">lock</span><div><strong>Not editable</strong><span>You can add a new update, not rewrite an old one.</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Freshness rule</h2><p>Why the status expires</p></div></div>
+            <div class="panel-body">
+              <p style="font-size:9.5px;color:var(--muted);line-height:1.55">A stale “Open” can send someone to a closed ER. At 45 minutes the citizen app replaces your status with “Call to confirm” until the next operator update.</p>
+              <div class="op-freshness" style="margin-top:10px">
+                <div class="op-freshness-row"><span class="material-icons">schedule</span><div><strong>ER status · 45 minutes</strong><span>Ambulance availability · 15 minutes</span></div></div>
+                <div class="freshness-meta"><span>Source: facility operator</span><span>No fake freshness</span></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section class="op-view" data-op-view="account" data-title="Account">
+      <div class="op-head">
+        <div>
+          <div class="eyebrow">Operator account</div>
+          <h1>One facility. One operator.</h1>
+          <p>Your account is tied to Cabadbaran District Hospital. It cannot see or update another facility.</p>
+        </div>
+        <div class="op-head-actions"><button class="btn btn-outline" data-op-login><span class="material-icons">swap_horiz</span>Switch account</button></div>
+      </div>
+
+      <div class="op-grid">
+        <div class="op-col">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Operator</h2><p>Who is authorized to update this facility</p></div><span class="pill pill-green">Active</span></div>
+            <div class="panel-body">
+              <div class="settings-row" style="padding-top:0"><span class="avatar" style="width:40px;height:40px;background:linear-gradient(135deg,#C7F26A,#7DBE3A);color:#1B3307;font-size:11px">MS</span><div class="settings-main"><strong>Maria Santos</strong><span>Status reporter · Cabadbaran District Hospital</span></div><span class="pill pill-neutral">You</span></div>
+              <div class="form-grid" style="margin-top:10px">
+                <div class="form-field"><label>Mobile number</label><input value="+63 917 555 0101" disabled></div>
+                <div class="form-field"><label>Role</label><input value="Status reporter" disabled></div>
+                <div class="form-field"><label>Last sign-in</label><input value="Today · 14:02" disabled></div>
+                <div class="form-field"><label>Invite expires</label><input value="Claimed 12 Nov 2026" disabled></div>
+              </div>
+              <div class="op-optional" style="border-top:0;padding-top:6px">
+                <div><strong>Sign out on this device</strong><span>Use this if you are handing the phone to another staff member.</span></div>
+                <button class="btn btn-outline btn-sm" data-op-login><span class="material-icons">logout</span>Sign out</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Facility record</h2><p>Read-only here; owned by City Health Office</p></div><span class="pill pill-green">LGU verified</span></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="form-field"><label>Facility name</label><input value="Cabadbaran District Hospital" disabled></div>
+                <div class="form-field"><label>Type</label><input value="Hospital · Level 2" disabled></div>
+                <div class="form-field"><label>Ownership</label><input value="Public · Cabadbaran City" disabled></div>
+                <div class="form-field"><label>DOH license</label><input value="DOH-CAR-001 · valid to Nov 2028" disabled></div>
+                <div class="form-field full"><label>Address</label><input value="A. Dagani Street, Poblacion 11, Cabadbaran" disabled></div>
+                <div class="form-field"><label>Last verified</label><input value="12 Nov 2026 · field survey" disabled></div>
+                <div class="form-field"><label>Next review</label><input value="May 2027" disabled></div>
+              </div>
+              <p class="form-help" style="margin-top:9px">Need a correction? Ask City Health Office; they own identity, services, accreditation, and evidence.</p>
+              <button class="btn btn-outline btn-sm" style="margin-top:10px" data-toast="Change request opened for City Health Office."><span class="material-icons">edit_note</span>Request a correction</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="op-col">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Your scope</h2><p>What the backend allows</p></div></div>
+            <div class="panel-body">
+              <div class="op-scope">
+                <div class="op-scope-row"><span class="material-icons">check_circle</span><div><strong>Can update</strong><span>ER status, admissions, ambulance, optional bed count, hours, temporary exceptions, public note.</span></div></div>
+                <div class="op-scope-row warn"><span class="material-icons">block</span><div><strong>Cannot edit</strong><span>Identity, ownership, services, accreditation, verification, another facility.</span></div></div>
+                <div class="op-scope-row"><span class="material-icons">lock</span><div><strong>One facility only</strong><span>The row-level policy denies any other facility.</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>City Health Office</h2><p>Your LGU contact</p></div></div>
+            <div class="panel-body">
+              <div class="settings-row" style="padding-top:0"><span class="material-icons">call</span><div class="settings-main"><strong>+63 85 343 1122</strong><span>Weekdays · 8:00 AM – 5:00 PM</span></div><button class="icon-btn" data-toast="Calling City Health Office (sample)." aria-label="Call City Health Office"><span class="material-icons">call</span></button></div>
+              <div class="settings-row"><span class="material-icons">mail</span><div class="settings-main"><strong>health@cabadbaran.gov.ph</strong><span>Facility records and operator access</span></div><button class="icon-btn" data-toast="Email draft opened (sample)." aria-label="Email City Health Office"><span class="material-icons">mail</span></button></div>
+              <div class="settings-row"><span class="material-icons">emergency</span><div class="settings-main"><strong>911</strong><span>Emergency dispatch · not this portal</span></div><button class="icon-btn" data-toast="Calling 911 (sample)." aria-label="Call 911"><span class="material-icons">call</span></button></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Access help</h2><p>Lost the number or changed staff?</p></div></div>
+            <div class="panel-body">
+              <p style="font-size:9.5px;color:var(--muted);line-height:1.55">The facility cannot add a second operator. City Health Office replaces the operator or reissues the invite. The old number loses access immediately.</p>
+              <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%" data-toast="Replacement request sent to City Health Office."><span class="material-icons">person_add</span>Request operator replacement</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" data-toast-el role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

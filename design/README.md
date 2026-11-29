@@ -1,11 +1,13 @@
 # EmergenC screen prototypes
 
-Static HTML/CSS/JS for design review. No build step.
+Static HTML/CSS/JS for design review. Citizen and operator screens need no build; the LGU console’s Tailwind CSS is compiled and checked in.
 
 Open [`index.html`](index.html) for the overview, or go straight to:
 
 - [`citizen.html`](citizen.html) — the phone prototype: Care, Map, Saved, You, SOS, Track, Report, Alerts, Facility.
-- [`lgu.html`](lgu.html) — the information console: staff login, Overview, Facilities, facility record editor, plot a new facility, Advisories, Guides & directory, Assistance, Support requests, Offices & operators, Settings.
+- [`lgu.html`](lgu.html) — the single-officer information console, built as an HTML/Tailwind web app: staff login, Overview, Facilities, facility record editor, plot a new facility, Advisories, Guides & directory, Assistance, Support requests, Facility operators, Settings.
+- [`lgu-classic.html`](lgu-classic.html) — the previous custom-CSS console, kept for comparison.
+- [`facility-operator.html`](facility-operator.html) — the per-hospital operator desk: mobile sign-in, Status, Hours & exceptions, History, Account.
 
 ## The 911-first model
 
@@ -17,10 +19,16 @@ Open [`index.html`](index.html) for the overview, or go straight to:
 
 ## Accounts
 
-Every account starts with a phone-verified mobile number. **Assistance is
-available to every phone-verified user.** There is no PhilHealth login,
+Every citizen account starts with a phone-verified mobile number. **Assistance
+is available to every phone-verified user.** There is no PhilHealth login,
 government ID, or LGU verification gate. The prototype shows the standard
 phone-verified state.
+
+The LGU console uses one City Health Office officer account. Each hospital gets
+its own facility operator, who signs in separately with the mobile number the
+LGU registered. The operator can update only that hospital’s ER status,
+admissions, ambulance availability, hours, temporary exceptions, and public
+note. Identity, services, accreditation, and verification stay with the LGU.
 
 ## Design system
 
@@ -29,6 +37,17 @@ phone-verified state.
 - Type: Plus Jakarta Sans for display, Inter for body and controls.
 - The repeated motif is the **care thread**: a hairline and node grammar used in tracking, the support board, and the facility record.
 - Icons are Material Symbols Rounded. Fonts and brand marks are local in `assets/`.
+- The LGU console is web-native: HTML + Tailwind, not Flutter web. Tokens live in `tailwind.config.js`; component recipes live in `lgu-web.src.css`.
+
+## Build the LGU CSS
+
+Tailwind is compiled locally so the prototype has no CDN dependency:
+
+```powershell
+npx --yes tailwindcss@3.4.17 -c design/tailwind.config.js -i design/lgu-web.src.css -o design/lgu-web.css --minify
+```
+
+Run it from the repository root after editing `lgu.html`, `lgu-web.src.css`, or `tailwind.config.js`.
 
 ## Notes
 
@@ -36,3 +55,4 @@ phone-verified state.
 - Buttons and tabs switch screens and show small confirmations; they do not call, dispatch, or save anything.
 - `prefers-reduced-motion` and `prefers-reduced-transparency` are respected.
 - The LGU workspace is desktop-first; below 980px it becomes a compact top-nav layout.
+- The facility operator portal is phone-first; below 720px the sections become a fixed bottom tab bar.

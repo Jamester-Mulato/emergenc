@@ -46,7 +46,7 @@ class ProfileTopBar extends StatelessWidget {
         ),
       ),
       eyebrow: 'Your account',
-      title: 'Profile',
+      title: 'You',
       subtitle: subtitle,
       actions: [
         EcIconCircleButton(icon: Icons.ios_share_rounded, onTap: onShare),
