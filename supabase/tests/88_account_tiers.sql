@@ -71,30 +71,7 @@ select tests.assert_eq(
   1::bigint,
   'phone-verified guest sees assistance'
 );
-select * from public.create_case(
-  p_service_type => 'medical_transport',
-  p_severity => 'major',
-  p_description => 'Guest coordination request',
-  p_latitude => 9.1224,
-  p_longitude => 125.5347
-);
-select tests.assert_eq(
-  (select count(*) from public.public_case_thread),
-  1::bigint,
-  'guest can track their coordination case'
-);
 reset role;
-
-select tests.assert_eq(
-  (select reporter_phone from public.cases limit 1),
-  '+63 917 000 0161',
-  'case uses the verified mobile number'
-);
-select tests.assert_eq(
-  (select count(*) from public.cases),
-  1::bigint,
-  'guest can create a coordination case'
-);
 
 set local role authenticated;
 select tests.set_user('00000000-0000-0000-0000-000000000162');
@@ -112,19 +89,11 @@ select tests.assert_true(
   not private.is_phone_verified(),
   'unconfirmed phone is not verified'
 );
-do $$
-begin
-  begin
-    perform public.create_case(
-      p_service_type => 'medical_transport',
-      p_severity => 'major',
-      p_latitude => 9.1224,
-      p_longitude => 125.5347
-    );
-    raise exception 'ASSERT FAILED: unverified phone created a case';
-  exception when raise_exception then null;
-  end;
-end $$;
+select tests.assert_eq(
+  (select count(*) from public.assistance_programmes),
+  0::bigint,
+  'unverified phone cannot see assistance'
+);
 reset role;
 
 rollback;

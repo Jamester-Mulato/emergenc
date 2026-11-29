@@ -1,15 +1,17 @@
 # EmergenC backend
 
-Phase 0 (tenancy, identity), Phase 1 (information, facility verification,
-freshness, notifications), and Phase 2 (coordination: cases, dispatch, units,
-live positions, medical access) for the citizen and LGU surfaces. Assistance is a
-later plan.
+Supabase/Postgres backend for EmergenC: a verified healthcare facility
+information, navigation, and assistance-discovery platform. The backend is shared
+infrastructure for two product ends — the LGU verifier (City Health Office and
+facility operators) and the citizen navigator. It is not a third product end, a
+command centre, or a dispatch system.
 
 ## What is here
 
 - `supabase/migrations/` — ordered SQL migrations. Apply in filename order.
-- `supabase/seed.sql` — idempotent Cabadbaran demo data, including four units and
-  SLA defaults.
+- `supabase/seed.sql` — idempotent Cabadbaran demo data: LGU, barangays, offices,
+  services, facilities, status, contacts, accreditation, hours, advisories,
+  guides, and directory entries.
 - `supabase/tests/` — SQL assertion suites. `00_bootstrap.sql` creates the local
   auth stubs and roles; it is not a production migration.
 - `tools/pg/local.ps1` — local PostgreSQL 18 cluster on port 55432.
@@ -48,49 +50,49 @@ npx supabase db push
 The production project must provide `auth.users`, `auth.uid()`, `auth.jwt()`,
 `supabase_realtime`, and `pg_cron`; the migrations use them when present.
 
-## Coordination (Phase 2)
+## Domain model
 
-**911 owns emergency dispatch.** EmergenC is the verified-information and
-LGU-coordination layer, not a second PSAP. Cases carry `dispatch_owner` (`911`,
-`lgu`, `partner`), `handoff_channel`, and `external_ref`; `set_case_dispatch`
-records a 911 referral or reassigns coordination ownership. The LGU command center
-coordinates its own units and support, and its SLAs measure LGU acknowledgement
-and coordination, not 911 dispatch.
+- **Identity and roles.** Citizens authenticate by phone OTP and may optionally
+  add government-ID verification as trust data. LGU staff use
+  `staff_memberships` with one of `lgu_admin`, `office_manager`, `office_staff`,
+  or `verifier`. Facility operators are a restricted account type
+  (`facility_operators`) scoped to a single facility, not a third product end or
+  an LGU role.
+- **Facilities.** `facilities` holds official identity, ownership, type/level,
+  address, barangay, building and entrance coordinates, and publication and
+  verification state. Related tables cover `facility_services`,
+  `facility_hours`, `facility_contacts`, `facility_accreditations`,
+  `facility_public_info`, and `facility_verifications`.
+- **Verification and publication.** Facilities move through draft, verified,
+  published, unpublished, and archived states. `facility_verifications` records
+  evidence, verifier, dates, and review cadence; `content_revisions` keeps
+  snapshots of published content.
+- **Facility operator status and freshness.** `facility_status` carries
+  facility-reported ER status, ambulance availability, optional bed information,
+  overrides, and timestamps. TTL defaults and
+  `private.mark_stale_facility_status()` keep stale information from being shown
+  as current. `facility_status_events` is the append-only status history.
+- **Assistance programmes.** `assistance_programmes` stores programme details,
+  eligibility, office ownership, publication state, and versioning. Assistance is
+  discovery and guidance only; EmergenC does not process applications.
+- **Notifications.** `notifications` and `notification_outbox` carry
+  facility-status, facility-stale, verification, advisory, and system notices
+  that support information maintenance.
+- **RLS and freshness.** RLS is enabled and forced on every table. Helpers live
+  in the `private` schema and are security definer; policies call them through
+  `(select private.fn())`. Freshness is computed by
+  `private.freshness_state()` and the facility display views, so clients never
+  reconstruct stale/fresh state themselves.
 
-A **Case** is created with `public.create_case(...)`. It resolves the LGU and
-barangay from the point, picks the primary office, applies SLA deadlines, writes
-the initial citizen update and event, and attaches a consented medical snapshot.
-Guests (`is_anonymous` auth users) can create cases; `public.claim_guest_cases()`
-re-claims them within 30 days when the same phone is verified.
+## History
 
-Dispatch RPCs (all atomic, security definer):
-
-| RPC | Purpose |
-|---|---|
-| `triage_case` | assign the primary office and severity |
-| `offer_case` | create a time-boxed offer to an office/unit |
-| `accept_offer` | create the assignment, cancel sibling offers, assign the unit |
-| `decline_offer` | decline; return the case to triage when no offers remain |
-| `assign_case` | command override, cancels offers and existing assignments |
-| `transition_case` | `assigned → en_route → on_scene → transporting/handed_over → resolved → closed` |
-| `cancel_case` | owner or command cancellation; frees units and assignments |
-| `escalate_case` | raise the escalation level and notify command |
-| `expire_offers` | expire pending offers and return the case to triage |
-| `check_sla_breaches` | write one breach event per due milestone |
-| `update_unit_position` | append history, upsert the current position |
-| `add_case_update` | owner/responder/staff update |
-| `grant_medical_access` | 15-minute break-glass grant plus access log |
-| `revoke_medical_consent` | stop snapshot reads |
-
-Roles: command dispatchers see all cases in their LGU; office staff see cases
-where their office is primary, offered, or assigned; responders see cases
-assigned to a unit they crew; citizens see their own case. Medical snapshots are
-owner/assigned-responder/active-grant only.
-
-Read models: `public_case_thread` (citizen-safe), `lgu_case_queue` (SLAs and
-overdue flags), `responder_case` (no medical data), `case_map` (active cases).
-Realtime is enabled for cases, offers, assignments, updates, and
-`unit_current_position`; `unit_positions` history is not published.
+The former coordination subsystem — cases, offers, assignments, dispatch, units,
+crews, unit positions, case timelines, medical case snapshots, SLA dispatch
+policies, responder availability, emergency request queues, and response-progress
+notifications — is out of scope. Migration
+`20261129002200_remove_coordination.sql` removes it; migrations
+`20261129001100`–`20261129001900` remain in the tree only as immutable history and
+must not be built on.
 
 ## Design notes
 
@@ -103,7 +105,8 @@ Realtime is enabled for cases, offers, assignments, updates, and
 - Facility live status is event-driven with TTLs. The views
   `public_facility_card`, `public_facility_detail`, `lgu_facility_admin`, and
   `responder_facility_status` own the display rules; clients do not reconstruct
-  freshness.
+  freshness. `responder_facility_status` is a facility-status projection for
+  operational consumers, not a responder-availability or dispatch surface.
 - `private.mark_stale_facility_status()` is scheduled every five minutes when
   `pg_cron` exists. It clears stale ER status and notifies the facility operators.
 - `content_revisions` is written by triggers on publish/update of facilities,
@@ -112,7 +115,7 @@ Realtime is enabled for cases, offers, assignments, updates, and
   deliberately not a migration.
 - Every citizen account is phone-verified first. Assistance is available to every
   phone-verified account; no PhilHealth or government ID gate. `citizen_profiles`
-  carries `phone_verified_at`; a case insert trigger rejects unverified phones.
+  carries `phone_verified_at`, and assistance RLS checks it.
 
 ## Test suites
 
@@ -127,12 +130,4 @@ Realtime is enabled for cases, offers, assignments, updates, and
 | `50_freshness.sql` | fresh/aging/stale/unknown, override precedence, open-now |
 | `60_notifications.sql` | saved-facility notifications, stale sweep, revisions |
 | `70_seed.sql` | Cabadbaran seed counts and idempotency |
-| `80_coordination_schema.sql` | cases, offers, assignments, units, positions |
-| `81_medical_sla.sql` | medical snapshots, break-glass grants, SLA policies |
-| `82_coordination_rls.sql` | case visibility, responder access, medical grants |
-| `83_case_create.sql` | tenant resolution, guest cases, medical consent, claim |
-| `84_dispatch.sql` | offer/accept/decline/expiry/override/transition/cancel/SLA |
-| `85_positions_updates.sql` | position writes, updates, break-glass, revocation |
-| `86_coordination_views.sql` | citizen thread, queue, responder view, case map |
-| `87_911_first.sql` | 911 dispatch ownership, referral reference, owner/command RPC |
 | `88_account_tiers.sql` | phone gate and assistance visibility for every phone-verified account |

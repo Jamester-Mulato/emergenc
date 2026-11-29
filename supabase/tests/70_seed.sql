@@ -1,6 +1,6 @@
 select tests.assert_eq((select count(*) from public.lgus), 1::bigint, 'one LGU');
 select tests.assert_eq((select count(*) from public.barangays), 3::bigint, 'three barangays');
-select tests.assert_eq((select count(*) from public.offices), 5::bigint, 'five offices');
+select tests.assert_eq((select count(*) from public.offices), 4::bigint, 'four offices');
 select tests.assert_eq((select count(*) from public.service_catalog), 13::bigint, 'thirteen services');
 select tests.assert_eq((select count(*) from public.facilities), 8::bigint, 'eight facilities');
 select tests.assert_eq((select count(*) from public.advisories), 1::bigint, 'one advisory');
@@ -37,12 +37,9 @@ select tests.assert_true(
 
 select tests.assert_eq((select count(*) from public.lgus), 1::bigint, 'seed is idempotent for LGU');
 select tests.assert_eq((select count(*) from public.barangays), 3::bigint, 'seed is idempotent for barangays');
-select tests.assert_eq((select count(*) from public.offices), 5::bigint, 'seed is idempotent for offices');
+select tests.assert_eq((select count(*) from public.offices), 4::bigint, 'seed is idempotent for offices');
 select tests.assert_eq((select count(*) from public.service_catalog), 13::bigint, 'seed is idempotent for services');
 select tests.assert_eq((select count(*) from public.facilities), 8::bigint, 'seed is idempotent for facilities');
 select tests.assert_eq((select count(*) from public.advisories), 1::bigint, 'seed is idempotent for advisories');
 select tests.assert_eq((select count(*) from public.guides), 3::bigint, 'seed is idempotent for guides');
 select tests.assert_eq((select count(*) from public.directory_entries), 6::bigint, 'seed is idempotent for directory');
-select tests.assert_eq((select count(*) from public.units), 4::bigint, 'four response units seeded');
-select tests.assert_true((select count(*) from public.sla_policies) >= 4, 'SLA defaults seeded');
-select tests.assert_eq((select count(*) from public.cases), 0::bigint, 'no cases seeded');

@@ -9,12 +9,12 @@ Postgres and can be self-hosted if the platform stops fitting.
 
 **Considered options:** a custom API over Postgres (more control, but doubles the
 surface area and still needs the same authorization work), and Firebase (fast
-realtime, but a document model that fights offices, offers, assignments,
-applications, and after-action reporting).
+realtime, but a document model that fights tenants, facilities, programme
+catalogues, and audit history).
 
 **Consequences:** RLS policies are security code and need their own test harness
-(pgTAP in CI). Multi-step state transitions — verification decisions, dispatch,
-break-glass medical access — run in Postgres functions so they stay atomic.
+(pgTAP in CI). Multi-step state transitions — verification decisions, publication
+and rollback, assistance review — run in Postgres functions so they stay atomic.
 Edge Functions handle only external I/O such as push, SMS, signed uploads, and
-scheduled delivery, and they call the same functions rather than writing tables
+scheduled discovery, and they call the same functions rather than writing tables
 directly with the service role.

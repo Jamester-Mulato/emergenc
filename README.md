@@ -1,31 +1,72 @@
-# EmergenC (citizen app)
+# EmergenC
 
-Flutter mobile app for reporting community emergencies to the right LGU
-office. This is the reporting app built in the first remodel attempt, moved
-into its own project.
+EmergenC is a verified healthcare facility information, navigation, and
+assistance-discovery platform for citizens, maintained by the LGU and supported
+by facility-reported operational updates.
+
+There are exactly two product ends:
+
+- **LGU — verifier/publisher (web).** The City Health Office verifies and
+  publishes facility records, contacts, services, accreditation, assistance
+  programmes, and the composition of the citizen app. Facility operators are a
+  restricted account type inside this end, one per facility.
+- **Citizen — navigator (Flutter).** A phone-first app for discovering
+  facilities by name and service, viewing verified information, navigating to a
+  facility entrance by road, calling verified contacts, and browsing assistance
+  programmes.
+
+The backend is shared infrastructure, not a third product end. It stores,
+validates, versions, and distributes information and serves routes.
+
+EmergenC does not receive incident reports, create cases, dispatch responders,
+track units, or replace 911. **Call 911** in the app is a plain call shortcut.
+
+## Product structure
+
+**LGU web — exactly three City Health Office tabs**
+
+1. **Facilities** — the facility directory and record editor: identity,
+   location, building and entrance coordinates, contacts, hours, services,
+   accreditation, verification, publication, and the facility's operator
+   account.
+2. **Assistance** — published programmes, discovered candidates, source
+   provenance, review, verification, publication, and archive.
+3. **Settings** — citizen-app composition (screens, sections, publish, rollback),
+   publication rules, freshness TTLs, map/routing configuration, and workspace
+   identity.
+
+**Citizen app — four primary tabs**
+
+1. **Care** — facility search, service-level discovery, verified cards, and
+   assistance discovery.
+2. **Map** — facility markers, building and entrance pins, and road routes to
+   the entrance.
+3. **Saved** — saved facilities and assistance programmes.
+4. **You** — profile, preferences, privacy, and account.
+
+Facility detail, verified contacts, Call 911, and assistance detail are
+supporting surfaces, not additional primary tabs.
+
+## Stack
+
+- **Citizen app:** Flutter (Android first), Mapbox for maps and road routing.
+- **LGU web:** HTML/CSS/JS console. The design prototype lives in `design/`; the
+  product surface is web-native, not Flutter web.
+- **Backend:** Supabase/Postgres with Auth, Row Level Security, Storage, and
+  Edge Functions. It owns content, verification and publication, freshness,
+  assistance discovery, manifest delivery, and the routing provider contract.
 
 ## Structure
 
-- `lib/main.dart` – app entry point.
-- `lib/emergenc/` – the reporting app (citizen shell, report flow, tracking,
-  alerts, directory, profile) plus the sample LGU operator views that are shown
-  on wide screens.
-- `lib/emergenc/data/ec_sample.dart` – sample data only. No live backend.
-- `assets/fonts/` – Plus Jakarta Sans, Nunito Sans, Poppins.
-- `assets/brand/` – EmergenC brand marks and app icon sources.
-
-## Notes
-
-- Package name: `emergenc`. Android application ID: `ph.emergenc`.
-- On phones the app opens the citizen shell. Layouts `>= 1080px` wide (web or
-  desktop) show the LGU operator surface.
-- 911 calling stays the primary action; LGU reporting is an additional channel.
-- Statuses and acknowledgements are demo placeholders such as
-  `[set by LGU]`.
-- The visual system is mapped from Tahanan: Plus Jakarta Sans headings, Inter
-  body/controls, mint paper canvas, floating pill nav, 24px cards, soft
-  shadow only (no hard card borders), and content that scrolls under the
-  status bar. See [`docs/TAHANAN_DESIGN_MAP.md`](docs/TAHANAN_DESIGN_MAP.md).
+- `lib/` — the Flutter citizen app.
+- `design/` — static HTML/CSS/JS prototypes for the LGU console and citizen app.
+  See [`design/README.md`](design/README.md).
+- `docs/` — product, design, and architecture documents. Start with
+  [`docs/LEAN_CANVAS.md`](docs/LEAN_CANVAS.md) and
+  [`docs/TAHANAN_DESIGN_MAP.md`](docs/TAHANAN_DESIGN_MAP.md).
+- `supabase/` — Postgres schema, policies, seed data, and tests.
+- `test/` — Flutter tests.
+- `assets/` — fonts and brand marks.
 
 ## Run
 
@@ -37,10 +78,8 @@ flutter build apk --release
 
 ## Backend
 
-The Postgres/Supabase backend lives in [`supabase/`](supabase/README.md).
-Phases 0–2 (tenancy, identity, facility verification, information, freshness,
-notifications, cases, dispatch, units, live positions, medical access) run locally
-without Docker:
+The Postgres/Supabase backend lives in [`supabase/`](supabase/README.md). It runs
+locally without Docker:
 
 ```powershell
 powershell -File tools/pg/local.ps1 -Action init
@@ -49,6 +88,7 @@ powershell -File tools/pg/run-tests.ps1
 
 ## Screen designs
 
-The HTML design prototypes are in [`design/`](design/README.md). Open
-`design/index.html` for the overview, `design/citizen.html` for the phone, and
-`design/lgu.html` for the desktop workspace. All assets are local; no build step.
+Open `design/index.html` for the overview, `design/citizen.html` for the phone,
+`design/lgu.html` for the three-tab LGU console, and
+`design/facility-operator.html` for the per-facility operator desk. All assets
+are local; no build step is needed for the citizen and operator prototypes.

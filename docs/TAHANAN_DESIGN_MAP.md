@@ -128,101 +128,96 @@ This is the part that is easy to get subtly wrong.
 
 ## 7. Screen mapping
 
-### Home — command center
-The home is a `CustomScrollView` with a lightweight scroll-progress rail and
-these sections, in order:
+EmergenC has two product ends. The citizen app is a navigator; the LGU console
+is a verifier/publisher. Neither is a reporting, case-management, or command
+surface.
 
-1. **Identity bar** — avatar, city, greeting, bell, rotating live ticker.
-2. **Emerald hero** — city desk pill, status pill, large headline, active /
-   resolved / acknowledged stats, primary lime action, secondary glass action,
-   scroll parallax on the full-bleed aurora.
-3. **911 panel** — deep red, animated pulse rings, white Call 911, LGU report
-   action, police / fire / medical chips.
-4. **Active report** — status ring, status rail, routed office, track action.
-5. **Recent activity** — 7-day strip, report timeline, community card, rotating
-   reporting tip.
-6. **Report clusters** — two-column bento in reading order:
-   Medical + Fire, Peace + Disaster, Road + Welfare.
-7. **City pulse** — Today / Week / Month segmented control, fl_chart reports
-   and resolved lines, median-ack metrics, reports-by-cluster bar chart.
-8. **Advisories** — `PageView` with full-bleed Lottie cards and a
-   `smooth_page_indicator` worm pager.
-9. **Nearby radar** — custom map painter with a rotating sweep, pulsing pins,
-   filter chips, privacy-safe labels and incident rows.
-10. **Preparedness** — animated progress ring and tappable checklist.
-11. **Quick tools** — Directory, Evacuation, Welfare, SMS, Alerts, Share
-    location.
-12. **Trust footer** — data ownership, 911 disclaimer, demo note.
+### Citizen app — four primary tabs + SOS
 
-Dependencies used: `fl_chart` for the city pulse charts,
-`smooth_page_indicator` for the advisory pager, `lottie` for hero art, and the
-existing `shimmer` + `lottie` assets. The previous staggered-grid dependency was
-removed after the cluster bento was laid out explicitly for stable reading
-order.
+The shell is a `StatefulShellRoute.indexedStack` for **Care**, **Map**,
+**Saved**, and **You**. **SOS** is a raised action inside the nav pill and opens
+a plain Call 911 shortcut. Facility detail, verified contacts, and assistance
+detail are supporting routes.
 
-### Home
-- Top identity row (avatar, city, greeting, bell).
-- Emerald hero: eyebrow pill, status pill, large two-line headline, stats,
-  full-bleed Lottie.
-- SOS card: deep red, white circular pulse, white 911 button.
-- Active-report card: ring + status rail + routed office.
-- 2-column cluster grid.
-- City metrics (three tiles + sparklines).
-- Advisory carousel and nearby incidents.
-- Quick tools and safety note.
-- Bottom padding 110.
+**Care**
+- Map band with verified nearby facilities and the current location puck.
+- Search by facility name or service; filters for facility type, barangay, and
+  distance.
+- Verified facility cards showing service availability, hours, freshness, and
+  a clear LGU-verified label.
+- Assistance discovery entry.
+- Empty, stale, and offline states that never imply current data.
 
-### Reports
-Only the planned record modules: header, record hero, one insight panel,
-search/filter/sort, status chips, grouped report cards, empty state, filter
-sheet and privacy footer. Extra dashboards, office loads, archives, milestones,
-saved views and shortcut grids were removed.
+**Map**
+- Facility markers built from published building coordinates.
+- Separate building and entrance pins; the entrance is the route destination.
+- Road-network route with provider distance, ETA, and instructions.
+- Honest failure state: "route unavailable", never a fabricated path or a
+  straight line labelled as road distance.
+- Selected marker and facility sheet stay synchronized.
 
-### Alerts
-Only the planned watch modules: header, city-watch hero, official advisory
-stream, nearby radar map, notification preferences and one safety card. The
-weather strip, stats grid, household checklist, source directory, history and
-contact directory were removed.
+**Saved**
+- Saved facilities and saved assistance programmes.
+- Live status and freshness for saved facilities, with stale values shown as
+  "call to confirm".
+- One-tap call and route actions.
 
-### Profile
-Only the planned account modules: identity hero, safety/privacy defaults,
-welfare notice, tool shortcuts, app preferences, local-data controls, about and
-the 911 card. Household, contacts, devices, access log, badges, tips and the
-completion checklist were removed.
+**You**
+- Basic profile, preferences, privacy, permissions, account, and sign-out.
+- Offline pack status and the last synchronization time.
+- No medical case file, reporting history, or tracked application.
 
-### Report flow
-Only the planned four steps: what, where, details, review. Each step keeps its
-original fields; extra prompt libraries, routing rehearsals, checklists and
-response-expectation panels were removed. The tested three Continue taps and
-`Review and send` heading remain.
+**Facility detail**
+- Official name, type, address, building and entrance pins.
+- Services with availability states and notes.
+- Hours and temporary exceptions.
+- ER status only when reported and still fresh; timestamp and source shown.
+- Verified contacts with purpose.
+- Accreditation and public information.
+- Call, directions, save, and share actions.
 
-### Tracking
-Only the planned case modules: status hero, progress rail, handling office,
-updates, add-update sheet, cancel and disclosure. Metrics, evidence, safety
-cards, feedback and resolution checklists were removed.
+**Assistance detail**
+- Programme name, responsible agency, category, coverage, eligibility,
+  requirements, coverage area, application location, instructions, official
+  contact, and source link.
+- Trust state and last-checked date on every record.
+- The matter is handled by the responsible agency, not inside EmergenC.
 
-### Directory, Welfare, SMS
-- Directory: 911 hero, search, grouped offices, trusted contact and footer.
-  Hotline grid, filters, tips and trust panels were removed.
-- Welfare: restricted hero, five paths, three-step explanation, quick-exit
-  notice and the restricted report form.
-- SMS: offline hero, cluster, place, live message preview, copy/send and the
-  three next steps.
-### LGU website
-- Shared emerald page hero across the admin screens, with the LGU workspace
-  eyebrow, large title, description and actions.
-- Command Center: operations hero, 46-active ring, escalation actions, four KPI
-  cards with sparklines, live incident map and curated side stack.
-- Office Inbox: queue hero with New / Ack / In progress / Resolved metrics,
-  scrollable tabs, filter row and a larger desk table with ack timers.
-- Offices & Contacts: KPI strip, searchable directory table on desktop and
-  office cards on narrow screens.
-- Settings: workspace KPI strip, two-pane navigation and notification controls.
-- Reports & Analytics, Routing, Access, Abuse, After-Action, Barangay and
-  Integrations all use the shared hero and panel system.
-- Navigation: grouped sidebar on desktop; menu button + drawer on phones.
-  Citizen Profile also has a direct "LGU workspace" switch.
-- LGU web screens are checked at 1440x900 and 390x844; no horizontal overflow.
+### LGU web — three tabs
+
+**Facilities**
+- Directory, search, filters, add facility, and preview.
+- Facility record: identity, location and entrance, contacts, hours, services,
+  accreditation, public information, verification, publication, and the
+  facility operator account.
+- Live status is read-only here and clearly attributed to the facility operator.
+
+**Assistance**
+- Published programmes, discovered candidates, source provenance, extraction
+  issues, duplicates, review, verify, publish, and archive.
+- Source health, last run, and last successful run.
+- No application processing or applicant records.
+
+**Settings**
+- Citizen app composition: screens, sections, component types, data bindings,
+  ordering, visibility, phone preview, publish, and rollback.
+- Publication rules, freshness TTLs, map/routing configuration, and workspace
+  identity.
+
+**Facility operator**
+- Signs in separately, scoped to one facility.
+- Updates ER status, admission acceptance, ambulance availability, hours,
+  temporary exceptions, and a public operational note.
+- Confirms freshness; expired status decays to "call to confirm".
+- Cannot edit identity, ownership, location, services, accreditation,
+  verification, or another facility.
+
+### Shared LGU page pattern
+- Emerald page hero across the three tabs, with the workspace eyebrow, title,
+  description, and actions.
+- Dense light panels, deep forest rail, and the shared table/form system.
+- Navigation: a three-item rail on desktop; compact top nav below 980px.
+- Checked at 1440x900 and 390x844; no horizontal overflow.
 ## 8. Rules to keep the material intact
 
 1. No hard borders on content cards. Use shadow + white surface.
@@ -239,7 +234,7 @@ cards, feedback and resolution checklists were removed.
 
 ## 9. Readability floor
 
-The Home tab is the type benchmark for every primary and secondary screen.
+The Care tab is the type benchmark for every primary and secondary screen.
 
 - Tertiary metadata: **9 px minimum** (never 6-8 px).
 - Labels and captions: **10-11 px** with **1.4+ line height**.

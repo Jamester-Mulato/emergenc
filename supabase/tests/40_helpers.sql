@@ -18,7 +18,7 @@ values (
   '00000000-0000-0000-0000-000000000041',
   (select id from public.lgus where slug = 'cabadbaran'),
   (select id from public.offices where name = 'Cabadbaran Command Center'),
-  'command_dispatcher'
+  'lgu_admin'
 );
 
 select tests.set_user('00000000-0000-0000-0000-000000000041');
@@ -26,14 +26,9 @@ select tests.set_user('00000000-0000-0000-0000-000000000041');
 select tests.assert_true(
   private.has_lgu_role(
     (select id from public.lgus where slug = 'cabadbaran'),
-    array['command_dispatcher', 'lgu_admin']
+    array['lgu_admin']
   ),
   'membership role is recognised'
-);
-
-select tests.assert_true(
-  private.is_command_staff((select id from public.lgus where slug = 'cabadbaran')),
-  'command staff helper returns true'
 );
 
 select tests.assert_eq(
@@ -53,7 +48,7 @@ select tests.set_user('00000000-0000-0000-0000-000000000042');
 select tests.assert_true(
   not private.has_lgu_role(
     (select id from public.lgus where slug = 'cabadbaran'),
-    array['command_dispatcher', 'lgu_admin']
+    array['lgu_admin']
   ),
   'unrelated user has no LGU role'
 );

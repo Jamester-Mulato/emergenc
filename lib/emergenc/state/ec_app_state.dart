@@ -4,40 +4,37 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/ec_sample.dart';
-import '../models/ec_models.dart';
 import '../models/ec_saved_models.dart';
 
 enum EcSurface { citizen, lgu }
 
-enum EcLguSection {
-  inbox,
-  detail,
-  eoc,
-  disaster,
-  intake,
-  offices,
-  routing,
-  analytics,
-  barangay,
-  access,
-  abuse,
-  afterAction,
-  settings,
-  integrations,
+/// The three City Health Office workspaces. There is no fourth.
+enum EcLguSection { facilities, assistance, settings }
+
+/// The two LGU login types. Facility operators are a restricted account type
+/// inside the verifier end, not a third product end.
+enum EcLguRole { choOfficer, facilityOperator }
+
+extension EcLguRoleX on EcLguRole {
+  String get label => switch (this) {
+    EcLguRole.choOfficer => 'City Health Office officer',
+    EcLguRole.facilityOperator => 'Facility operator',
+  };
+
+  String get short => switch (this) {
+    EcLguRole.choOfficer => 'CHO',
+    EcLguRole.facilityOperator => 'Operator',
+  };
 }
 
 class EcAppState extends ChangeNotifier {
   EcAppState() {
-    reports.addAll(EcSample.citizenReports());
-    inboxReports.addAll(EcSample.inboxReports());
-    activeReport = reports.first;
     _applyPreviewRoute();
     unawaited(_hydrateSaved());
   }
 
   /// Preview-only deep links used by the design review:
-  /// `?surface=citizen`, `?screen=eoc`, `?screen=analytics`, etc.
+  /// `?surface=citizen`, `?screen=facilities`, etc.
   void _applyPreviewRoute() {
     try {
       final params = Uri.base.queryParameters;
@@ -50,71 +47,40 @@ class EcAppState extends ChangeNotifier {
       final screen = params['screen'];
       if (screen != null) {
         const routes = <String, EcLguSection>{
-          'inbox': EcLguSection.inbox,
-          'detail': EcLguSection.detail,
-          'eoc': EcLguSection.eoc,
-          'disaster': EcLguSection.disaster,
-          'intake': EcLguSection.intake,
-          'offices': EcLguSection.offices,
-          'routing': EcLguSection.routing,
-          'analytics': EcLguSection.analytics,
-          'barangay': EcLguSection.barangay,
-          'access': EcLguSection.access,
-          'abuse': EcLguSection.abuse,
-          'afteraction': EcLguSection.afterAction,
+          'facilities': EcLguSection.facilities,
+          'assistance': EcLguSection.assistance,
           'settings': EcLguSection.settings,
-          'integrations': EcLguSection.integrations,
         };
         final route = routes[screen];
-        if (route != null) {
-          lguSection = route;
-          if (route == EcLguSection.detail && inboxReports.isNotEmpty) {
-            selectedInboxId = inboxReports.first.id;
-          }
-        }
+        if (route != null) lguSection = route;
       }
       final role = params['role'];
-      if (role == 'eoc') this.role = EcRole.eoc;
-      if (role == 'admin') this.role = EcRole.admin;
-      if (role == 'cswdo') this.role = EcRole.cswdo;
-      if (role == 'barangay') this.role = EcRole.barangay;
+      if (role == 'cho' || role == 'operator') {
+        this.role = role == 'operator'
+            ? EcLguRole.facilityOperator
+            : EcLguRole.choOfficer;
+      }
     } catch (_) {
       // Uri.base is not meaningful on every platform; preview links are optional.
     }
   }
 
-  final List<EcReport> reports = [];
-  final List<EcReport> inboxReports = [];
-  EcReport? activeReport;
-
   int citizenTab = 0;
-  EcLguSection lguSection = EcLguSection.eoc;
-  EcRole role = EcRole.bfp;
+  EcLguSection lguSection = EcLguSection.facilities;
+  EcLguRole role = EcLguRole.choOfficer;
   EcSurface? forcedSurface;
   bool offline = false;
-  bool disasterMode = false;
   bool anonymousDefault = true;
   bool shareLiveLocation = false;
-  bool lguSignedIn = true;
+  bool lguSignedIn = false;
   String language = 'English';
-  String? selectedInboxId;
+  String? operatorFacilityId;
 
-  // Emergency identity and Medical ID, editable from Profile. Demo values only.
+  // Basic citizen profile, editable from You. Demo values only.
   String fullName = 'Ka-barangay';
   String phone = '+63 917 555 0142';
-  String bloodType = 'O+';
-  String allergies = 'Penicillin, shellfish';
-  String conditions = 'Asthma';
-  String medications = 'Salbutamol inhaler';
   String emergencyContactName = 'Ana Cruz';
   String emergencyContactPhone = '+63 9••• ••• 204';
-  bool organDonor = true;
-
-  // Benefits / assistance layer. Citizen-entered until an LGU verifies it.
-  String philhealthNumber = '12-345678901-2';
-  String insurance = 'PhilHealth';
-  String beneficiaryCategory = 'Adult';
-  String assistanceNotes = 'No assistance requested yet.';
   DateTime? profileUpdatedAt = DateTime.now();
   DateTime? offlinePackSavedAt;
 
@@ -138,59 +104,24 @@ class EcAppState extends ChangeNotifier {
         .toUpperCase();
   }
 
-  double get profileCompleteness {
-    final fields = <bool>[
-      fullName.trim().isNotEmpty,
-      phone.trim().isNotEmpty,
-      bloodType.trim().isNotEmpty,
-      allergies.trim().isNotEmpty,
-      conditions.trim().isNotEmpty,
-      medications.trim().isNotEmpty,
-      emergencyContactName.trim().isNotEmpty,
-      emergencyContactPhone.trim().isNotEmpty,
-      philhealthNumber.trim().isNotEmpty,
-      insurance.trim().isNotEmpty,
-    ];
-    final filled = fields.where((value) => value).length;
-    return filled / fields.length;
-  }
-
   int get iceContactCount => personalContacts.length + 1;
 
-  void updateMedicalId({
+  void updateProfile({
     String? fullName,
     String? phone,
-    String? bloodType,
-    String? allergies,
-    String? conditions,
-    String? medications,
     String? emergencyContactName,
     String? emergencyContactPhone,
-    bool? organDonor,
-    String? philhealthNumber,
-    String? insurance,
-    String? beneficiaryCategory,
-    String? assistanceNotes,
+    String? language,
   }) {
     if (fullName != null) this.fullName = fullName;
     if (phone != null) this.phone = phone;
-    if (bloodType != null) this.bloodType = bloodType;
-    if (allergies != null) this.allergies = allergies;
-    if (conditions != null) this.conditions = conditions;
-    if (medications != null) this.medications = medications;
     if (emergencyContactName != null) {
       this.emergencyContactName = emergencyContactName;
     }
     if (emergencyContactPhone != null) {
       this.emergencyContactPhone = emergencyContactPhone;
     }
-    if (organDonor != null) this.organDonor = organDonor;
-    if (philhealthNumber != null) this.philhealthNumber = philhealthNumber;
-    if (insurance != null) this.insurance = insurance;
-    if (beneficiaryCategory != null) {
-      this.beneficiaryCategory = beneficiaryCategory;
-    }
-    if (assistanceNotes != null) this.assistanceNotes = assistanceNotes;
+    if (language != null) this.language = language;
     profileUpdatedAt = DateTime.now();
     unawaited(_persistSaved());
     notifyListeners();
@@ -208,21 +139,12 @@ class EcAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Facilities saved from the care finder. Shared by Home, Map and Saved so a
+  /// Facilities saved from the care finder. Shared by Care, Map and Saved so a
   /// bookmark in one place is the same bookmark everywhere. These are
   /// persisted on the device and remain readable offline.
-  final Set<String> savedFacilityIds = <String>{
-    'cabadbaran-district',
-    'duay-hospital',
-    'city-health-office',
-  };
-  final Map<String, DateTime> savedFacilityAt = <String, DateTime>{
-    'cabadbaran-district': DateTime.now(),
-    'duay-hospital': DateTime.now(),
-    'city-health-office': DateTime.now(),
-  };
+  final Set<String> savedFacilityIds = <String>{};
+  final Map<String, DateTime> savedFacilityAt = <String, DateTime>{};
   final Map<String, String> facilityAliases = <String, String>{};
-  final Set<String> pinnedGuideTitles = <String>{};
   final List<EcPersonalContact> personalContacts = <EcPersonalContact>[];
   String? primaryFacilityId;
   String? selectedFacilityId;
@@ -231,7 +153,6 @@ class EcAppState extends ChangeNotifier {
   static const _savedAtKey = 'ec.savedFacilityAt';
   static const _savedAliasesKey = 'ec.savedFacilityAliases';
   static const _primaryFacilityKey = 'ec.primaryFacilityId';
-  static const _pinnedGuidesKey = 'ec.pinnedGuideTitles';
   static const _personalContactsKey = 'ec.personalContacts';
   static const _profileKey = 'ec.emergencyProfile';
   static const _primaryContactKey = 'ec.primaryContactId';
@@ -267,12 +188,6 @@ class EcAppState extends ChangeNotifier {
 
   void setPrimaryFacility(String? id) {
     primaryFacilityId = id;
-    unawaited(_persistSaved());
-    notifyListeners();
-  }
-
-  void toggleGuidePinned(String title) {
-    if (!pinnedGuideTitles.add(title)) pinnedGuideTitles.remove(title);
     unawaited(_persistSaved());
     notifyListeners();
   }
@@ -331,12 +246,6 @@ class EcAppState extends ChangeNotifier {
         }
       }
       primaryFacilityId = prefs.getString(_primaryFacilityKey);
-      final pinned = prefs.getStringList(_pinnedGuidesKey);
-      if (pinned != null) {
-        pinnedGuideTitles
-          ..clear()
-          ..addAll(pinned);
-      }
       final contacts = prefs.getString(_personalContactsKey);
       if (contacts != null) {
         final decoded = jsonDecode(contacts);
@@ -363,24 +272,13 @@ class EcAppState extends ChangeNotifier {
         if (decoded is Map) {
           fullName = decoded['fullName'] as String? ?? fullName;
           phone = decoded['phone'] as String? ?? phone;
-          bloodType = decoded['bloodType'] as String? ?? bloodType;
-          allergies = decoded['allergies'] as String? ?? allergies;
-          conditions = decoded['conditions'] as String? ?? conditions;
-          medications = decoded['medications'] as String? ?? medications;
           emergencyContactName =
               decoded['emergencyContactName'] as String? ??
               emergencyContactName;
           emergencyContactPhone =
               decoded['emergencyContactPhone'] as String? ??
               emergencyContactPhone;
-          organDonor = decoded['organDonor'] as bool? ?? organDonor;
-          philhealthNumber =
-              decoded['philhealthNumber'] as String? ?? philhealthNumber;
-          insurance = decoded['insurance'] as String? ?? insurance;
-          beneficiaryCategory =
-              decoded['beneficiaryCategory'] as String? ?? beneficiaryCategory;
-          assistanceNotes =
-              decoded['assistanceNotes'] as String? ?? assistanceNotes;
+          language = decoded['language'] as String? ?? language;
           final updated = decoded['profileUpdatedAt'] as String?;
           profileUpdatedAt =
               (updated == null ? null : DateTime.tryParse(updated)) ??
@@ -409,7 +307,6 @@ class EcAppState extends ChangeNotifier {
       } else {
         await prefs.setString(_primaryFacilityKey, primaryFacilityId!);
       }
-      await prefs.setStringList(_pinnedGuidesKey, pinnedGuideTitles.toList());
       await prefs.setString(
         _personalContactsKey,
         jsonEncode(
@@ -421,17 +318,9 @@ class EcAppState extends ChangeNotifier {
         jsonEncode({
           'fullName': fullName,
           'phone': phone,
-          'bloodType': bloodType,
-          'allergies': allergies,
-          'conditions': conditions,
-          'medications': medications,
           'emergencyContactName': emergencyContactName,
           'emergencyContactPhone': emergencyContactPhone,
-          'organDonor': organDonor,
-          'philhealthNumber': philhealthNumber,
-          'insurance': insurance,
-          'beneficiaryCategory': beneficiaryCategory,
-          'assistanceNotes': assistanceNotes,
+          'language': language,
           'profileUpdatedAt': profileUpdatedAt?.toIso8601String(),
         }),
       );
@@ -458,18 +347,6 @@ class EcAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  int get openReportCount => inboxReports
-      .where(
-        (r) =>
-            r.status == EcReportStatus.sent ||
-            r.status == EcReportStatus.acknowledged ||
-            r.status == EcReportStatus.inProgress,
-      )
-      .length;
-
-  int get unacknowledgedCount =>
-      inboxReports.where((r) => r.status == EcReportStatus.sent).length;
-
   void setCitizenTab(int index) {
     citizenTab = index;
     notifyListeners();
@@ -480,28 +357,26 @@ class EcAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setRole(EcRole value) {
+  void setRole(EcLguRole value) {
     role = value;
-    if (role == EcRole.eoc) {
-      lguSection = EcLguSection.eoc;
-    } else if (role == EcRole.barangay) {
-      lguSection = EcLguSection.barangay;
-    } else if (role == EcRole.admin) {
-      lguSection = EcLguSection.offices;
-    } else {
-      lguSection = EcLguSection.inbox;
+    if (role == EcLguRole.facilityOperator) {
+      lguSection = EcLguSection.facilities;
     }
     notifyListeners();
   }
 
-  void signInLgu(EcRole value) {
+  void signInLgu(EcLguRole value, {String? facilityId}) {
     lguSignedIn = true;
+    operatorFacilityId = value == EcLguRole.facilityOperator
+        ? facilityId ?? operatorFacilityId
+        : null;
     setRole(value);
     notifyListeners();
   }
 
   void signOutLgu() {
     lguSignedIn = false;
+    operatorFacilityId = null;
     notifyListeners();
   }
 
@@ -525,12 +400,6 @@ class EcAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setDisasterMode(bool value) {
-    disasterMode = value;
-    lguSection = value ? EcLguSection.disaster : EcLguSection.eoc;
-    notifyListeners();
-  }
-
   void setLanguage(String value) {
     language = value;
     notifyListeners();
@@ -543,107 +412,6 @@ class EcAppState extends ChangeNotifier {
 
   void setShareLiveLocation(bool value) {
     shareLiveLocation = value;
-    notifyListeners();
-  }
-
-  void setSelectedInbox(EcReport report) {
-    selectedInboxId = report.id;
-    lguSection = EcLguSection.detail;
-    notifyListeners();
-  }
-
-  EcReport? get selectedInbox {
-    if (selectedInboxId == null) return null;
-    for (final report in inboxReports) {
-      if (report.id == selectedInboxId) return report;
-    }
-    return null;
-  }
-
-  void sendReport(EcReport report) {
-    reports.insert(0, report);
-    inboxReports.insert(0, report);
-    activeReport = report;
-    notifyListeners();
-  }
-
-  void acknowledge(EcReport report) {
-    report.acknowledged = true;
-    if (report.status == EcReportStatus.sent) {
-      report.status = EcReportStatus.acknowledged;
-    }
-    notifyListeners();
-  }
-
-  void markEnRoute(EcReport report) {
-    report.acknowledged = true;
-    report.status = EcReportStatus.inProgress;
-    notifyListeners();
-  }
-
-  void resolve(EcReport report) {
-    report.acknowledged = true;
-    report.status = EcReportStatus.resolved;
-    notifyListeners();
-  }
-
-  void escalate(EcReport report) {
-    report.escalated = true;
-    report.status = EcReportStatus.escalated;
-    notifyListeners();
-  }
-
-  void addUpdate(EcReport report, String text) {
-    report.updates.insert(
-      0,
-      EcReportUpdate(text: text, by: 'You', at: DateTime.now()),
-    );
-    notifyListeners();
-  }
-
-  void addOfficeUpdate(EcReport report, String text, String office) {
-    report.updates.insert(
-      0,
-      EcReportUpdate(text: text, by: office, at: DateTime.now(), demo: true),
-    );
-    notifyListeners();
-  }
-
-  void cancelReport(EcReport report, String reason) {
-    report.status = EcReportStatus.resolved;
-    report.updates.insert(
-      0,
-      EcReportUpdate(
-        text: 'Report cancelled: $reason',
-        by: 'You',
-        at: DateTime.now(),
-      ),
-    );
-    if (activeReport?.id == report.id) {
-      activeReport = null;
-    }
-    notifyListeners();
-  }
-
-  void setActiveReport(EcReport report) {
-    activeReport = report;
-    notifyListeners();
-  }
-
-  void deleteHistory() {
-    reports.clear();
-    activeReport = null;
-    notifyListeners();
-  }
-
-  void resetSampleData() {
-    reports
-      ..clear()
-      ..addAll(EcSample.citizenReports());
-    inboxReports
-      ..clear()
-      ..addAll(EcSample.inboxReports());
-    activeReport = reports.first;
     notifyListeners();
   }
 }

@@ -1,31 +1,15 @@
 # EmergenC
 
-EmergenC is a two-sided civic response system: citizens read LGU-verified
-information and ask for help; LGU staff publish information and coordinate the
-response.
+EmergenC is a verified healthcare facility information, navigation, and
+assistance-discovery platform. It has exactly two product ends: an **LGU
+verifier/publisher** working in a web console, and a **Citizen navigator** using
+a Flutter app. The backend is shared infrastructure between them, not a third
+product end. The LGU maintains the credibility and publication of information;
+facilities report their own operational status; citizens discover, evaluate,
+navigate, save, and contact. Citizens do not file cases, request dispatch, or
+track a response.
 
 ## Language
-
-### The four jobs
-
-**Information**:
-The public, verified layer of the app: facilities, advisories, guides, hotlines,
-and the office directory. It is what a citizen browses when nothing is wrong.
-_Avoid_: content, data, feed
-
-**Assistance**:
-The verified programme layer covering programmes, eligibility, applications, and
-benefits. It is available to every phone-verified **Citizen**.
-_Avoid_: benefits (that is a subset), welfare (that is one service type), aid
-
-**Routing**:
-Choosing the responsible **Office**, **Unit**, and destination for a **Case**.
-_Avoid_: navigation, directions
-
-**Coordination**:
-The operational job of getting a **Unit** to a **Case** and moving the case
-through response to closure. Routing is one step inside it.
-_Avoid_: dispatch (as the name of the whole job), transport service
 
 ### People and organisations
 
@@ -33,89 +17,33 @@ _Avoid_: dispatch (as the name of the whole job), transport service
 A city or municipality tenant. One deployment can hold many LGUs.
 _Avoid_: tenant, client, agency
 
-**Office**:
-An organisational unit inside an **LGU** that publishes information or handles
-**Cases**: command center, BFP, CHO/EMS, CSWDO, PNP, barangay, hospital.
-_Avoid_: department, desk
-
-**Staff**:
-An authenticated person with a role in an **Office**.
-_Avoid_: admin (that is one role), operator (that is one role)
+**City Health Office**:
+The LGU office that verifies and publishes facility and assistance information.
+It is the only officer login on the LGU side.
+_Avoid_: command center, EOC, operations desk
 
 **Citizen**:
-An authenticated end user with a phone-verified account.
-_Avoid_: user, resident, member
-
-**Guest**:
-A phone-verified account without optional identity verification. A Guest sees
-Information, Coordination, and Assistance.
-_Avoid_: anonymous user, visitor
-
-**Verified Citizen**:
-A **Citizen** with an optional government ID approval. It is a trust badge, not
-an access gate; Assistance is available without it.
-_Avoid_: verified user, beneficiary
-
-**Responder**:
-A **Staff** member assigned to a **Unit** and therefore allowed to see the
-**Case** and its **Medical Snapshot**.
-_Avoid_: driver, crew (crew is the collection)
-
-**Partner Office**:
-An **Office** that is not an LGU department — PNP, BFP, a hospital, or an NGO —
-but receives **Cases** or publishes **Facility** content under a service
-agreement with the **LGU**.
-_Avoid_: agency (that is the organisation, not the queue)
-
-### Coordination
-
-**Case**:
-The central record of a request for help, whether it is transport, fire, rescue,
-police, or welfare, and whether it came from a citizen, guest, operator, or
-partner.
-_Avoid_: report, ticket, request, incident
-
-**Offer**:
-A time-boxed invitation to an **Office** or **Unit** to take a **Case**. It can be
-accepted, declined, or expire.
-_Avoid_: dispatch, assignment
-
-**Assignment**:
-Accepted responsibility for a **Case** by an **Office** and, usually, a **Unit**.
-A case has one primary assignment and any number of supporting ones.
-_Avoid_: job, task
-
-**Unit**:
-A vehicle or team that can respond: ambulance, fire truck, rescue team, patrol,
-boat.
-_Avoid_: vehicle, resource
-
-**Position**:
-A GPS ping from a **Unit** while it is assigned to a **Case**.
-_Avoid_: location (that is a place), ping
-
-**Case Update**:
-A structured message about a **Case** that the citizen is allowed to read.
-_Avoid_: chat, message, comment
-
-**Case Event**:
-An append-only audit record of something that happened to a **Case**.
-_Avoid_: log, update
-
-**Medical Snapshot**:
-An immutable, consented copy of a citizen's **Medical Profile** attached to one
-**Case**.
-_Avoid_: medical record, health record
-
-**After-Action**:
-The review of a closed **Case** and the response times and outcomes around it.
-_Avoid_: report, retrospective
-
-### Information
+A person using the citizen app to find care and assistance. A phone-verified
+account is enough to browse everything the app publishes.
+_Avoid_: user, resident, member, guest, patient
 
 **Facility**:
-An LGU-verified place that provides care or services.
+A verified place that provides healthcare or related services.
 _Avoid_: clinic, hospital (those are facility kinds), listing
+
+**Facility Operator**:
+The person authorized by the LGU to report one facility's operational status,
+hours, and temporary exceptions. A restricted account type on the LGU side, not
+a third product end.
+_Avoid_: hospital admin, owner, responder
+
+**Facility Operator Account**:
+The login and facility-scoped grant held by a **Facility Operator**. One active
+operator account per facility; it can read and update only that facility's
+operational information.
+_Avoid_: operator tab, operator portal user
+
+### Facility information
 
 **Verification**:
 The **LGU**'s review of a **Facility**'s structural facts, recorded with source,
@@ -124,61 +52,101 @@ _Avoid_: approval, audit
 
 **Structural Fact**:
 A **Facility** attribute the **LGU** verifies and owns: identity, ownership,
-address, contacts, hours, services, accreditation, public information.
+address, contacts, regular hours, services, accreditation, public information.
 _Avoid_: static data, profile
 
 **Live Status**:
-A **Facility** attribute reported by the facility and allowed to expire: ER
-status, ambulance availability, optional bed count.
-_Avoid_: realtime data, availability
+A **Facility** attribute reported by the facility operator and allowed to
+expire: ER status, admission acceptance, ambulance availability, temporary
+closure, temporary hours, public operational note. Optional bed information, if
+published, is treated the same way.
+_Avoid_: realtime data, availability, dispatch status
 
 **Derived State**:
-A value the system computes rather than verifies: open/closed from hours,
-distance and ETA, freshness.
+A value the system computes rather than verifies: open/closed from hours and
+exceptions, distance, road ETA, freshness.
 _Avoid_: calculated field
 
 **Freshness**:
 The age of a **Live Status** value relative to its fresh window and TTL, shown as
-fresh, aging, stale, or unknown.
+fresh, aging, stale, or unknown. Stale is never shown as live.
 _Avoid_: timestamp
 
-**Facility Operator**:
-A **Staff** member authorized by the **LGU** to update one **Facility**'s live
-status and hours.
-_Avoid_: hospital admin, owner
+**Building Coordinate**:
+The latitude and longitude of the facility building. It places the map marker.
+_Avoid_: pin, location (too vague on its own)
 
-**Advisory**:
-A time-bound public notice about a hazard or event.
-_Avoid_: alert (that is the UI surface), warning (that is one level)
+**Entrance Coordinate**:
+The latitude and longitude of the point a citizen should actually arrive at.
+It is a separate field from the **Building Coordinate** and is the destination
+for routing when present.
+_Avoid_: gate, drop-off
 
-**Guide**:
-Static readiness or first-aid content published by an **LGU**.
-_Avoid_: article, tip
+**Service-Level Discovery**:
+Finding a facility by the structured service or capability a citizen needs
+(ER, dialysis, laboratory, imaging, pharmacy, maternity, and so on), not only by
+facility name or distance.
+_Avoid_: category browse, specialty search
 
-**Directory Entry**:
-A verified hotline or desk contact.
-_Avoid_: hotline (that is one kind), contact
+**Service Availability**:
+The state of one facility-service relationship: available, limited,
+unavailable, or unknown, with an optional note and last-verified date. Unknown
+stays unknown; it is never inferred from the facility type.
+_Avoid_: open/closed, capacity
 
-**Content Revision**:
-An append-only snapshot of a published item at the moment it changed.
-_Avoid_: version, history
+**Publication State**:
+Where a record sits in the publishing workflow: draft, published, unpublished,
+or archived. Only published records reach the citizen app.
+_Avoid_: status (too broad), live
 
-### Assistance
+**Source Provenance**:
+The recorded origin of a fact or record: the source, evidence, who verified it,
+when, and the next review. Every published item carries provenance.
+_Avoid_: metadata, citation
+
+### Navigation and assistance
+
+**Routing**:
+Road-network guidance from a citizen's origin to a facility's **Entrance
+Coordinate**, returning provider-sourced geometry, distance, ETA, and
+instructions when available. Routing is geographic guidance to a facility. It is
+not dispatch, and it never assigns, tracks, or directs a responder or vehicle.
+_Avoid_: dispatch, navigation for emergency response
+
+**Manifest**:
+The typed, versioned document the backend publishes to the citizen app. It
+declares screens, sections, component types, data bindings, ordering, and
+visibility. The app renders it with registered native components; the backend
+never sends executable UI code.
+_Avoid_: config, bundle, app JSON
+
+**Composition**:
+The LGU-authored arrangement of screens, sections, slots, ordering, bindings,
+and visibility that becomes a **Manifest** when published.
+_Avoid_: layout builder, page builder
+
+**Component Registry**:
+The closed list of native component types the citizen app can render, each with
+a validated payload schema. The LGU may choose only registered types.
+_Avoid_: widget list, block library
+
+**Assistance Discovery**:
+The backend pipeline that finds public assistance information from official and
+trusted sources, extracts and normalizes programme details, deduplicates them,
+and presents candidates for LGU review.
+_Avoid_: scraping, benefits engine
 
 **Programme**:
-An assistance scheme published by an **LGU** or agency, with requirements and an
-owning **Office**.
+An assistance scheme published by an LGU, agency, or organization, with
+coverage, eligibility, requirements, and application instructions.
 _Avoid_: benefit, assistance (that is the whole surface)
 
 **Requirement**:
 A document or eligibility condition attached to a **Programme**.
 _Avoid_: document (that is one kind), rule
 
-**Application**:
-A **Verified Citizen**'s request under a **Programme**, tracked through review and
-decision.
-_Avoid_: claim, request
-
-**Household Member**:
-A person in a citizen's household whose details are used for eligibility.
-_Avoid_: dependent (that is one relationship), family
+**Trust State**:
+The confidence label on an assistance record: `lgu_verified`, `source_verified`,
+`discovered`, `stale`, or `archived`. A discovered item is never presented as
+LGU-verified.
+_Avoid_: verification status (reserve that for facilities), confidence score
