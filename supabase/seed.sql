@@ -373,4 +373,46 @@ set phone = excluded.phone, alt_phone = excluded.alt_phone,
     hours = excluded.hours, is_emergency = excluded.is_emergency,
     status = excluded.status;
 
+insert into public.units (lgu_id, office_id, call_sign, kind, status, active)
+values
+  ((select id from public.lgus where slug = 'cabadbaran'),
+   (select id from public.offices where name = 'Cabadbaran City Health Office'),
+   'AMB-01', 'ambulance', 'available', true),
+  ((select id from public.lgus where slug = 'cabadbaran'),
+   (select id from public.offices where name = 'Cabadbaran City Health Office'),
+   'AMB-02', 'ambulance', 'available', true),
+  ((select id from public.lgus where slug = 'cabadbaran'),
+   (select id from public.offices where name = 'BFP Cabadbaran Fire Station'),
+   'FT-01', 'fire_truck', 'available', true),
+  ((select id from public.lgus where slug = 'cabadbaran'),
+   (select id from public.offices where name = 'Cabadbaran Police Station'),
+   'PAT-01', 'patrol', 'available', true)
+on conflict (lgu_id, call_sign) do update
+set office_id = excluded.office_id, kind = excluded.kind,
+    status = 'available', active = true;
+
+with lgu as (
+  select id from public.lgus where slug = 'cabadbaran'
+)
+insert into public.sla_policies (
+  lgu_id, office_id, service_type, severity,
+  ack_seconds, dispatch_seconds, resolve_seconds
+)
+select lgu.id, null, v.service_type, v.severity, v.ack, v.dispatch, v.resolve
+from lgu
+cross join (values
+  ('medical_transport', 'critical', 60, 120, 1800),
+  ('medical_transport', 'major', 120, 300, 3600),
+  ('fire_suppression', 'critical', 60, 120, 1800),
+  ('police', 'major', 120, 300, 3600),
+  ('welfare', 'major', 300, 600, 7200)
+) as v(service_type, severity, ack, dispatch, resolve)
+where not exists (
+  select 1 from public.sla_policies s
+  where s.lgu_id = lgu.id
+    and s.office_id is null
+    and s.service_type = v.service_type
+    and s.severity = v.severity
+);
+
 commit;
