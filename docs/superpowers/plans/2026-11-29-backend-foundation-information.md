@@ -27,10 +27,10 @@
 ## Review Focus
 
 - **Tenant isolation:** a request made as LGU A staff must never return LGU B rows, even through a view or a helper.
-- **Guest emergency path:** an anonymous session can read public content and must still be able to create a case in Phase 2; Phase 1 must not block the anonymous role at the schema level.
+- **Anonymous read path:** an anonymous session can read published facilities and assistance; only saving and account features require a verified phone.
 - **Facility operator scope:** a facility operator can update its own live status and hours, but cannot edit structural facts, verification, or another facility.
 - **Freshness honesty:** a status past `expires_at` must render as stale/unknown, never as a current "open" or a live bed count.
-- **Verification gating:** a citizen without an approved, unexpired verification cannot read assistance programmes (Phase 3 table, but the helper and gate ship now).
+- **Assistance is not gated:** every phone-verified account can read assistance programmes; the helper checks `is_phone_verified()` only, never an ID review.
 - **Seed idempotency:** applying `seed.sql` twice must not duplicate rows or fail.
 
 ---
@@ -142,9 +142,9 @@ insert into lgus (slug, name, region, province) values ('cabadbaran', 'Cabadbara
 insert into barangays (lgu_id, code, name, boundary_geojson) values
   ((select id from lgus where slug='cabadbaran'), 'POB-01', 'Poblacion 1', '{"type":"Polygon","coordinates":[[[125.52,9.11],[125.55,9.11],[125.55,9.14],[125.52,9.14],[125.52,9.11]]]}');
 insert into offices (lgu_id, org_type, kind, name) values
-  ((select id from lgus where slug='cabadbaran'), 'lgu', 'command_center', 'Cabadbaran Command Center');
+  ((select id from lgus where slug='cabadbaran'), 'lgu', 'city_health', 'Cabadbaran City Health Office');
 insert into office_services (office_id, service_type) values
-  ((select id from offices where name='Cabadbaran Command Center'), 'medical_transport');
+  ((select id from offices where name='Cabadbaran City Health Office'), 'health_information');
 insert into staff_memberships (user_id, lgu_id, office_id, role) values
   ('00000000-0000-0000-0000-000000000001', (select id from lgus where slug='cabadbaran'), null, 'lgu_admin');
 do $$ begin
@@ -279,33 +279,28 @@ git commit -m "feat(db): facilities, hours, live status, verification"
 
 ---
 
-### Task 5: Information content
+### Task 5: Publication revisions
 
 **Files:**
 - Create: `supabase/migrations/20261129000400_information.sql`
 - Test: `supabase/tests/35_information.sql`
 
 **Interfaces:**
-- Produces `advisories`, `guides`, `guide_steps`, `directory_entries`, `content_revisions`.
-- Content statuses: `draft|published|archived`; advisories add `scheduled|active|expired`.
+- Produces `content_revisions`.
+- Content statuses: `draft|published|archived|unpublished`.
 
 - [ ] **Step 1: Write the failing test**
 
-Assert: an advisory with `starts_at > ends_at` fails; a published advisory requires `published_at`; `guide_steps` positions are unique per guide; a directory entry requires a name and phone; a content revision accepts an arbitrary JSON snapshot.
+Assert: a content revision accepts an arbitrary JSON snapshot; a revision requires an `entity_type` and `entity_id`; a duplicate `(lgu_id, entity_type, entity_id, revision)` fails.
 
 - [ ] **Step 2: Run it and watch it fail**
 
 Run: `powershell -File tools/pg/run-tests.ps1`.
-Expected: FAIL because `advisories` does not exist.
+Expected: FAIL because `content_revisions` does not exist.
 
 - [ ] **Step 3: Implement the migration**
 
-Create the tables. Add:
-- `advisories` check `ends_at is null or ends_at > starts_at`; index `(lgu_id, status, starts_at desc)`; `barangay_ids bigint[]`.
-- `guides` unique `(lgu_id, slug)`.
-- `guide_steps` unique `(guide_id, position)`.
-- `directory_entries` index `(lgu_id, category)`.
-- `content_revisions` index `(lgu_id, entity_type, entity_id, revision desc)`; `snapshot jsonb not null`.
+Create `content_revisions` with `id`, `lgu_id`, `entity_type`, `entity_id`, `revision`, `snapshot jsonb not null`, `actor_id`, `created_at`; unique `(lgu_id, entity_type, entity_id, revision)`; index `(lgu_id, entity_type, entity_id, revision desc)`.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
@@ -316,7 +311,7 @@ Expected: PASS.
 
 ```bash
 git add supabase/migrations/20261129000400_information.sql supabase/tests/35_information.sql
-git commit -m "feat(db): advisories, guides, directory, revisions"
+git commit -m "feat(db): publication revisions"
 ```
 
 ---
@@ -328,7 +323,7 @@ git commit -m "feat(db): advisories, guides, directory, revisions"
 - Test: `supabase/tests/40_helpers.sql`
 
 **Interfaces:**
-- Produces `private.is_anonymous()`, `private.current_lgu_ids() returns setof bigint`, `private.office_ids_for_current_user() returns setof bigint`, `private.has_lgu_role(bigint, text[])`, `private.is_office_member(bigint)`, `private.is_command_staff(bigint)`, `private.is_verified_citizen()`, `private.is_facility_operator(bigint)`, `private.freshness_state(timestamptz, timestamptz) returns text`.
+- Produces `private.is_anonymous()`, `private.current_lgu_ids() returns setof bigint`, `private.has_lgu_role(bigint, text[])`, `private.is_phone_verified()`, `private.is_facility_operator(bigint)`, `private.freshness_state(timestamptz, timestamptz) returns text`.
 - All are `security definer`, `set search_path = ''`, and read `auth.uid()` internally.
 
 - [ ] **Step 1: Write the failing test**
@@ -396,7 +391,7 @@ For each table:
 - `insert`/`update`/`delete` policies only where the design allows.
 - Public content: `to anon, authenticated` + `status='published' and deleted_at is null`.
 - Staff content: `to authenticated` + `private.is_office_member(office_id)` or `private.has_lgu_role(lgu_id, array[...])`.
-- Facility status: `update` for `private.is_facility_operator(facility_id)` or command/admin.
+- Facility status: `update` for `private.is_facility_operator(facility_id)` or verifier/admin.
 - Citizen tables: `user_id = (select auth.uid())`.
 - Verification: owner insert/read; verifier read/write.
 - `grant usage on schema public to anon, authenticated;` and explicit table grants.
@@ -423,12 +418,12 @@ git commit -m "feat(db): row-level security and grants"
 - Test: `supabase/tests/50_freshness.sql`
 
 **Interfaces:**
-- Produces `public_facility_card`, `public_facility_detail`, `lgu_facility_admin`, `responder_facility_status`; all `with (security_invoker = true)`.
+- Produces `public_facility_card`, `public_facility_detail`, `lgu_facility_admin`; all `with (security_invoker = true)`.
 - Produces `private.facility_er_display(facility_id)` and `private.facility_er_age_minutes(facility_id)` or equivalent view expressions.
 
 - [ ] **Step 1: Write the failing test**
 
-Seed one facility with `er_status='open'`, `er_reported_at=now() - 5 min`, `er_expires_at=now() + 40 min`; assert the card shows `open` and `fresh`. Update to `er_reported_at=now() - 2 hours`, `er_expires_at=now() - 1 hour`; assert the card shows `unknown` and the label contains `Call to confirm`. Set an unexpired `override_status='divert'`; assert the card shows `divert` and source `command override`.
+Seed one facility with `er_status='open'`, `er_reported_at=now() - 5 min`, `er_expires_at=now() + 40 min`; assert the card shows `open` and `fresh`. Update to `er_reported_at=now() - 2 hours`, `er_expires_at=now() - 1 hour`; assert the card shows `unknown` and the label contains `Call to confirm`.
 
 - [ ] **Step 2: Run it and watch it fail**
 
@@ -437,7 +432,7 @@ Expected: FAIL because the views do not exist.
 
 - [ ] **Step 3: Implement the views**
 
-`public_facility_card` selects only citizen-safe fields: id, slug, name, kind, ownership, latitude, longitude, verification label, last verified, derived open/closed, ER display, ER age, freshness, top three visible services. `public_facility_detail` adds address, contacts, hours, services, accreditations, public info, provenance, and `can_report_outdated`. `lgu_facility_admin` adds verification, operator, and stale flags. `responder_facility_status` exposes operational fields only.
+`public_facility_card` selects only citizen-safe fields: id, slug, name, kind, ownership, latitude, longitude, entrance coordinates, verification label, last verified, derived open/closed, ER display, ER age, freshness, top three visible services. `public_facility_detail` adds address, contacts, hours, services, accreditations, public info, and provenance. `lgu_facility_admin` adds verification, operator, and stale flags.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
@@ -461,11 +456,11 @@ git commit -m "feat(db): freshness-aware facility views"
 
 **Interfaces:**
 - Produces `device_tokens`, `notifications`, `notification_outbox`; trigger `private.on_facility_status_change()`; trigger `private.on_content_publish()`.
-- Notification kinds: `facility_status`, `facility_stale`, `verification`, `advisory`, `system`.
+- Notification kinds: `facility_status`, `facility_stale`, `verification`, `assistance_review`, `system`.
 
 - [ ] **Step 1: Write the failing test**
 
-A user saves a facility. Updating the facility's `er_status` to `divert` inserts one `notifications` row for that user and one `notification_outbox` row with channel `push`. Updating an unsaved facility inserts none. Publishing an advisory inserts a notification for users in the LGU (or records an outbox row). A stale transition inserts a notification for the facility's operators.
+A user saves a facility. Updating the facility's `er_status` to `divert` inserts one `notifications` row for that user and one `notification_outbox` row with channel `push`. Updating an unsaved facility inserts none. Publishing an assistance programme inserts a notification for users in the LGU (or records an outbox row). A stale transition inserts a notification for the facility's operators.
 
 - [ ] **Step 2: Run it and watch it fail**
 
@@ -501,11 +496,11 @@ git commit -m "feat(db): notifications and facility triggers"
 - Test: `supabase/tests/70_seed.sql`
 
 **Interfaces:**
-- Produces one LGU, three barangays with GeoJSON boundaries, the core offices, the service catalogue, eight facilities with hours/services/contacts/accreditations/public info, one advisory, three guides, and six directory entries.
+- Produces one LGU, three barangays with GeoJSON boundaries, the City Health Office, the service catalogue, and eight facilities with hours/services/contacts/accreditations/public info.
 
 - [ ] **Step 1: Write the failing test**
 
-Assert after applying `seed.sql`: one LGU, three barangays, at least five offices, eight facilities, at least ten service catalogue rows, one published advisory, three guides, six directory entries. Re-apply `seed.sql` and assert the same counts (idempotent).
+Assert after applying `seed.sql`: one LGU, three barangays, the City Health Office, eight facilities, at least ten service catalogue rows. Re-apply `seed.sql` and assert the same counts (idempotent).
 
 - [ ] **Step 2: Run it and watch it fail**
 
@@ -514,7 +509,7 @@ Expected: FAIL because `supabase/seed.sql` does not exist.
 
 - [ ] **Step 3: Implement the seed**
 
-Use `insert ... on conflict (slug) do update` for LGU, facilities, guides; `on conflict do nothing` for join rows. Set one facility `er_status='divert'` fresh, one `open` stale, one `unknown`, and one `lgu_verified` without live status. Use the eight sample facilities from `lib/emergenc/citizen/care/care_data.dart` as the data source.
+Use `insert ... on conflict (slug) do update` for LGU and facilities; `on conflict do nothing` for join rows. Set one facility `er_status='divert'` fresh, one `open` stale, one `unknown`, and one `lgu_verified` without live status. Use the eight sample facilities from `lib/emergenc/citizen/care/care_data.dart` as the data source.
 
 - [ ] **Step 4: Run the test to verify it passes**
 
@@ -551,7 +546,7 @@ Expected: `No issues found!`
 
 - [ ] **Step 3: Write the backend README**
 
-Document: requirements (PostgreSQL 18, PostGIS bundle, npx Supabase CLI), local commands, migration order, test layout, how to link a hosted Supabase project, and the Phase 2 boundary (cases/dispatch are not in this plan).
+Document: requirements (PostgreSQL 18, PostGIS bundle, npx Supabase CLI), local commands, migration order, test layout, how to link a hosted Supabase project, and the next-phase boundary (assistance discovery and composition are not in this plan; there is no case or dispatch work).
 
 - [ ] **Step 4: Commit**
 
@@ -564,7 +559,7 @@ git commit -m "docs(backend): setup and test guide"
 
 ## Self-Review
 
-- **Spec coverage:** Phase 0 tables (Task 2–3), Phase 1 facilities and content (Task 4–5), RLS (Task 6–7), freshness views (Task 8), notifications (Task 9), seed (Task 10). Cases, dispatch, assistance, and audit are explicitly Phase 2–4 and have their own plans.
+- **Spec coverage:** Phase 0 tables (Task 2–3), Phase 1 facilities and content (Task 4–5), RLS (Task 6–7), freshness views (Task 8), notifications (Task 9), seed (Task 10). Assistance discovery, composition, and audit are later phases and have their own plans.
 - **Type consistency:** `lgu_id bigint`, `facility_id bigint`, `user_id uuid`, `status text`, `latitude`/`longitude double precision`; view names match the design.
-- **Review Focus tests:** tenant isolation and facility operator scope in Task 7; freshness honesty in Task 8; verification gating helper in Task 6; seed idempotency in Task 10; guest read path in Task 7.
+- **Review Focus tests:** tenant isolation and facility operator scope in Task 7; freshness honesty in Task 8; phone-verified assistance read in Task 6; seed idempotency in Task 10; anonymous read path in Task 7.
 - **Deliberate deviation:** coordinates are stored as `latitude`/`longitude` plus GeoJSON boundaries for the first migration, not PostGIS `geography`. This keeps local tests runnable without a PostGIS build; a later migration can add generated `geography` columns and GiST indexes without changing the API. The design's PostGIS choice remains the target for production spatial indexing.

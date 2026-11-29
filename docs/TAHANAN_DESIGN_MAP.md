@@ -129,7 +129,7 @@ This is the part that is easy to get subtly wrong.
 ## 7. Screen mapping
 
 EmergenC has two product ends. The citizen app is a navigator; the LGU console
-is a verifier/publisher. Neither is a reporting, case-management, or command
+is a verifier/publisher. Neither is a reporting, record-processing, or command
 surface.
 
 ### Citizen app — four primary tabs + SOS
@@ -165,7 +165,7 @@ detail are supporting routes.
 **You**
 - Basic profile, preferences, privacy, permissions, account, and sign-out.
 - Offline pack status and the last synchronization time.
-- No medical case file, reporting history, or tracked application.
+- No clinical record, reporting history, or tracked application.
 
 **Facility detail**
 - Official name, type, address, building and entrance pins.

@@ -118,18 +118,6 @@
     });
   });
 
-  /* ---------- LGU report selection ---------- */
-  $$('[data-case-row]').forEach((row) => {
-    row.addEventListener('click', () => {
-      $$('[data-case-row]').forEach((item) => item.classList.toggle('is-selected', item === row));
-      const id = $('[data-detail-id]');
-      const title = $('[data-detail-title]');
-      if (id && row.dataset.caseId) id.textContent = row.dataset.caseId;
-      if (title && row.dataset.caseTitle) title.textContent = row.dataset.caseTitle;
-      toast('Case selected. Detail panel updated.');
-    });
-  });
-
   /* ---------- LGU facility editor sections ---------- */
   $$('[data-add-section]').forEach((el) => {
     el.addEventListener('click', () => {
@@ -166,26 +154,13 @@
   $$('[data-login]').forEach((el) => el.addEventListener('click', openLogin));
   $$('[data-login-submit]').forEach((el) => el.addEventListener('click', () => {
     closeLogin();
-    setPanel('overview');
+    setPanel('facilities');
     toast('Signed in to the information desk (sample).');
   }));
   $$('[data-logout]').forEach((el) => el.addEventListener('click', () => {
     openLogin();
     toast('Signed out (sample).');
   }));
-
-  /* ---------- LGU crisis action ---------- */
-  $$('[data-crisis]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const active = el.dataset.crisis === 'activate';
-      const badge = $('[data-crisis-badge]');
-      if (badge) {
-        badge.textContent = active ? 'EOC active' : 'EOC standby';
-        badge.className = active ? 'pill pill-lime' : 'pill pill-neutral';
-      }
-      toast(active ? 'EOC activated. Command staff notified.' : 'EOC standing down.');
-    });
-  });
 
   /* ---------- Role selection ---------- */
   $$('[data-role]').forEach((el) => {
@@ -334,7 +309,7 @@
   if (document.body.classList.contains('citizen-page')) setScreen('care');
   if (document.body.classList.contains('lgu-page')) {
     const startWithLogin = login && login.classList.contains('is-active');
-    setPanel('overview');
+    setPanel('facilities');
     if (startWithLogin) openLogin();
   }
   if (document.body.classList.contains('operator-page')) {

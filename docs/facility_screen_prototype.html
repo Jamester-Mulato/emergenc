@@ -1451,7 +1451,7 @@
               </div>
               <p class="lgu-note">
                 <svg class="icon"><use href="#i-lock"></use></svg>
-                Changes publish after EOC review. Every edit is attributed and versioned.
+                Changes publish after City Health Office review. Every edit is attributed and versioned.
               </p>
             </div>
 
@@ -1801,7 +1801,7 @@
     document.querySelectorAll('[data-mode-btn]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.modeBtn === mode));
     });
-    if (!silent) toast(mode === 'lgu' ? 'LGU edit mode — changes require EOC approval' : 'Citizen view');
+    if (!silent) toast(mode === 'lgu' ? 'LGU edit mode — changes require City Health Office approval' : 'Citizen view');
   }
 
   function setLayout(layout, silent = false) {
@@ -1893,7 +1893,7 @@
 
   function submitLgu() {
     document.getElementById('freshnessText').textContent = 'Just now · pending approval';
-    toast('Change submitted for EOC approval.');
+    toast('Change submitted for City Health Office approval.');
   }
 
   document.querySelectorAll('[data-mode-btn]').forEach((button) => {

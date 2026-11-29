@@ -19,5 +19,4 @@ future use; the assistance policy checks `private.is_phone_verified()` only.
 **Consequences:** `citizen_profiles` carries `phone_verified_at`;
 `assistance_programmes` is readable by any phone-verified account and by LGU
 staff. The LGU web manages the programme catalogue as information; it does not
-gate access. There is no case, referral, or coordination record that a phone
-number unlocks.
+gate access. There is no request or tracked record that a phone number unlocks.

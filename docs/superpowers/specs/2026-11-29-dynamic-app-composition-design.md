@@ -18,7 +18,7 @@ web as an operations console. That is wrong.
 The correct shape:
 
 - **LGU dashboard = authoring surface.** It adds facilities, plots coordinates,
-  edits details, adds public-information sections, writes advisories, manages
+  edits details, adds public-information sections, manages
   assistance, and composes what the citizen app shows.
 - **Backend = bridge and source of truth.** It stores the content, compiles the
   app composition, resolves data bindings, and publishes a versioned manifest.
@@ -27,7 +27,7 @@ The correct shape:
   exist.
 
 The LGU is not reporting incidents. It is **publishing verified information and
-coordinating LGU support after 911**.
+composing the citizen app**.
 
 ---
 
@@ -38,7 +38,7 @@ coordinating LGU support after 911**.
 │ 1. CONTENT PLANE             │
 │ facilities, coordinates,     │
 │ services, hours, sections,   │
-│ advisories, guides, aid      │
+│ assistance, media            │
 └──────────────┬───────────────┘
                │ authored by LGU
 ┌──────────────▼───────────────┐
@@ -69,7 +69,7 @@ system. The server never sends executable UI code.
 flowchart LR
   A[LGU dashboard\nNext.js] -->|write content + composition| B[Backend\nPostgres · RPC · Storage]
   B -->|versioned manifest + realtime| C[Citizen app\nFlutter]
-  C -->|case, location, consent| B
+  C -->|saved items, location, preferences| B
   B -->|route request| D[Mapbox Directions]
   D -->|polyline + ETA| B
   B -->|manifest, facilities, status| C
@@ -80,7 +80,7 @@ ASCII:
 ```
 LGU dashboard ──write──▶ Backend ──manifest──▶ Flutter app
       ▲                    │  ▲                   │
-      │                    │  └──── cases ────────┘
+      │                    │  └── saves / prefs ──┘
       └──── admin API ─────┘
                            └── Mapbox route service
 ```
@@ -96,7 +96,7 @@ LGU dashboard ──write──▶ Backend ──manifest──▶ Flutter app
 - Add services, hours, contacts, accreditation.
 - Add **public-information sections**: visiting hours, parking, accessibility,
   dialysis, payment notes, referral rules, anything the public needs.
-- Set ER/ambulance live status with freshness.
+- Review operator-reported status with its freshness.
 - Authorize facility operators.
 - Publish, unpublish, archive, review, rollback.
 
@@ -107,11 +107,11 @@ facility page.
 
 The dashboard has a **Client app** workspace:
 
-- Pick a screen: Care, Map, Saved, You, Facility, Tracking.
+- Pick a screen: Care, Map, Saved, You, Facility, Assistance.
 - See its slots and sections.
 - Add a section from the component registry.
-- Choose a data binding: nearest hospitals, open pharmacies, current advisories,
-  assistance programmes, support strip, text block, image banner.
+- Choose a data binding: nearest hospitals, open pharmacies,
+  assistance programmes, text block, image banner.
 - Set visibility: LGU, account tier, platform, app version, time window.
 - Set layout hints: phone/tablet columns, max items, collapsible, empty behavior.
 - Preview at 360, 390, 430, and tablet widths.
@@ -193,7 +193,7 @@ erDiagram
 
 | Table | Purpose |
 |---|---|
-| `app_screens` | One row per LGU screen: `care`, `map`, `saved`, `you`, `facility`, `tracking`. |
+| `app_screens` | One row per LGU screen: `care`, `map`, `saved`, `you`, `facility`, `assistance`. |
 | `app_sections` | A section on a screen: component type, slot, priority, payload, layout, visibility. |
 | `app_component_registry` | The allowed component types and their payload schemas. The LGU cannot invent a type. |
 | `section_bindings` | The query a section uses: source, filter, sort, limit. |
@@ -203,9 +203,8 @@ erDiagram
 ### Section fields
 
 - `component_type`: `facility_list`, `facility_card`, `facility_map`, `map_band`,
-  `search_bar`, `advisory_feed`, `advisory_banner`, `support_strip`,
-  `assistance_cards`, `info_sections`, `contact_list`, `text_block`,
-  `image_banner`, `quick_actions`, `stat_row`.
+  `search_bar`, `service_filter`, `assistance_cards`, `info_sections`,
+  `contact_list`, `text_block`, `image_banner`, `quick_actions`, `stat_row`.
 - `slot`: `top`, `hero`, `over_map`, `primary`, `after_primary`, `secondary`,
   `bottom`, `footer`.
 - `priority`: ordering inside a slot.
@@ -329,9 +328,7 @@ The Flutter app has one widget builder per component type:
 | `facility_card` | One facility with verification, ER freshness, actions |
 | `facility_list` | Ordered facility cards, optional distance/open filters |
 | `search_bar` | Search field + filter button |
-| `advisory_feed` | Advisories with severity and source |
-| `advisory_banner` | One featured advisory |
-| `support_strip` | Active LGU support request / tracking entry |
+| `service_filter` | Service/capability chips |
 | `assistance_cards` | Programme cards |
 | `info_sections` | Label/body sections from a facility |
 | `contact_list` | Verified numbers |
@@ -416,7 +413,6 @@ plot pin ─▶ draft ─▶ details/sections ─▶ verify ─▶ publish
 - `app_manifest_versions` publish event: app refetches the manifest.
 - `facilities`, `facility_status`, `facility_public_info`: a facility edit or
   status change invalidates the facility and any section bound to it.
-- `advisories`: invalidates advisory sections.
 - `assistance_programmes`: invalidates assistance sections.
 - On reconnect: refetch the manifest and the active screen; do not trust missed
   events.
@@ -447,7 +443,7 @@ plot pin ─▶ draft ─▶ details/sections ─▶ verify ─▶ publish
 
 New navigation under **Client app**:
 
-1. **Screens** — Care, Map, Saved, You, Facility, Tracking.
+1. **Screens** — Care, Map, Saved, You, Facility, Assistance.
 2. **Section list** — grouped by slot, drag to reorder, priority.
 3. **Add section** — component picker, payload form, data binding, visibility.
 4. **Preview** — phone 360/390/430 and tablet; uses the same manifest shape.

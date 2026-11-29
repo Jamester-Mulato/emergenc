@@ -24,8 +24,8 @@ The app should feel like a **civic instrument**, not a dashboard:
 The four product purposes remain the internal spine:
 
 - **Information** — what is true and verified.
-- **Routing** — how to get there.
-- **Coordination** — who is acting on the request.
+- **Discovery** — which facility offers the service I need.
+- **Navigation** — how to get to its entrance.
 - **Assistance** — what help and benefits are available.
 
 They are not exposed as navigation categories. The citizen sees jobs, not the org chart.
@@ -47,7 +47,7 @@ The gaps are systemic:
 - The chrome is opaque; hierarchy relies on gradients, shadows and ambient decoration.
 - The Home map band, Map tab and facility map overlap without a clear division of labour.
 - Profile has become a settings dump rather than a personal readiness surface.
-- Coordination and assistance have no stable visual home; they appear as ad-hoc cards and flows.
+- Assistance and saved care have no stable visual home; they appear as ad-hoc cards and flows.
 - The presentation layer is screen-first, so every visual change is expensive and inconsistent.
 
 A full redesign is the opportunity to fix the interaction model and the component system together, before the four-purpose domain refactor lands underneath.
@@ -56,12 +56,12 @@ A full redesign is the opportunity to fix the interaction model and the componen
 
 ## 3. Goals
 
-1. **A clear primary loop:** find verified care → route → request help → track → get assistance.
+1. **A clear primary loop:** find verified care → understand the service → route to the entrance → get assistance.
 2. **A calmer visual system:** paper, ink, emerald as a signal, red only for danger, fewer decorative gradients and orbs.
 3. **Fluid interaction:** springs, 1:1 tracking, interruptible sheets and map gestures, velocity handoff, meaningful haptics.
 4. **A modern material hierarchy:** translucent chrome only where it floats over content; opaque reading surfaces.
-5. **A personal readiness surface:** identity, Medical ID, ICE, benefits, assistance and offline readiness in one legible place.
-6. **A stable home for coordination and assistance:** an active care thread and an aid catalogue/application surface that can grow without another redesign.
+5. **A personal readiness surface:** identity, emergency contacts, saved care, assistance and offline readiness in one legible place.
+6. **A stable home for assistance and saved care:** an aid catalogue that can grow without another redesign.
 7. **A presentation architecture that can survive the domain refactor:** design tokens, motion primitives, view models and components, with no domain logic in widgets.
 8. **Proof on the target device:** 60 fps interactions on the Infinix X6525, no overflow at 360/390 dp, reduced-motion parity.
 
@@ -74,7 +74,7 @@ A full redesign is the opportunity to fix the interaction model and the componen
 - A new custom icon family; Material rounded icons remain.
 - Dark mode in the first release. Tokens are structured to allow it later.
 - Tablet-specific or desktop citizen layouts. The 620 dp max-width frame remains.
-- Adding chat, turn-by-turn voice, payments, OCR or predictive dispatch.
+- Adding chat, turn-by-turn voice, payments, OCR or predictive triage.
 
 ## 5. Anti-goals
 
@@ -109,7 +109,7 @@ The redesign fails if:
 
 The alternatives were:
 
-- **A. Fluid evolution** — keep the current IA and visual language, rebuild motion and materials. Lower risk, but leaves the settings-dump Profile, the overlapping Home/Map maps, and the ad-hoc coordination surfaces in place.
+- **A. Fluid evolution** — keep the current IA and visual language, rebuild motion and materials. Lower risk, but leaves the settings-dump Profile, the overlapping Home/Map maps, and the ad-hoc assistance surfaces in place.
 - **B. Apple-inspired visual reset** — neutral surfaces and system type. A strong look change, but it would discard the emerald/verified identity without fixing the flows.
 
 C was chosen because the product’s next step is not just feel; it is clarity. The current screens were built feature by feature. A full pass is the chance to make one coherent instrument, then let the four-purpose modules land beneath a stable presentation layer. The user has explicitly accepted the revert risk.
@@ -121,7 +121,7 @@ C was chosen because the product’s next step is not just feel; it is clarity. 
 Translated from Apple’s fluid-interface and design-foundation guidance to Flutter:
 
 1. **Response before decoration.** Press feedback starts on touch-down. No transition blocks input.
-2. **Direct manipulation.** Sheets, map camera, carousels and the SOS cancel control track the finger 1:1.
+2. **Direct manipulation.** Sheets, map camera, carousels and the nav control track the finger 1:1.
 3. **Interruptibility.** Every gesture-driven animation can be grabbed and reversed from its current on-screen value.
 4. **Momentum and velocity handoff.** Release velocity carries into the spring; flings project to a detent.
 5. **Spatial consistency.** A sheet enters and leaves on the same edge; a facility card expands from its card, not from nowhere.
@@ -137,15 +137,15 @@ Translated from Apple’s fluid-interface and design-foundation guidance to Flut
 
 ### 9.1 Navigation
 
-Keep **four tabs plus SOS**. The four purposes are internal, not tabs.
+Keep **four tabs plus SOS**. The purposes are internal, not tabs.
 
 | Position | Label | Job |
 |---|---|---|
-| 1 | **Care** | What should I do now? Search, nearby verified care, active care thread, aid entry |
-| 2 | **Map** | Where exactly? Full map, filters, route planning |
-| 3 | **SOS** | Get help moving now |
-| 4 | **Saved** | My short list: facilities, guides, contacts, aid applications |
-| 5 | **You** | Identity, Medical ID, ICE, benefits, assistance, privacy, settings |
+| 1 | **Care** | What should I do now? Search, nearby verified care, service discovery, assistance entry |
+| 2 | **Map** | Where exactly? Full map, filters, route to the entrance |
+| 3 | **SOS** | Call 911 now |
+| 4 | **Saved** | My short list: facilities, programmes, contacts |
+| 5 | **You** | Identity, preferences, privacy, offline readiness |
 
 Renames:
 
@@ -153,29 +153,30 @@ Renames:
 - **Profile → You.** Personal, not administrative.
 - **Saved** stays. It is already specific and familiar.
 
-**Why not a tab per purpose:** citizens do not think in information/routing/coordination/assistance. They think “I need care,” “where,” “who is coming,” “what help can I get.” The nav mirrors those jobs. Coordination lives in an active **Care thread**; assistance lives in **Help & benefits** and **You**.
+**Why not a tab per purpose:** citizens do not think in information/discovery/navigation/assistance. They think “I need care,” “where,” “how do I get there,” “what help can I get.” The nav mirrors those jobs. Assistance lives in Care, Saved, and You.
 
 ### 9.2 Screen ownership
 
 | Surface | Owns | Does not own |
 |---|---|---|
-| Care | Nearby care, search, active case, aid entry | Full map exploration, settings |
-| Map | Full map, categories, route preview | Identity, saved library |
-| Saved | Facilities, guides, contacts, aid applications | Discover new care |
-| You | Identity, Medical ID, ICE, benefits, assistance profile, privacy | Case queue, LGU tools |
-| SOS | Emergency call/request, cancel, identity snapshot | Browsing, settings |
-| Care thread | Status, desk, ETA, timeline, updates | Full facility record |
-| Help & benefits | Program catalogue, eligibility, applications | Case dispatch |
+| Care | Nearby care, search, service filters, assistance entry | Full map exploration, settings |
+| Map | Full map, categories, entrance route preview | Identity, saved library |
+| Saved | Facilities, programmes, contacts | Discover new care |
+| You | Identity, preferences, privacy, offline status | LGU tools, clinical records |
+| SOS | Call 911, nearest facility | Forms and request states |
+| Assistance | Programme catalogue, eligibility, requirements, how to apply | Application review or status |
 | Facility record | One verified facility, services, provenance, actions | Directory |
-| Route | Turn-by-turn preview, entrance, arrival | Case management |
+| Route | Entrance, road distance, ETA, instructions | Vehicle or response positions |
 
 ### 9.3 Navigation behaviour
 
 - Tab switches use a short spring fade/slide; each tab preserves scroll position.
 - Re-tapping the active tab scrolls to top.
 - The SOS action is always central, raised, and reachable with one thumb.
-- Deep links to a facility, case, programme or application open the owning screen with a back stack to its tab.
-- The back gesture never exits a flow mid-application; it returns one step, with a confirm only for discarding a draft.
+- Deep links to a facility or programme open the owning screen with a back stack
+  to its tab.
+- The back gesture never exits a flow mid-edit; it returns one step, with a
+  confirm only for discarding a draft.
 
 ---
 
@@ -184,42 +185,38 @@ Renames:
 ### 10.1 Emergency
 
 1. Citizen opens the app; **SOS** is visible without navigation.
-2. SOS shows location accuracy, Medical ID summary and two clear actions: **Call 911** and **Request EMS**.
-3. Request EMS creates a coordination case with the current location, need and consented Medical ID snapshot.
-4. The app moves to the **Care thread**: “Request received,” named desk, ETA, updates.
-5. The citizen can call the desk, share live location, or cancel within the dispatch window.
-6. After handoff, the thread offers **Medical/financial assistance** and **follow-up**.
+2. SOS shows a plain **Call 911** action and the nearest verified ER.
+3. `tel:911` opens the device dialler with a short confirmation only.
+4. The screen may also show saved emergency contacts.
+5. There is no form after the call, no request received state, no assignment, no
+   ETA, and no response timeline.
 
 ### 10.2 Find care now
 
 1. **Care** shows the map around the citizen and a spring sheet with ranked care.
-2. Search by facility, service or symptom; filters for open now, ER, 24/7, service.
+2. Search by facility, service or need; filters for open now, ER, 24/7, service.
 3. The ranking explains itself: “Best for chest pain,” “ER now,” “Closest open,” “Verified entrance.”
 4. Selecting a facility expands a card into the **Facility record** with a shared-element transition.
 5. **Route** opens a sheet with distance, ETA, entrance, route preview and a single **Start** action.
-6. Arrival is detected or confirmed; if a case is active, the desk is notified.
+6. If routing fails, the app says so; it never draws a fake path or labels a
+   straight line as road distance.
 
-### 10.3 Track a request
-
-1. An active case appears on **Care** as a pinned strip with status and ETA.
-2. Opening it shows the **Care thread**: timeline, desk, ETA, live location toggle, call, updates.
-3. The citizen can share the thread with an ICE contact.
-4. Resolution closes the thread and offers assistance/follow-up.
-
-### 10.4 Get assistance
+### 10.3 Get assistance
 
 1. **Care** and **You** expose **Help & benefits**.
-2. The catalogue lists LGU, City Health, CSWDO, DSWD/AICS, PhilHealth, PCSO and barangay programmes with eligibility, requirements, office and processing time.
-3. The eligibility screener reuses the profile with consent and shows likely programmes and missing documents.
-4. An application is tracked like a care thread: submitted → under review → approved/denied → released.
-5. The office/appointment can be routed to in one tap.
-6. **Saved → Aid** holds applications; **You → Benefits** holds coverage and the benefits wallet.
+2. The catalogue lists LGU, City Health, CSWDO, DSWD/AICS, PhilHealth, PCSO and barangay programmes with eligibility, requirements, office, coverage, and last-checked date.
+3. Filters cover category, agency, location, eligibility, requirements, and trust state.
+4. Each programme detail explains who may qualify, what to bring, where to go, and whom to contact.
+5. The citizen applies through the responsible agency using its official process.
+   EmergenC does not receive, review, approve, or track the application.
+6. **Saved → Assistance** holds programmes the citizen wants to revisit.
 
-### 10.5 Personal readiness
+### 10.4 Personal readiness
 
-1. **You** opens with the identity hero, completeness and a clear “what to do next.”
-2. Medical ID, ICE contacts, benefits, assistance profile, offline pack and privacy are grouped by job, not by data type.
-3. “Share card” produces a consented, redacted card for family or responders.
+1. **You** opens with the identity summary and a clear “what to do next.”
+2. Preferences, privacy, offline pack, and account controls are grouped by job, not by data type.
+3. “Share card” produces a consented, redacted contact card for family or an
+   emergency contact.
 4. Offline readiness is visible and one tap from the home of the app.
 
 ---
@@ -334,14 +331,14 @@ Rules:
 - **Map:** 1:1 pan/zoom with momentum and rubber-band at bounds; route preview fits with a spring; camera follow can be interrupted; map gestures and sheet drag arbitrate by axis.
 - **Carousel:** 1:1 horizontal tracking, velocity projection, snap to card.
 - **Tabs:** tappable; swipe-between-tabs is not introduced (conflicts with map and horizontal carousels).
-- **SOS cancel:** a 3-second cancel window with a clear progress ring; tapping cancel reverses immediately. Calling 911 is a separate, immediate action.
+- **SOS:** Call 911 opens the dialler immediately; there is no countdown, cancel state, or request state.
 - **Press:** feedback on pointer-down; cancel by dragging away and back.
 
 ### 12.3 Haptics
 
 - Light: tab change, segment change, chip select, sheet detent.
-- Medium: save, route start, submit request, copy/share.
-- Heavy: SOS request sent, case escalated.
+- Medium: save, route start, copy/share.
+- Heavy: Call 911 tapped.
 - None on scroll, map pan, or every card press.
 - Respect the user’s haptics setting.
 
@@ -370,7 +367,7 @@ Build a small, deep component kit in `widgets/` and `theme/`:
 - `EcListGroup` — inset grouped rows, separators, chevrons, switches.
 - `EcStatus` — verified, open, en route, pending, critical with consistent icon + word.
 - `EcMapChrome` — floating search, filters, accuracy, recenter.
-- `EcSosPanel` — critical surface, call/request, cancel.
+- `EcSosPanel` — critical surface, Call 911.
 - `EcMotion` — spring specs, page transition, pressable, reveal.
 
 Every component documents its focus/semantics, tap target, text-scale behaviour and reduced-motion behaviour.
@@ -384,13 +381,12 @@ Every component documents its focus/semantics, tap target, text-scale behaviour 
 - Map-led, not form-led: a map band showing the citizen and verified nearby care.
 - Floating header: location, greeting, search, filter; materialises on scroll.
 - Bottom sheet with detents:
-  - Peek: nearest option and active case.
-  - Medium: ranked care, categories, aid entry.
+  - Peek: nearest option.
+  - Medium: ranked care, categories, assistance entry.
   - Expanded: full list with filters.
-- Active case strip pinned above the sheet when a case is open.
 - “Help & benefits” entry is a single calm card, not a dashboard.
 - Remove the fixed ticker, duplicated stat pills and decorative ambient inside the sheet.
-- Primary actions: Search, SOS, active case, nearest facility.
+- Primary actions: Search, SOS, nearest facility.
 
 ### 14.2 Map
 
@@ -406,26 +402,25 @@ Every component documents its focus/semantics, tap target, text-scale behaviour 
 - Collapsing hero: facility name, verified stamp, address, open state.
 - Map with plotted entrance and route; no separate map card duplication.
 - Action dock: Call, Route, Save, Share.
-- Sections: live status, services and capability, hours/contact, public information, provenance, report outdated.
+- Sections: live status, services and capability, hours/contact, public information, provenance.
 - Provenance is visible, not buried; “why this is verified” is one tap.
 - Card → record shared-element transition for continuity.
 
 ### 14.4 Saved
 
 - Keep the identity hero but make it a readiness summary, not a vanity metric.
-- Sticky segmented control: Facilities / Guides / Contacts / Aid.
+- Sticky segmented control: Facilities / Programmes / Contacts.
 - Facility cards show live distance, open state, verified badge and primary marker.
-- Guides expand inline with a spring; no full-screen detour for three steps.
+- Programmes expand into assistance detail; no application tracker.
 - Contacts: personal and verified hotlines, one tap to call.
-- Aid: applications and approved benefits once assistance ships; reserved empty state.
 - Offline pack and privacy note at the bottom, compact.
 
 ### 14.5 You (Profile)
 
 - Identity hero with completeness and the next best action.
 - Grouped by job:
-  1. **Ready for an emergency** — Medical ID, ICE contacts, share card.
-  2. **Coverage & aid** — PhilHealth, insurance, benefits wallet, assistance applications.
+  1. **Ready for an emergency** — emergency contacts, share card, Call 911.
+  2. **Saved & assistance** — saved facilities, saved programmes, preferences.
   3. **Offline & privacy** — offline pack, what is shared, data controls.
   4. **Preferences** — language, haptics, text size, contrast, motion.
 - Remove demo switches and settings that do not affect the citizen experience.
@@ -434,31 +429,19 @@ Every component documents its focus/semantics, tap target, text-scale behaviour 
 ### 14.6 SOS
 
 - Full-screen, high-contrast, minimal.
-- Location accuracy and a one-line situational context.
-- Two primary actions: **Call 911** and **Request EMS**.
-- Medical ID snapshot and “share with responder” consent.
-- Request EMS sends and moves to the Care thread; a 3-second cancel window remains available.
-- No decorative animation; haptic on send; a clear offline/SMS fallback.
+- One primary action: **Call 911**.
+- Nearest verified ER and saved emergency contacts as secondary links.
+- No request form, no consent-to-share flow, no response thread.
 - 911 is never hidden behind a form.
 
-### 14.7 Care thread (coordination)
+### 14.7 Help & benefits (assistance)
 
-- A single case thread reachable from Care, SOS and notifications.
-- Header: status, named desk, ETA, primary actions (Call, Share, Location).
-- Timeline: requested → acknowledged → assigned → en route → arrived → handoff → resolved/escalated.
-- Live location toggle with a visible stop control.
-- Structured updates, not free chat; attachments optional.
-- Assistance referral card after handoff.
-- Resolution closes with a follow-up and after-action note.
-
-### 14.8 Help & benefits (assistance)
-
-- Search by need; programme cards with eligibility, requirements, coverage, office, processing time and freshness.
-- Eligibility screener with a clear consent step and “likely eligible / missing documents” result.
-- Application flow: programme → requirements → documents → review → submit; draft saved.
-- Application tracker with the same timeline grammar as the Care thread.
-- Appointment/office route in one tap; SMS/offline checklist.
-- LGU management is a later web surface; the citizen UI does not expose LGU tools.
+- Search by need; programme cards with eligibility, requirements, coverage, office, application location, source, and last-checked date.
+- Filters for category, agency, location, eligibility, requirements, and trust state.
+- Detail explains who may qualify, what to bring, where to go, and whom to contact.
+- The citizen applies through the responsible agency using its official process.
+- No application submission, review, decision, or processing inside EmergenC.
+- LGU management is the web Assistance tab; the citizen UI does not expose LGU tools.
 
 ### 14.9 LGU web (later phase)
 
@@ -497,7 +480,6 @@ citizen/
   you_screen.dart       renamed Profile
   sos_screen.dart
   facility_screen.dart
-  care_thread_screen.dart
   assistance_screen.dart
 ```
 
@@ -527,12 +509,12 @@ Rules:
 
 **Phase 2 — Personal surfaces**
 
-- Facility record, Saved, You (Profile), Medical ID/ICE/benefits/offline/privacy.
+- Facility record, Saved, You (Profile), emergency contacts/preferences/offline/privacy.
 - Preserve all existing content and actions.
 
-**Phase 3 — Coordination and assistance surfaces**
+**Phase 3 — Assistance and saved care**
 
-- Care thread, assistance catalogue/eligibility/application (UI shell, demo data), Saved → Aid.
+- Assistance catalogue, eligibility reference, and programme detail (UI shell, demo data); Saved → Programmes.
 - Feature rules/backends remain a separate project.
 
 **Phase 4 — LGU web**
@@ -564,7 +546,7 @@ Before a phase is accepted:
 
 - `flutter analyze` clean.
 - All existing tests pass or are deliberately updated for the new UI.
-- New widget tests cover the nav, sheet detents, SOS cancel, route start and the Care thread timeline.
+- New widget tests cover the nav, sheet detents, Call 911, route start and the assistance detail.
 - No overflow at 360, 390 and 620 dp widths; text scale 1.0 and 1.3.
 - Reduced motion: no spring overshoot, no parallax, no auto-playing decorative motion.
 - Reduced transparency: opaque chrome, no blur.
@@ -583,8 +565,7 @@ Before a phase is accepted:
 - Brand evolution, not replacement: Civic Calm with emerald as signal.
 - Four tabs + SOS: Care, Map, Saved, You.
 - Map-led Care with a detent sheet; Map is full exploration/routing.
-- Active coordination lives in a Care thread, not a tab.
-- Assistance lives in Help & benefits and You, with Saved → Aid.
+- Assistance lives in Help & benefits and You, with Saved → Programmes.
 - Keep Material Rounded icons and the existing LGU-verified language.
 - Presentation-layer redesign only; no domain/API changes in this project.
 - Citizen app first; LGU web later.
@@ -608,7 +589,7 @@ Before a phase is accepted:
 | Blur costs frames on Android | Limit to nav/sheet/header; measure; opaque fallback |
 | Map + sheet gesture conflict | Axis-aware gesture arena; test on device; sheet grabber priority |
 | Full IA change confuses existing users | Keep SOS, direct labels, search; onboarding hints; familiar card language |
-| Scope creep into assistance/coordination features | UI shells only; feature rules are a separate design |
+| Scope creep into assistance features | UI shells only; feature rules are a separate design |
 | No Git → bad revert | Phase 0 baseline/tag/branch before code |
 | Tests become stale | Update tests with each phase; add component tests |
 | Brand dilution | Emerald/verified language retained; red reserved; no generic Apple clone |

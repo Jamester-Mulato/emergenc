@@ -9,7 +9,7 @@
 **Existing alternatives**
 - Google Maps / Waze listings and scraped directories
 - Facebook posts, group chats, and printed hotline lists
-- 911 / EMS voice dispatch with no verified facility data
+- 911 / EMS voice response with no verified facility data
 - Paper referral slips, personal contacts, walk-ins
 
 ## 2. Customer segments

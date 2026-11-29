@@ -30,9 +30,9 @@
   .preview-phone .deck { margin-top: -18px; background: white; border-radius: 22px 22px 0 0; position: relative; padding: 13px; height: 310px; }
   .preview-phone .deck .eyebrow { font-size: 7px; }
   .preview-phone .deck h3 { font-family: var(--display); font-size: 17px; letter-spacing: -.04em; margin-top: 2px; }
-  .preview-phone .mini-case { margin-top: 10px; background: var(--forest); border-radius: 12px; padding: 9px; color: #EAF6EE; display: flex; gap: 7px; align-items: center; }
-  .preview-phone .mini-case i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); display: block; }
-  .preview-phone .mini-case b { font-size: 8px; font-weight: 700; }
+  .preview-phone .mini-note { margin-top: 10px; background: var(--forest); border-radius: 12px; padding: 9px; color: #EAF6EE; display: flex; gap: 7px; align-items: center; }
+  .preview-phone .mini-note i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); display: block; }
+  .preview-phone .mini-note b { font-size: 8px; font-weight: 700; }
   .preview-phone .mini-card { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 9px; }
   .preview-phone .mini-card strong { display: block; font-size: 9px; }
   .preview-phone .mini-card span { display: block; font-size: 7px; color: var(--muted); margin-top: 2px; }
@@ -97,9 +97,9 @@
 
   <section class="landing-hero">
     <div>
-      <div class="eyebrow">Two sides of one care thread</div>
+      <div class="eyebrow">Two ends, one verified record</div>
       <h1>The city's care, in the hand and on the desk.</h1>
-      <p>A calm citizen app for finding verified care and asking for help, an LGU information console that publishes the care record, and a per-hospital operator desk that keeps ER status true. Same contract, different weight.</p>
+      <p>A citizen app for discovering verified care, understanding which service is available, and navigating to the entrance. An LGU console that verifies facilities, curates assistance, and publishes the record. A per-facility operator desk keeps ER status honest. Same record, two ends.</p>
       <div class="landing-actions">
         <a class="btn btn-primary btn-lg" href="citizen.html">Open citizen app <span class="material-icons">arrow_forward</span></a>
         <a class="btn btn-outline btn-lg" href="lgu.html">Open LGU workspace <span class="material-icons">open_in_new</span></a>
@@ -120,7 +120,7 @@
           <div class="deck">
             <div class="eyebrow">Find care</div>
             <h3>Care near you</h3>
-            <div class="mini-case"><i></i><b>EMC-2026-000142 · Ambulance en route</b></div>
+            <div class="mini-note"><i></i><b>Verified by the City Health Office</b></div>
             <div class="mini-card">
               <strong>Cabadbaran District Hospital</strong>
               <span>ER open · 1.2 km · 6 min</span>
@@ -141,12 +141,9 @@
         <div class="rail">
           <div class="rail-brand"><img src="assets/brand/emergenc_app_icon.svg" alt=""></div>
           <div class="rail-nav">
-            <div class="rail-link is-active"><span class="material-icons">dashboard</span>Overview</div>
-            <div class="rail-link"><span class="material-icons">local_hospital</span>Facilities</div>
-            <div class="rail-link"><span class="material-icons">campaign</span>Advisories</div>
+            <div class="rail-link is-active"><span class="material-icons">local_hospital</span>Facilities</div>
             <div class="rail-link"><span class="material-icons">volunteer_activism</span>Assistance</div>
-            <div class="rail-link"><span class="material-icons">support_agent</span>Support</div>
-            <div class="rail-link"><span class="material-icons">badge</span>Operators</div>
+            <div class="rail-link"><span class="material-icons">settings</span>Settings</div>
           </div>
         </div>
         <div class="main">
@@ -182,7 +179,7 @@
     <h2>What carries the design</h2>
     <p>One motif, one hierarchy, and a strict rule for what red and lime may mean.</p>
     <div class="principle-grid">
-      <div class="principle"><span class="material-icons">timeline</span><strong>The care thread</strong><span>A single hairline and node grammar connects a citizen's tracked request, the LGU support board, and the facility record.</span></div>
+      <div class="principle"><span class="material-icons">timeline</span><strong>The verified record</strong><span>A single facility record connects the citizen card, the map pin, the entrance route, and the LGU verification history.</span></div>
       <div class="principle"><span class="material-icons">layers</span><strong>Two material weights</strong><span>Citizens read on opaque paper; the LGU works on a dense light board with a deep forest rail. The console is a web-native HTML + Tailwind surface, not Flutter web.</span></div>
       <div class="principle"><span class="material-icons">verified</span><strong>Verified, or not shown</strong><span>Emerald and the word "verified" always travel together. Stale live status becomes "call to confirm", never a false "open".</span></div>
     </div>

@@ -63,7 +63,7 @@ Legend: **M** = mandatory for every hospital; **O** = optional, but valuable;
 | **Main line** (M) | Answered during office hours | Call action |
 | **ER line** (M) | Answered 24/7 | ER call action |
 | **Admin / records** (O) | Records, billing, complaints | Facility page |
-| **Ambulance / dispatch** (O) | Direct line, if any | Ambulance card |
+| **Ambulance service** (O) | Direct line, if any | Ambulance card |
 | **Teleconsult / booking** (O) | If the hospital offers it | Public information |
 | **Official page** (O) | Official website/Facebook only | Public information |
 
@@ -96,7 +96,7 @@ optional note.
 | **Diagnostics** (O) | X-ray, CT, MRI, ultrasound, 2D echo, endoscopy, lab, blood bank, pathology | Diagnostics list |
 | **Dialysis** (O) | Available, schedule, referral required | Dialysis filter |
 | **Pharmacy** (O) | In-house, 24h, outpatient | Pharmacy badge |
-| **Ambulance** (O) | Owned or partner, dispatch | Ambulance card |
+| **Ambulance** (O) | Owned or partner, availability | Ambulance card |
 | **Public health** (O) | Immunization, TB DOTS, HIV, mental health, prenatal, nutrition, family planning, rabies | Public health list |
 | **Rehab / dental** (O) | PT, OT, speech, dental | Capability list |
 | **Referral / transfer** (M) | Accepts referrals? Requires referral? Transfer acceptance? | “Referral needed” |
@@ -210,7 +210,7 @@ These are the fields that turn a directory into a decision tool:
 | ER status, ambulance, admissions | Facility operator | 15 / 45 minutes TTL |
 | Temporary closure / disruption | Facility operator | On event, with expiry |
 | Citizen “report outdated” | LGU owning office | 2 working days |
-| Advisory / advisory expiry | CDRRMO / LGU | Time-bound |
+| Public operational note | Facility operator | Time-bound |
 
 ---
 

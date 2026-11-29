@@ -202,8 +202,8 @@
   .table tbody tr { @apply transition-colors; }
   .table tbody tr:hover { @apply bg-[#F8FBF8]; }
   .table tr:last-child td { @apply border-b-0; }
-  .case-id { @apply text-[10.5px] font-extrabold tracking-[-.01em]; }
-  .case-sub { @apply mt-0.5 text-[9.5px] text-muted; }
+  .record-id { @apply text-[10.5px] font-extrabold tracking-[-.01em]; }
+  .record-sub { @apply mt-0.5 text-[9.5px] text-muted; }
 
   .tabs { @apply flex gap-0.5 border-b border-line px-4; }
   .tab-btn { @apply -mb-px border-b-2 border-transparent px-3 py-[11px] text-[11px] font-bold text-muted; }
@@ -216,7 +216,7 @@
 
   .detail-panel { @apply sticky top-[86px]; }
   .detail-hero { @apply border-b border-line p-4; }
-  .detail-hero .case-id { @apply text-[12px]; }
+  .detail-hero .record-id { @apply text-[12px]; }
   .detail-hero h2 { @apply mt-1.5 font-display text-[18px] tracking-[-.045em]; }
   .detail-hero p { @apply mt-0.5 text-[10.5px] text-muted; }
   .detail-actions { @apply mt-3 grid grid-cols-2 gap-1.5; }
@@ -271,7 +271,7 @@
   .kanban-head { @apply flex items-center justify-between px-0.5 pb-1 pt-0.5; }
   .kanban-head h2 { @apply font-display text-[12px] tracking-[-.02em]; }
   .kanban-card { @apply mt-2 rounded-xl border border-line bg-white p-3; }
-  .kanban-card .case-id { @apply text-[10px]; }
+  .kanban-card .record-id { @apply text-[10px]; }
   .kanban-card h3 { @apply mt-1.5 text-[11.5px]; }
   .kanban-card p { @apply mt-0.5 text-[9.5px] leading-[1.45] text-muted; }
   .kanban-actions { @apply mt-2.5 flex flex-wrap gap-1.5; }

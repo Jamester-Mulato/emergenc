@@ -69,10 +69,7 @@
     <button class="screen-chip" data-go="map">Map</button>
     <button class="screen-chip" data-go="saved">Saved</button>
     <button class="screen-chip" data-go="you">You</button>
-    <button class="screen-chip" data-go="sos">SOS</button>
-    <button class="screen-chip" data-go="track">Track</button>
-    <button class="screen-chip" data-go="report">Report</button>
-    <button class="screen-chip" data-go="alerts">Alerts</button>
+    <button class="screen-chip" data-go="sos">Call 911</button>
     <button class="screen-chip" data-go="facility">Facility</button>
   </div>
 </header>
@@ -102,14 +99,13 @@
               <h1>Good morning, Ka-barangay</h1>
               <p>Verified care near you</p>
             </div>
-            <button class="icon-btn is-bordered bell" data-go="alerts" aria-label="Advisories">
+            <button class="icon-btn is-bordered bell" data-toast="Notifications opened." aria-label="Notifications">
               <span class="material-icons">notifications</span>
-              <span class="dot"></span>
             </button>
           </div>
           <div class="home-search">
             <span class="material-icons">search</span>
-            <input type="text" placeholder="Search hospital, ER or EMS" aria-label="Search care">
+            <input type="text" placeholder="Search hospital, service or barangay" aria-label="Search care">
             <button class="search-filter" data-go="map" aria-label="Open map filters"><span class="material-icons">tune</span></button>
           </div>
           <div class="map-pin" style="left:62%; top:38%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">District</span></div>
@@ -129,18 +125,9 @@
             </div>
             <div class="deck-actions">
               <button class="icon-btn" data-go="map" aria-label="Filters"><span class="material-icons">tune</span></button>
-              <button class="icon-btn" data-toast="Hotlines ready: 911, City Health, EMS." aria-label="Hotlines"><span class="material-icons">support_agent</span></button>
+              <button class="icon-btn" data-toast="Hotlines ready: 911, City Health, nearest ER." aria-label="Hotlines"><span class="material-icons">support_agent</span></button>
             </div>
           </div>
-
-          <button class="active-case" data-go="track" style="width:100%; text-align:left">
-            <span class="thread-dot"></span>
-            <span class="case-main">
-              <strong>EMC-2026-000142 · 911 referral · LGU support</strong>
-              <span>CHO EMS · AMB-01 · en route to Poblacion 2</span>
-            </span>
-            <span class="eta"><strong>6 min</strong><span>Track</span></span>
-          </button>
 
           <div class="best-card">
             <div class="best-visual">
@@ -277,25 +264,25 @@
       <!-- SAVED -->
       <section class="screen with-nav" data-screen="saved" data-nav="true">
         <div class="screen-head">
-          <div><h1>Saved</h1><p>Care, guides & contacts.</p></div>
+          <div><h1>Saved</h1><p>Facilities, programmes & contacts.</p></div>
           <div class="head-actions"><button class="icon-btn is-bordered" data-toast="Offline pack is ready." aria-label="Offline pack"><span class="material-icons">download_done</span></button></div>
         </div>
         <div class="screen-body">
           <div class="hero-saved">
             <div class="hero-top">
-              <div><div class="eyebrow">Your short list</div><h2>8</h2><div class="hero-sub">care, guides & people</div></div>
+              <div><div class="eyebrow">Your short list</div><h2>6</h2><div class="hero-sub">care, programmes & people</div></div>
               <div class="ready-ring"><span>100%</span></div>
             </div>
             <div class="hero-stats">
               <div class="hero-stat"><strong>3</strong><span>Facilities</span></div>
-              <div class="hero-stat"><strong>3</strong><span>Guides</span></div>
+              <div class="hero-stat"><strong>2</strong><span>Programmes</span></div>
               <div class="hero-stat"><strong>3</strong><span>Contacts</span></div>
             </div>
           </div>
 
           <div class="segmented" role="tablist" aria-label="Saved sections">
             <button class="segment is-active" data-segment="facilities">Facilities</button>
-            <button class="segment" data-segment="guides">Guides</button>
+            <button class="segment" data-segment="assistance">Assistance</button>
             <button class="segment" data-segment="contacts">Contacts</button>
           </div>
 
@@ -333,17 +320,23 @@
             </div>
           </div>
 
-          <div class="saved-pane" data-pane="guides" hidden>
-            <div class="guide-card">
-              <div class="guide-head"><span class="mini-icon"><span class="material-icons">favorite</span></span><div style="flex:1"><strong>Hands-only CPR</strong><span>3 steps · pinned</span></div><span class="material-icons" style="color:var(--emerald);font-size:18px">push_pin</span></div>
-              <div class="guide-steps">
-                <div class="guide-step"><b>01</b>Check response. Tap the shoulders and shout.</div>
-                <div class="guide-step"><b>02</b>Call 911. Ask someone to get an AED.</div>
-                <div class="guide-step"><b>03</b>Push hard, 100–120 times a minute.</div>
+          <div class="saved-pane" data-pane="assistance" hidden>
+            <div class="saved-card">
+              <span class="mini-icon"><span class="material-icons">volunteer_activism</span></span>
+              <div class="saved-main">
+                <strong>Medical assistance</strong>
+                <div class="sub">CSWDO · hospital and medicine costs</div>
+                <div class="saved-actions"><button class="btn btn-soft" data-toast="Programme detail opened.">View</button><button class="btn btn-outline" data-toast="Official source opened.">Source</button></div>
               </div>
             </div>
-            <div class="guide-card"><div class="guide-head"><span class="mini-icon"><span class="material-icons">water_drop</span></span><div style="flex:1"><strong>Stop severe bleeding</strong><span>3 steps</span></div><span class="material-icons" style="color:#9BAAA1;font-size:18px">expand_more</span></div></div>
-            <div class="guide-card"><div class="guide-head"><span class="mini-icon"><span class="material-icons">directions_run</span></span><div style="flex:1"><strong>Evacuate safely</strong><span>3 steps</span></div><span class="material-icons" style="color:#9BAAA1;font-size:18px">expand_more</span></div></div>
+            <div class="saved-card">
+              <span class="mini-icon"><span class="material-icons">health_and_safety</span></span>
+              <div class="saved-main">
+                <strong>PhilHealth enrolment</strong>
+                <div class="sub">PhilHealth · coverage and contributions</div>
+                <div class="saved-actions"><button class="btn btn-soft" data-toast="Programme detail opened.">View</button><button class="btn btn-outline" data-toast="Official source opened.">Source</button></div>
+              </div>
+            </div>
           </div>
 
           <div class="saved-pane" data-pane="contacts" hidden>
@@ -354,7 +347,7 @@
             </div>
             <div class="saved-card">
               <span class="mini-icon"><span class="material-icons">support_agent</span></span>
-              <div class="saved-main"><strong>City Health Office / EMS</strong><div class="sub">+63 85 343 1122 · 24/7</div></div>
+              <div class="saved-main"><strong>City Health Office</strong><div class="sub">+63 85 343 1122 · 24/7</div></div>
               <button class="icon-btn" data-toast="Calling City Health (sample)." aria-label="Call City Health"><span class="material-icons">phone</span></button>
             </div>
             <div class="saved-card">
@@ -369,7 +362,7 @@
       <!-- YOU -->
       <section class="screen with-nav" data-screen="you" data-nav="true">
         <div class="screen-head">
-          <div><h1>You</h1><p>Emergency identity</p></div>
+          <div><h1>You</h1><p>Profile & preferences</p></div>
           <div class="head-actions">
             <button class="icon-btn is-bordered" data-toast="Share card opened." aria-label="Share card"><span class="material-icons">ios_share</span></button>
             <button class="icon-btn is-bordered" data-toast="Quick settings opened." aria-label="Settings"><span class="material-icons">settings</span></button>
@@ -387,40 +380,37 @@
               <div class="completeness"><div class="ring"><span>92%</span></div><small>Ready</small></div>
             </div>
             <div class="ready-grid">
-              <button class="ready-tile" data-toast="Medical ID opened." style="text-align:left"><span class="material-icons">badge</span><strong>Medical ID</strong><span>For EMS</span></button>
-              <button class="ready-tile" data-toast="ICE contacts opened." style="text-align:left"><span class="material-icons">diversity_3</span><strong>ICE contacts</strong><span>3 people</span></button>
+              <button class="ready-tile" data-toast="Emergency contacts opened." style="text-align:left"><span class="material-icons">diversity_3</span><strong>Emergency contacts</strong><span>3 people</span></button>
+              <button class="ready-tile" data-toast="Saved facilities opened." style="text-align:left"><span class="material-icons">bookmark</span><strong>Saved care</strong><span>3 facilities</span></button>
               <button class="ready-tile" data-toast="Offline pack saved." style="text-align:left"><span class="material-icons">download_done</span><strong>Offline pack</strong><span>Ready</span></button>
               <button class="ready-tile" data-toast="Share card opened." style="text-align:left"><span class="material-icons">ios_share</span><strong>Share card</strong><span>Send to family</span></button>
             </div>
           </div>
 
           <div class="med-card">
-            <div class="med-head"><h3>Medical ID</h3><span class="pill pill-green">O+</span></div>
-            <div class="med-grid">
-              <div class="med-item"><span>Conditions</span><strong>Asthma</strong></div>
-              <div class="med-item"><span>Allergies</span><strong>Penicillin, shellfish</strong></div>
-              <div class="med-item"><span>Medication</span><strong>Salbutamol inhaler</strong></div>
-              <div class="med-item"><span>Organ donor</span><strong>Yes</strong></div>
-            </div>
+            <div class="med-head"><h3>Account</h3><span class="pill pill-green">Phone verified</span></div>
+            <div class="row-link"><span class="material-icons">person</span><div class="row-main"><strong>Profile</strong><span>Name, city, contact</span></div><span class="material-icons chev">chevron_right</span></div>
+            <div class="row-link"><span class="material-icons">translate</span><div class="row-main"><strong>Language</strong><span>English</span></div><span class="material-icons chev">chevron_right</span></div>
+            <div class="row-link"><span class="material-icons">notifications</span><div class="row-main"><strong>Notifications</strong><span>Saved care and programmes</span></div><span class="material-icons chev">chevron_right</span></div>
           </div>
 
           <div class="med-card">
-            <div class="med-head"><h3>Coverage & aid</h3><span class="pill pill-neutral">PhilHealth</span></div>
-            <div class="row-link"><span class="material-icons">health_and_safety</span><div class="row-main"><strong>PhilHealth</strong><span>12-345678901-2 · Member</span></div><span class="material-icons chev">chevron_right</span></div>
-            <div class="row-link"><span class="material-icons">volunteer_activism</span><div class="row-main"><strong>CSWDO assistance</strong><span>No application yet</span></div><span class="material-icons chev">chevron_right</span></div>
+            <div class="med-head"><h3>Saved & assistance</h3></div>
+            <div class="row-link"><span class="material-icons">bookmark</span><div class="row-main"><strong>Saved facilities</strong><span>3 facilities</span></div><span class="material-icons chev">chevron_right</span></div>
+            <div class="row-link"><span class="material-icons">volunteer_activism</span><div class="row-main"><strong>Assistance programmes</strong><span>2 saved</span></div><span class="material-icons chev">chevron_right</span></div>
           </div>
 
           <div class="med-card">
             <div class="med-head"><h3>Hotlines</h3><span class="pill pill-neutral">Offline</span></div>
             <div class="row-link"><span class="material-icons" style="color:var(--red)">call</span><div class="row-main"><strong>911</strong><span>National emergency</span></div><button class="btn btn-soft btn-sm" data-toast="Calling 911 (sample).">Call</button></div>
-            <div class="row-link"><span class="material-icons">support_agent</span><div class="row-main"><strong>City Health / EMS</strong><span>+63 85 343 1122</span></div><button class="btn btn-soft btn-sm" data-toast="Calling City Health (sample).">Call</button></div>
+            <div class="row-link"><span class="material-icons">support_agent</span><div class="row-main"><strong>City Health Office</strong><span>+63 85 343 1122</span></div><button class="btn btn-soft btn-sm" data-toast="Calling City Health (sample).">Call</button></div>
           </div>
 
           <div class="med-card">
-            <div class="med-head"><h3>Safety & privacy</h3></div>
-            <div class="row-link"><span class="material-icons">visibility_off</span><div class="row-main"><strong>Anonymous by default</strong><span>Hide your name on public updates</span></div><button class="switch" data-toggle aria-label="Anonymous by default"></button></div>
-            <div class="row-link"><span class="material-icons">my_location</span><div class="row-main"><strong>Share live location</strong><span>Only while a case is active</span></div><button class="switch off" data-toggle aria-label="Share live location"></button></div>
-            <div class="row-link"><span class="material-icons">lock</span><div class="row-main"><strong>What EMS can see</strong><span>Medical snapshot, ICE contact</span></div><span class="material-icons chev">chevron_right</span></div>
+            <div class="med-head"><h3>Privacy & permissions</h3></div>
+            <div class="row-link"><span class="material-icons">my_location</span><div class="row-main"><strong>Use my location</strong><span>Find facilities and route to the entrance</span></div><button class="switch" data-toggle aria-label="Use my location"></button></div>
+            <div class="row-link"><span class="material-icons">download_done</span><div class="row-main"><strong>Offline cache</strong><span>Facilities, contacts, programmes</span></div><button class="switch" data-toggle aria-label="Offline cache"></button></div>
+            <div class="row-link"><span class="material-icons">lock</span><div class="row-main"><strong>Privacy</strong><span>What is stored and shared</span></div><span class="material-icons chev">chevron_right</span></div>
           </div>
 
           <div class="emergency-card">
@@ -435,152 +425,20 @@
       <section class="screen sos-screen is-dark" data-screen="sos" data-nav="false">
         <button class="icon-btn sos-close" data-go="care" aria-label="Close SOS"><span class="material-icons">close</span></button>
         <div class="sos-content">
-          <div class="sos-kicker">Emergency help</div>
-          <h1 class="sos-title">Call 911 first. The LGU can support.</h1>
-          <p class="sos-sub">911 owns the emergency dispatch. Your location and Medical ID are ready for the LGU coordination desk if you also ask for local support.</p>
+          <div class="sos-kicker">Emergency</div>
+          <h1 class="sos-title">Call 911.</h1>
+          <p class="sos-sub">911 is the emergency channel. EmergenC does not receive or record the call.</p>
           <div class="radar">
             <div class="radar-sweep"></div>
             <button class="sos-button-big" data-toast="Calling 911 (sample)." aria-label="Call 911"><span class="material-icons">call</span></button>
           </div>
           <div class="sos-button-label">Call 911</div>
-          <div class="sos-location">Poblacion 9 · 8 m accuracy · sample</div>
+          <div class="sos-location">Uses your phone’s dialler · sample</div>
           <div class="sos-actions">
-            <button class="sos-action primary" data-go="track"><span class="material-icons">support_agent</span><span class="sos-action-main"><strong>Ask the LGU for help</strong><span>Non-emergency transport, barangay rescue, welfare</span></span><span class="material-icons">arrow_forward</span></button>
             <button class="sos-action" data-go="facility"><span class="material-icons">local_hospital</span><span class="sos-action-main"><strong>Nearest ER</strong><span>Cabadbaran District Hospital · 1.2 km</span></span><span class="material-icons">chevron_right</span></button>
-            <button class="sos-action" data-go="saved" data-pane-target="contacts"><span class="material-icons">contact_phone</span><span class="sos-action-main"><strong>Emergency contacts</strong><span>Ana Cruz · City Health / EMS</span></span><span class="material-icons">chevron_right</span></button>
+            <button class="sos-action" data-go="saved" data-pane-target="contacts"><span class="material-icons">contact_phone</span><span class="sos-action-main"><strong>Emergency contacts</strong><span>Ana Cruz · City Health Office</span></span><span class="material-icons">chevron_right</span></button>
           </div>
-          <p class="sos-foot">Sample design. EmergenC does not dispatch anyone in this prototype. 911 remains the primary emergency channel.</p>
-        </div>
-      </section>
-
-      <!-- TRACK -->
-      <section class="screen" data-screen="track" data-nav="false">
-        <div class="screen-head">
-          <button class="icon-btn" data-go="care" aria-label="Back"><span class="material-icons">arrow_back</span></button>
-          <div style="flex:1"><h1 style="font-size:17px;letter-spacing:-.03em">EMC-2026-000142</h1><p>Care thread</p></div>
-          <button class="icon-btn is-bordered" data-toast="Share sheet opened." aria-label="Share"><span class="material-icons">ios_share</span></button>
-        </div>
-        <div class="screen-body">
-          <div class="track-hero">
-            <div class="eyebrow" style="color:#9CC9AC">911 referral · LGU support</div>
-            <h2>LGU support is on the way.</h2>
-            <p>911 owns the emergency response. CHO EMS is coordinating local support.</p>
-            <div class="track-status"><span class="pill pill-lime">LGU assigned 14:21</span><span class="pill pill-dark">AMB-01 · ETA 6 min</span></div>
-          </div>
-          <div class="thread">
-            <div class="thread-step done"><span class="thread-dot"></span><div><strong>911 referral received</strong><span>14:18 · LGU coordination desk notified</span></div></div>
-            <div class="thread-step done"><span class="thread-dot"></span><div><strong>LGU support assigned</strong><span>14:21 · CHO EMS · AMB-01 accepted</span></div></div>
-            <div class="thread-step current"><span class="thread-dot"></span><div><strong>LGU unit en route</strong><span>14:24 · 2.1 km away, ETA 6 min</span></div></div>
-            <div class="thread-step"><span class="thread-dot"></span><div><strong>Handover</strong><span>Destination: District Hospital ER</span></div></div>
-          </div>
-          <div class="track-map">
-            <svg viewBox="0 0 340 150" preserveAspectRatio="none" aria-hidden="true">
-              <rect width="340" height="150" fill="#DCE9E0"/>
-              <path d="M-10 100c48-4 68-36 118-34 46 2 56 40 104 36 40-4 60-26 128-22" stroke="#fff" stroke-width="9" fill="none"/>
-              <path d="M-10 52c40 2 62 18 96 16 40-2 54-26 100-24 38 2 58 18 158 14" stroke="#D2E6D8" stroke-width="2" fill="none"/>
-              <path d="M70 130c10-34 34-58 70-76" stroke="#0A6B3D" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
-              <circle cx="150" cy="54" r="6" fill="#D92D20" stroke="#fff" stroke-width="3"/>
-              <circle cx="140" cy="70" r="8" fill="#0A6B3D" stroke="#fff" stroke-width="3"/>
-            </svg>
-          </div>
-          <div class="responding">
-            <div class="responding-head"><span class="mini-icon"><span class="material-icons">ambulance</span></span><div style="flex:1"><strong>LGU support unit AMB-01</strong><span>CHO EMS · 2 crew · 911 owns the emergency response</span></div><span class="live-dot">Live</span></div>
-            <div class="eta-row"><span>Distance</span><strong>2.1 km</strong></div>
-            <div class="eta-row"><span>ETA</span><strong>6 min</strong></div>
-            <div class="eta-row"><span>Destination</span><strong>District Hospital ER</strong></div>
-          </div>
-          <div class="section-row"><h3>Updates</h3><button data-toast="Add update opened.">Add</button></div>
-          <div class="mini-list">
-            <div class="mini-card"><span class="mini-icon blue"><span class="material-icons">directions_car</span></span><span class="mini-main"><strong>Ambulance dispatched</strong><span>14:21 · CHO EMS</span></span></div>
-            <div class="mini-card"><span class="mini-icon"><span class="material-icons">schedule</span></span><span class="mini-main"><strong>ETA 6 minutes</strong><span>14:24 · live route</span></span></div>
-          </div>
-          <div class="track-actions">
-            <button class="btn btn-soft" data-toast="Update composer opened."><span class="material-icons">add_comment</span>Add update</button>
-            <button class="btn btn-outline" data-toast="Calling CHO EMS (sample)."><span class="material-icons">call</span>Call desk</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- REPORT -->
-      <section class="screen" data-screen="report" data-nav="false">
-        <div class="screen-head">
-          <button class="icon-btn" data-go="care" aria-label="Close report"><span class="material-icons">close</span></button>
-          <div style="flex:1"><h1 style="font-size:17px;letter-spacing:-.03em">Report an emergency</h1><p>Step 1 of 4 · what is happening</p></div>
-        </div>
-        <div class="screen-body" style="padding-bottom:120px">
-          <div class="report-progress"><span class="done"></span><span></span><span></span><span></span></div>
-          <h2 class="report-q">What is happening?</h2>
-          <div class="cluster-grid">
-            <button class="cluster-tile is-active" data-select><span class="material-icons">medical_services</span><strong>Medical</strong><span>Illness, injury, transport</span></button>
-            <button class="cluster-tile" data-select><span class="material-icons">local_fire_department</span><strong>Fire</strong><span>Fire, smoke, rescue</span></button>
-            <button class="cluster-tile" data-select><span class="material-icons">flood</span><strong>Disaster</strong><span>Flood, landslide, storm</span></button>
-            <button class="cluster-tile" data-select><span class="material-icons">local_police</span><strong>Safety</strong><span>Crime, violence, police</span></button>
-          </div>
-          <div class="section-row"><h3>What do you need?</h3></div>
-          <div class="symptom-row">
-            <button class="symptom-chip is-active" data-select>Ambulance</button>
-            <button class="symptom-chip" data-select>Chest pain</button>
-            <button class="symptom-chip" data-select>Breathing</button>
-            <button class="symptom-chip" data-select>Injury</button>
-            <button class="symptom-chip" data-select>Pregnant</button>
-            <button class="symptom-chip" data-select>Other</button>
-          </div>
-          <div class="routing-note"><span class="material-icons">call</span><span>For a life-threatening emergency, <strong>call 911 first</strong>. This request also goes to the LGU coordination desk (City Health Office / EMS) for local support.</span></div>
-          <div class="routing-note" style="background:var(--emerald-soft)"><span class="material-icons">verified_user</span><span>Your Medical ID is shared only if you consent on the review step. You can revoke it before the unit arrives.</span></div>
-        </div>
-        <div class="report-foot">
-          <button class="btn btn-outline" data-go="care">Cancel</button>
-          <button class="btn btn-primary" data-go="track">Continue <span class="material-icons">arrow_forward</span></button>
-        </div>
-      </section>
-
-      <!-- ALERTS -->
-      <section class="screen" data-screen="alerts" data-nav="false">
-        <div class="screen-head">
-          <button class="icon-btn" data-go="care" aria-label="Back"><span class="material-icons">arrow_back</span></button>
-          <div style="flex:1"><h1 style="font-size:24px">Advisories</h1><p>Official city watch</p></div>
-          <button class="icon-btn is-bordered" data-toast="Notification settings opened." aria-label="Notification settings"><span class="material-icons">tune</span></button>
-        </div>
-        <div class="screen-body">
-          <div class="alert-hero">
-            <div class="eyebrow">City watch · 2 hours ago</div>
-            <h2>Flood watch along the Cabadbaran River</h2>
-            <p>River levels are rising. Avoid the riverbank and low-lying areas.</p>
-            <div class="alert-actions"><span class="pill pill-amber">Watch</span><span class="pill pill-dark">CDRRMO</span></div>
-          </div>
-          <div class="filter-chips">
-            <button class="filter-chip is-active">All</button><button class="filter-chip">Official</button><button class="filter-chip">Nearby</button><button class="filter-chip">Saved</button>
-          </div>
-          <div class="advisory-card">
-            <div class="advisory-top"><span class="pill pill-amber">Watch</span><span class="pill pill-neutral">Official</span><span class="pill pill-neutral">Map</span></div>
-            <h3>Flood watch along the Cabadbaran River</h3>
-            <p>River levels are rising after sustained rain. Avoid the riverbank and low-lying areas.</p>
-            <div class="advisory-meta"><span>CDRRMO</span><span>2 hours ago</span><span>Poblacion 1, 2, 3</span></div>
-          </div>
-          <div class="advisory-card">
-            <div class="advisory-top"><span class="pill pill-red">Critical</span><span class="pill pill-neutral">Official</span></div>
-            <h3>Road closed: A. Dagani Street</h3>
-            <p>Flooding near the district hospital entrance. Use the S. Curato access road.</p>
-            <div class="advisory-meta"><span>City Engineering</span><span>38 min ago</span><span>Poblacion 11</span></div>
-          </div>
-          <div class="nearby-map">
-            <svg viewBox="0 0 340 160" preserveAspectRatio="none" aria-hidden="true">
-              <rect width="340" height="160" fill="#DCE9E0"/>
-              <path d="M-10 112c50-6 70-40 122-38 48 2 60 42 110 38 42-4 62-30 128-24" stroke="#fff" stroke-width="9" fill="none"/>
-              <path d="M-10 54c40 2 62 18 98 16 40-2 54-28 100-26 38 2 58 18 158 14" stroke="#D2E6D8" stroke-width="2" fill="none"/>
-              <circle cx="92" cy="92" r="16" fill="#FFF4E5" stroke="#B45309" stroke-width="2"/>
-              <circle cx="176" cy="62" r="19" fill="#FDECEA" stroke="#D92D20" stroke-width="2"/>
-              <circle cx="258" cy="104" r="14" fill="#FFF4E5" stroke="#B45309" stroke-width="2"/>
-              <text x="86" y="96" font-family="Inter" font-size="9" font-weight="700" fill="#B45309">1</text>
-              <text x="170" y="66" font-family="Inter" font-size="9" font-weight="700" fill="#D92D20">2</text>
-              <text x="252" y="108" font-family="Inter" font-size="9" font-weight="700" fill="#B45309">3</text>
-            </svg>
-          </div>
-          <div class="location-card">
-            <span class="material-icons">my_location</span>
-            <div class="row-main"><strong>Share live location for nearby alerts</strong><span>Only while the app is open</span></div>
-            <button class="switch" data-toggle aria-label="Share live location"></button>
-          </div>
+          <p class="sos-foot">Sample design. 911 remains the emergency channel. EmergenC does not send or follow anyone.</p>
         </div>
       </section>
 
@@ -625,7 +483,7 @@
             <p><strong style="color:var(--ink)">Visiting hours</strong><br>8:00 AM to 8:00 PM. Use the A. Dagani Street entrance.</p>
             <p style="margin-top:8px"><strong style="color:var(--ink)">What to bring</strong><br>Valid ID, PhilHealth number, and a list of current medicines.</p>
           </div>
-          <div class="provenance"><span class="material-icons">verified_user</span><div><strong>Verified by the City Health Office</strong><span>Field survey · 12 Nov 2026 · next review May 2027. See something outdated? Report it.</span></div></div>
+          <div class="provenance"><span class="material-icons">verified_user</span><div><strong>Verified by the City Health Office</strong><span>Field survey · 12 Nov 2026 · next review May 2027. Contacts are verified by the LGU.</span></div></div>
         </div>
       </section>
 
