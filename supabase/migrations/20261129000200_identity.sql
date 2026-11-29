@@ -14,6 +14,7 @@ create index citizen_profiles_home_lgu_id_idx on public.citizen_profiles (home_l
 create table public.citizen_verifications (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
+  lgu_id bigint not null references public.lgus(id) on delete cascade,
   id_type text not null
     check (id_type in ('philsys', 'passport', 'drivers_license', 'umid',
                        'philhealth', 'voters_id', 'senior_id', 'pwd_id',
@@ -33,6 +34,7 @@ create table public.citizen_verifications (
 );
 
 create index citizen_verifications_user_id_idx on public.citizen_verifications (user_id);
+create index citizen_verifications_lgu_id_idx on public.citizen_verifications (lgu_id);
 create index citizen_verifications_status_idx on public.citizen_verifications (status);
 create index citizen_verifications_expires_at_idx
   on public.citizen_verifications (expires_at)

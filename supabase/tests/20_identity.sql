@@ -21,9 +21,10 @@ select tests.assert_eq(
 do $$
 begin
   begin
-    insert into public.citizen_verifications (user_id, id_type, status, reviewed_at)
+    insert into public.citizen_verifications (user_id, lgu_id, id_type, status, reviewed_at)
     values (
       '00000000-0000-0000-0000-000000000011',
+      (select id from public.lgus where slug = 'cabadbaran'),
       'philsys',
       'approved',
       now()
@@ -34,9 +35,10 @@ begin
 end $$;
 
 insert into public.citizen_verifications (
-  user_id, id_type, status, reviewed_at, expires_at
+  user_id, lgu_id, id_type, status, reviewed_at, expires_at
 ) values (
   '00000000-0000-0000-0000-000000000011',
+  (select id from public.lgus where slug = 'cabadbaran'),
   'philsys',
   'approved',
   now(),
@@ -52,8 +54,13 @@ select tests.assert_eq(
 do $$
 begin
   begin
-    insert into public.citizen_verifications (user_id, id_type, status)
-    values ('00000000-0000-0000-0000-000000000011', 'passport', 'pending');
+    insert into public.citizen_verifications (user_id, lgu_id, id_type, status)
+    values (
+      '00000000-0000-0000-0000-000000000011',
+      (select id from public.lgus where slug = 'cabadbaran'),
+      'passport',
+      'pending'
+    );
     raise exception 'ASSERT FAILED: second active verification accepted';
   exception when unique_violation then null;
   end;

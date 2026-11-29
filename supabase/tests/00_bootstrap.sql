@@ -50,6 +50,7 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant select on auth.users to authenticated, service_role;
 
 create schema if not exists tests;
+grant usage on schema tests to anon, authenticated, service_role;
 
 create or replace function tests.assert_true(p_condition boolean, p_message text)
 returns void
