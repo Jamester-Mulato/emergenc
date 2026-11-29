@@ -215,6 +215,8 @@ create table public.facility_contacts (
 );
 
 create index facility_contacts_facility_idx on public.facility_contacts (facility_id);
+create unique index facility_contacts_facility_kind_phone_idx
+  on public.facility_contacts (facility_id, kind, phone);
 
 create table public.facility_accreditations (
   id bigint generated always as identity primary key,
@@ -247,6 +249,8 @@ create table public.facility_public_info (
 
 create index facility_public_info_facility_idx
   on public.facility_public_info (facility_id, section, position);
+create unique index facility_public_info_facility_section_label_idx
+  on public.facility_public_info (facility_id, section, label);
 
 create table public.facility_issues (
   id bigint generated always as identity primary key,

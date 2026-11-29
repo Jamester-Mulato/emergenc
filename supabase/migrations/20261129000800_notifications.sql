@@ -369,7 +369,7 @@ language plpgsql security definer
 set search_path = ''
 as $$
 declare
-  v_count integer := 0;
+  v_ids bigint[];
 begin
   with stale as (
     update public.facility_status
@@ -381,13 +381,16 @@ begin
       and er_expires_at <= now()
     returning facility_id
   )
+  select array_agg(facility_id) into v_ids from stale;
+
+  if v_ids is null then
+    return 0;
+  end if;
+
   insert into public.facility_status_events (
     facility_id, event_type, er_status, note, source, reported_at
   )
-  select facility_id, 'stale', 'unknown', 'ER status expired', 'system', now()
-  from stale;
-
-  get diagnostics v_count = row_count;
+  select unnest(v_ids), 'stale', 'unknown', 'ER status expired', 'system', now();
 
   insert into public.notifications (
     user_id, kind, title, body, entity_type, entity_id
@@ -396,11 +399,10 @@ begin
          'Please confirm the ER status for your facility.',
          'facility', fo.facility_id
   from public.facility_operators fo
-  join public.facility_status fs on fs.facility_id = fo.facility_id
   where fo.status = 'active'
-    and fs.er_source = 'stale';
+    and fo.facility_id = any (v_ids);
 
-  return v_count;
+  return coalesce(array_length(v_ids, 1), 0);
 end;
 $$;
 

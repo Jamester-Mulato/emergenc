@@ -86,6 +86,8 @@ create index directory_entries_lgu_category_idx
   on public.directory_entries (lgu_id, category)
   where status = 'published' and deleted_at is null;
 create index directory_entries_office_idx on public.directory_entries (office_id);
+create unique index directory_entries_lgu_name_category_idx
+  on public.directory_entries (lgu_id, name, category);
 
 create table public.content_revisions (
   id bigint generated always as identity primary key,

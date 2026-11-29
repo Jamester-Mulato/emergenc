@@ -64,6 +64,7 @@ create table public.offices (
 create index offices_lgu_id_idx on public.offices (lgu_id);
 create index offices_lgu_kind_idx on public.offices (lgu_id, kind);
 create index offices_parent_office_id_idx on public.offices (parent_office_id);
+create unique index offices_lgu_kind_name_idx on public.offices (lgu_id, kind, name);
 
 create table public.office_services (
   office_id bigint not null references public.offices(id) on delete cascade,

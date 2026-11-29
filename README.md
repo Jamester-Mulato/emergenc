@@ -34,3 +34,14 @@ flutter pub get
 flutter run
 flutter build apk --release
 ```
+
+## Backend
+
+The Postgres/Supabase backend lives in [`supabase/`](supabase/README.md).
+Phase 0–1 (tenancy, identity, facility verification, information, freshness,
+notifications) runs locally without Docker:
+
+```powershell
+powershell -File tools/pg/local.ps1 -Action init
+powershell -File tools/pg/run-tests.ps1
+```

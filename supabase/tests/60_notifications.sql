@@ -117,6 +117,16 @@ select tests.assert_eq(
   'operator notified when status goes stale'
 );
 
+select private.mark_stale_facility_status();
+
+select tests.assert_eq(
+  (select count(*) from public.notifications
+   where user_id = '00000000-0000-0000-0000-000000000072'
+     and kind = 'facility_stale'),
+  1::bigint,
+  'stale sweep does not repeat notifications'
+);
+
 select tests.assert_true(
   exists (
     select 1 from public.facility_status

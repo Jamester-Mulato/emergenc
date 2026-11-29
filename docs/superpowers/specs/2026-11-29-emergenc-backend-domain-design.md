@@ -148,7 +148,8 @@ programmes, and audit are scoped. The launch tenant is Cabadbaran.
 creation, never supplied by the client:
 
 1. Resolve `barangay_id` and `lgu_id` by point-in-polygon against
-   `barangays.boundary` using the case location.
+   `barangays.boundary_geojson` using the case coordinates and
+   `private.geo_point_in_geojson(...)`.
 2. If the point is outside every barangay, fall back to the citizen's
    `home_lgu_id`.
 3. If there is no home LGU (guest), fall back to the platform's configured
@@ -241,9 +242,11 @@ write domain tables directly with the service role.
 - Statuses are `text` with `check` constraints, not Postgres enums, so adding a
   state is a normal migration. Open sets (service categories, programme types)
   use lookup tables.
-- `timestamptz` everywhere. `numeric` for distances and money. PostGIS
-  `geography(Point, 4326)` for locations and `geography(MultiPolygon, 4326)` for
-  barangay boundaries.
+- `timestamptz` everywhere. `numeric` for distances and money. **Phase 0/1
+  stores `latitude`/`longitude` as `double precision` and barangay boundaries as
+  GeoJSON `jsonb`**, with a tested point-in-polygon SQL function. PostGIS
+  generated `geography` columns and GiST indexes are a later, additive migration;
+  the API does not change.
 - Soft delete (`deleted_at`) for content; hard delete or retention jobs for
   positions and expired snapshots.
 - Cursor (keyset) pagination for every list endpoint.
@@ -379,14 +382,17 @@ Foreign-key columns are indexed.
 | Table | Purpose | Key columns |
 |---|---|---|
 | `lgus` | Tenant | `id`, `slug unique`, `name`, `region`, `province`, `timezone`, `status` |
-| `barangays` | Geography | `id`, `lgu_id`, `code`, `name`, `boundary geography(MultiPolygon,4326)` |
+| `barangays` | Geography | `id`, `lgu_id`, `code`, `name`, `boundary_geojson jsonb` |
 | `offices` | Responding or publishing unit | `id`, `lgu_id`, `org_type`, `external_agency`, `kind`, `name`, `parent_office_id`, `service_area`, `contact`, `status` |
 | `office_services` | What an office handles | `office_id`, `service_type` |
 | `staff_memberships` | Staff ↔ office ↔ role | `id`, `user_id uuid`, `lgu_id`, `office_id`, `role`, `status`, unique `(user_id, office_id, role)` |
 | `citizen_profiles` | Citizen basics | `user_id uuid pk`, `home_lgu_id`, `display_name`, `phone`, `locale`, `last_seen_at` |
 | `citizen_verifications` | Assistance gate | `id`, `user_id`, `id_type`, `id_last4`, `document_path`, `status`, `reviewed_by`, `reviewed_at`, `expires_at` |
 | `medical_profiles` | Optional server Medical ID | `user_id pk`, `blood_type`, `allergies text[]`, `conditions text[]`, `medications`, `organ_donor`, `emergency_contact_name`, `emergency_contact_phone` |
+| `emergency_contacts` | Citizen ICE contacts | `id`, `user_id`, `name`, `phone`, `relationship`, `is_primary` |
 | `household_members` | Assistance eligibility | `id`, `user_id`, `name`, `relationship`, `birth_date`, `is_dependent` |
+| `saved_facilities` | Citizen short list | `user_id`, `facility_id`, `alias`, `is_primary`, `saved_at` |
+| `saved_guides` | Pinned guides | `user_id`, `guide_id`, `pinned`, `saved_at` |
 
 Staff roles: `lgu_admin`, `command_dispatcher`, `office_manager`, `office_staff`,
 `responder`, `verifier`. A person can hold more than one membership.
@@ -395,7 +401,7 @@ Staff roles: `lgu_admin`, `command_dispatcher`, `office_manager`, `office_staff`
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `facilities` | Verified care location | `id`, `lgu_id`, `slug`, `name`, `kind`, `ownership`, `operator_name`, `facility_level`, `barangay_id`, `location`, `entrance_location`, `phone`, `emergency_phone`, `open_24`, `office_id`, `verification_status`, `last_verified_at`, `next_review_at`, `verified_by`, `public_listing`, `provenance`, `status`, `version`, `published_at`, `published_by` |
+| `facilities` | Verified care location | `id`, `lgu_id`, `slug`, `name`, `kind`, `ownership`, `operator_name`, `facility_level`, `barangay_id`, `address_line`, `latitude`, `longitude`, `entrance_latitude`, `entrance_longitude`, `phone`, `emergency_phone`, `open_24`, `office_id`, `verification_status`, `last_verified_at`, `next_review_at`, `verified_by`, `public_listing`, `provenance`, `status`, `version`, `published_at`, `published_by` |
 | `facility_services` | Capability | `facility_id`, `service_code`, `state`, `state_reported_at`, `state_expires_at`, `state_source`, `note` |
 | `facility_status` | Current live state | `facility_id pk`, `er_status`, `er_reported_at`, `er_expires_at`, `er_source`, `ambulance_status`, `ambulance_reported_at`, `ambulance_expires_at`, `bed_available`, `bed_reported_at`, `bed_expires_at`, `bed_visibility`, `override_status`, `override_reason`, `override_reported_by`, `override_reported_at`, `override_expires_at`, `note`, `updated_by`, `updated_at` |
 | `facility_status_events` | Status history | `id`, `facility_id`, `er_status`, `ambulance_status`, `bed_available`, `note`, `reported_by`, `reported_at` |
@@ -411,7 +417,7 @@ Staff roles: `lgu_admin`, `command_dispatcher`, `office_manager`, `office_staff`
 | `advisories` | Hazard/event notice | `id`, `lgu_id`, `slug`, `title`, `body`, `level`, `category`, `area`, `barangay_ids`, `source`, `starts_at`, `ends_at`, `status`, `version` |
 | `guides` | Readiness content | `id`, `lgu_id`, `slug`, `title`, `category`, `status`, `version` |
 | `guide_steps` | Guide body | `guide_id`, `position`, `title`, `body` |
-| `directory_entries` | Verified hotline/desk | `id`, `lgu_id`, `office_id`, `name`, `category`, `phone`, `alt_phone`, `hours`, `is_emergency`, `status` |
+| `directory_entries` | Verified hotline/desk | `id`, `lgu_id`, `office_id`, `name`, `category`, `phone`, `alt_phone`, `hours`, `is_emergency`, `status`, `version` |
 | `content_revisions` | Audit of published content | `id`, `lgu_id`, `entity_type`, `entity_id`, `revision`, `snapshot jsonb`, `actor_id` |
 
 Content status: `draft`, `published`, `archived`. Advisory status adds
@@ -421,13 +427,13 @@ Content status: `draft`, `published`, `archived`. Advisory status adds
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `cases` | Central request | `id`, `public_code unique`, `lgu_id`, `citizen_id`, `origin`, `service_type`, `incident_type`, `severity`, `status`, `anonymity`, `reporter_name`, `reporter_phone`, `barangay_id`, `location`, `location_accuracy_m`, `service_area_mismatch`, `landmark`, `description`, `requested_helpers text[]`, `primary_office_id`, `current_offer_id`, `current_assignment_id`, `escalation_level`, `ack_due_at`, `dispatch_due_at`, `resolve_due_at`, `submitted_at`, `acknowledged_at`, `dispatched_at`, `arrived_at`, `closed_at`, `close_reason` |
+| `cases` | Central request | `id`, `public_code unique`, `lgu_id`, `citizen_id`, `origin`, `service_type`, `incident_type`, `severity`, `status`, `anonymity`, `reporter_name`, `reporter_phone`, `barangay_id`, `latitude`, `longitude`, `location_accuracy_m`, `service_area_mismatch`, `landmark`, `description`, `requested_helpers text[]`, `primary_office_id`, `current_offer_id`, `current_assignment_id`, `escalation_level`, `ack_due_at`, `dispatch_due_at`, `resolve_due_at`, `submitted_at`, `acknowledged_at`, `dispatched_at`, `arrived_at`, `closed_at`, `close_reason` |
 | `case_offers` | Time-boxed invitation | `id`, `case_id`, `office_id`, `unit_id`, `offered_by`, `offered_at`, `expires_at`, `status`, `responded_at`, `responded_by`, `decline_reason` |
 | `case_assignments` | Accepted responsibility | `id`, `case_id`, `office_id`, `unit_id`, `primary`, `assigned_by`, `assigned_at`, `accepted_at`, `ended_at`, `end_reason` |
 | `units` | Vehicle/team | `id`, `lgu_id`, `office_id`, `call_sign`, `kind`, `plate`, `status`, `current_case_id`, `last_position_at`, `active` |
 | `unit_crew` | Who is on a unit | `unit_id`, `user_id`, `role`, `started_at`, `ended_at` |
-| `unit_current_position` | Latest position per unit (replicated) | `unit_id pk`, `case_id`, `location`, `heading`, `speed_kph`, `accuracy_m`, `recorded_at` |
-| `unit_positions` | GPS pings (partitioned monthly, not replicated) | `id`, `unit_id`, `case_id`, `location`, `heading`, `speed_kph`, `accuracy_m`, `recorded_at` |
+| `unit_current_position` | Latest position per unit (replicated) | `unit_id pk`, `case_id`, `latitude`, `longitude`, `heading`, `speed_kph`, `accuracy_m`, `recorded_at` |
+| `unit_positions` | GPS pings (partitioned monthly, not replicated) | `id`, `unit_id`, `case_id`, `latitude`, `longitude`, `heading`, `speed_kph`, `accuracy_m`, `recorded_at` |
 | `case_updates` | Citizen-visible updates | `id`, `case_id`, `author_type`, `author_id`, `kind`, `body`, `visibility`, `created_at` |
 | `case_events` | Append-only audit | `id`, `case_id`, `event_type`, `actor_id`, `actor_role`, `payload jsonb`, `created_at` |
 | `case_links` | Duplicates/related | `case_id`, `linked_case_id`, `kind`, `created_by` |
@@ -863,6 +869,8 @@ Events that notify:
   - `facility_verifications (facility_id, verified_at desc)`
   - `facility_issues (status, created_at) where status = 'open'`
   - `facility_hours (facility_id, day_of_week)`
+  - `facilities (latitude, longitude)`
+  - `cases (latitude, longitude)`
 - `unit_positions` is range-partitioned by month; a retention job drops old
   partitions. `unit_current_position` is unpartitioned and small.
 - Lists use keyset pagination. The client passes `(created_at, id)`.
@@ -920,6 +928,8 @@ hardening comes after the workflows are stable.
 - Which facilities may publish bed counts, and the opt-in agreement.
 - Facility onboarding and evidence collection (field survey form, document
   upload).
+- When to add PostGIS generated columns and GiST indexes; Phase 0/1 uses
+  portable coordinates and GeoJSON boundaries.
 - The platform default LGU for points outside every barangay (Cabadbaran at
   launch).
 - Seed data for Cabadbaran and the demo facilities.

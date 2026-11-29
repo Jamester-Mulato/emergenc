@@ -45,12 +45,21 @@ Get-ChildItem -Path $Migrations -Filter '*.sql' |
   ForEach-Object { Invoke-SqlFile $_.FullName }
 
 if (Test-Path $Seed) {
-  Invoke-SqlFile $Seed
-}
+  $seedTest = Join-Path $Tests '70_seed.sql'
+  Get-ChildItem -Path $Tests -Filter '*.sql' |
+    Where-Object { $_.Name -ne '00_bootstrap.sql' -and $_.Name -ne '70_seed.sql' } |
+    Sort-Object Name |
+    ForEach-Object { Invoke-SqlFile $_.FullName }
 
-Get-ChildItem -Path $Tests -Filter '*.sql' |
-  Where-Object { $_.Name -ne '00_bootstrap.sql' } |
-  Sort-Object Name |
-  ForEach-Object { Invoke-SqlFile $_.FullName }
+  Invoke-SqlFile $Seed
+  if (Test-Path $seedTest) {
+    Invoke-SqlFile $seedTest
+  }
+} else {
+  Get-ChildItem -Path $Tests -Filter '*.sql' |
+    Where-Object { $_.Name -ne '00_bootstrap.sql' } |
+    Sort-Object Name |
+    ForEach-Object { Invoke-SqlFile $_.FullName }
+}
 
 Write-Host 'All backend tests passed.'
