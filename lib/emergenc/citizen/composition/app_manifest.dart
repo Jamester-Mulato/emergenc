@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/repository.dart';
 import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
 import '../../widgets/ec_kit.dart';
-import '../../data/repository.dart';
 
 /// A typed, versioned composition document authored by the LGU.
 ///
@@ -91,6 +92,8 @@ class ManifestStore {
 
   static const _cacheKey = 'ec.manifest.cache';
   static const _cacheAtKey = 'ec.manifest.cacheAt';
+  static const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
   AppManifest? manifest;
   DateTime? fetchedAt;
@@ -111,10 +114,53 @@ class ManifestStore {
         // A corrupt cache is ignored; the native structure still works.
       }
     }
-    if (healthcareRepository.isSampleData) return;
-    // The live manifest is fetched by the composition client when configured.
-    // A fetch failure leaves the cached copy in place, labelled as cached.
-    fromCache = true;
+    if (healthcareRepository.isSampleData ||
+        _supabaseUrl.isEmpty ||
+        _supabaseAnonKey.isEmpty) {
+      return;
+    }
+    try {
+      final response = await http
+          .get(
+            Uri.parse(
+              '$_supabaseUrl/rest/v1/public_app_manifest?select=*&limit=1',
+            ),
+            headers: {
+              'apikey': _supabaseAnonKey,
+              'Authorization': 'Bearer $_supabaseAnonKey',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) {
+        fromCache = true;
+        return;
+      }
+      final rows = jsonDecode(response.body) as List<dynamic>;
+      if (rows.isEmpty || rows.first is! Map) {
+        fromCache = true;
+        return;
+      }
+      final row = rows.first as Map<String, dynamic>;
+      final document = row['document'];
+      if (document is! Map) {
+        fromCache = true;
+        return;
+      }
+      final parsed = AppManifest.fromJson({
+        ...document.map((key, value) => MapEntry('$key', value)),
+        'version': row['version'],
+        'schemaVersion': row['schema_version'],
+        'publishedAt': row['published_at'],
+      });
+      manifest = parsed;
+      fetchedAt = DateTime.now();
+      fromCache = false;
+      await prefs.setString(_cacheKey, jsonEncode(document));
+      await prefs.setString(_cacheAtKey, fetchedAt!.toIso8601String());
+    } catch (_) {
+      fromCache = true;
+    }
   }
 }
 
