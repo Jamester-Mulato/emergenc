@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/healthcare_data.dart';
+import '../../../data/repository.dart';
 import '../../../theme/ec_colors.dart';
 import '../../../theme/ec_theme.dart';
 import '../../../widgets/ec_kit.dart';
@@ -18,7 +19,8 @@ class LguWebFacilitiesScreen extends StatefulWidget {
 }
 
 class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
-  final _repo = healthcareRepository as SampleHealthcareRepository;
+  final _repo = healthcareRepository;
+  String? _error;
   List<FacilityRecord> _all = const [];
   String _query = '';
   String? _selectedId;
@@ -31,12 +33,21 @@ class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
   }
 
   Future<void> _load() async {
-    final list = await _repo.facilities();
-    if (!mounted) return;
-    setState(() {
-      _all = list;
-      _selectedId ??= list.isNotEmpty ? list.first.id : null;
-    });
+    try {
+      final list = await _repo.facilities();
+      if (!mounted) return;
+      setState(() {
+        _all = list;
+        _error = null;
+        _selectedId ??= list.isNotEmpty ? list.first.id : null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _all = const [];
+        _error = '$error';
+      });
+    }
   }
 
   List<FacilityRecord> get _visible {
@@ -66,10 +77,14 @@ class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
   }
 
   Future<void> _save(FacilityRecord record) async {
-    _repo.replaceFacility(record);
-    await _load();
-    if (!mounted) return;
-    setState(() => _selectedId = record.id);
+    try {
+      await _repo.saveFacility(record);
+      await _load();
+      if (!mounted) return;
+      setState(() => _selectedId = record.id);
+    } catch (error) {
+      if (mounted) ecSnack(context, '$error');
+    }
   }
 
   @override
@@ -116,6 +131,7 @@ class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
               ),
             ),
             const SizedBox(height: 6),
+            if (_error != null) LguWebErrorNotice(message: _error!),
             Wrap(
               spacing: 10,
               runSpacing: 10,

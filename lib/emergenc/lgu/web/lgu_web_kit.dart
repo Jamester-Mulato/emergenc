@@ -415,3 +415,39 @@ class LguWebProgress extends StatelessWidget {
     );
   }
 }
+
+/// A visible data-source failure. The console never silently swaps in sample
+/// data when the live catalogue cannot be reached.
+class LguWebErrorNotice extends StatelessWidget {
+  const LguWebErrorNotice({super.key, required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: EcColors.redSoft,
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: EcColors.redLine),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.cloud_off_rounded, size: 16, color: EcColors.red700),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: EcTheme.tiny.copyWith(
+                fontSize: 10,
+                color: EcColors.red700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

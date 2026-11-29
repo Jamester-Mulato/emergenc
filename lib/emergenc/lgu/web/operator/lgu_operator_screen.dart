@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/healthcare_data.dart';
+import '../../../data/repository.dart';
 import '../../../state/ec_app_state.dart';
 import '../../../theme/ec_colors.dart';
 import '../../../theme/ec_theme.dart';
@@ -18,7 +19,7 @@ class LguOperatorScreen extends StatefulWidget {
 }
 
 class _LguOperatorScreenState extends State<LguOperatorScreen> {
-  final _repo = healthcareRepository as SampleHealthcareRepository;
+  final _repo = healthcareRepository;
   FacilityRecord? _facility;
   int _tab = 0;
   ErStatus _er = ErStatus.unknown;
@@ -69,10 +70,14 @@ class _LguOperatorScreenState extends State<LguOperatorScreen> {
       operationalUpdatedAt: DateTime.now(),
       operationalSource: 'Facility operator — ${facility.operatorName ?? 'you'}',
     );
-    _repo.replaceFacility(updated);
-    if (mounted) {
-      setState(() => _facility = updated);
-      ecSnack(context, 'Operational status published.');
+    try {
+      await _repo.saveFacility(updated);
+      if (mounted) {
+        setState(() => _facility = updated);
+        ecSnack(context, 'Operational status published.');
+      }
+    } catch (error) {
+      if (mounted) ecSnack(context, '$error');
     }
   }
 

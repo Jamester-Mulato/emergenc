@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/repository.dart';
 import '../../state/ec_app_state.dart';
 import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
@@ -443,10 +444,12 @@ class _LguWebSidebar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 7),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Sample data — not connected',
-              style: TextStyle(
+              healthcareRepository.isSampleData
+                  ? 'Sample data — not connected'
+                  : 'Connected to the published catalogue',
+              style: const TextStyle(
                 fontFamily: EcTheme.bodyFamily,
                 fontSize: 9.5,
                 fontWeight: FontWeight.w600,

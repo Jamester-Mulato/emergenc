@@ -394,6 +394,8 @@ abstract class HealthcareRepository {
   Future<List<FacilityRecord>> facilities();
   Future<List<AssistanceProgramme>> programmes();
   Future<List<AssistanceSource>> assistanceSources();
+  Future<void> saveFacility(FacilityRecord record);
+  Future<void> saveProgramme(AssistanceProgramme programme);
   bool get isSampleData;
 }
 
@@ -422,7 +424,8 @@ class SampleHealthcareRepository implements HealthcareRepository {
   @override
   bool get isSampleData => true;
 
-  void replaceFacility(FacilityRecord record) {
+  @override
+  Future<void> saveFacility(FacilityRecord record) async {
     final index = _facilities.indexWhere((item) => item.id == record.id);
     if (index < 0) {
       _facilities.insert(0, record);
@@ -431,7 +434,8 @@ class SampleHealthcareRepository implements HealthcareRepository {
     }
   }
 
-  void replaceProgramme(AssistanceProgramme programme) {
+  @override
+  Future<void> saveProgramme(AssistanceProgramme programme) async {
     final index = _programmes.indexWhere((item) => item.id == programme.id);
     if (index < 0) {
       _programmes.insert(0, programme);
@@ -441,7 +445,6 @@ class SampleHealthcareRepository implements HealthcareRepository {
   }
 }
 
-final HealthcareRepository healthcareRepository = SampleHealthcareRepository();
 
 DateTime _daysAgo(int days) =>
     DateTime.now().subtract(Duration(days: days));

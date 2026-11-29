@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/healthcare_data.dart';
+import '../../../data/repository.dart';
 import '../../../theme/ec_colors.dart';
 import '../../../theme/ec_theme.dart';
 import '../../../widgets/ec_kit.dart';
@@ -20,7 +21,8 @@ class LguWebAssistanceScreen extends StatefulWidget {
 class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
   static const _tabs = ['Published', 'Candidates', 'Sources'];
 
-  final _repo = healthcareRepository as SampleHealthcareRepository;
+  final _repo = healthcareRepository;
+  String? _error;
   List<AssistanceProgramme> _programmes = const [];
   List<AssistanceSource> _sources = const [];
   int _tab = 0;
@@ -33,13 +35,23 @@ class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
   }
 
   Future<void> _load() async {
-    final programmes = await _repo.programmes();
-    final sources = await _repo.assistanceSources();
-    if (!mounted) return;
-    setState(() {
-      _programmes = programmes;
-      _sources = sources;
-    });
+    try {
+      final programmes = await _repo.programmes();
+      final sources = await _repo.assistanceSources();
+      if (!mounted) return;
+      setState(() {
+        _programmes = programmes;
+        _sources = sources;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _programmes = const [];
+        _sources = const [];
+        _error = '$error';
+      });
+    }
   }
 
   List<AssistanceProgramme> get _visible {
@@ -59,8 +71,12 @@ class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
   }
 
   Future<void> _update(AssistanceProgramme programme) async {
-    _repo.replaceProgramme(programme);
-    await _load();
+    try {
+      await _repo.saveProgramme(programme);
+      await _load();
+    } catch (error) {
+      if (mounted) ecSnack(context, '$error');
+    }
   }
 
   @override
@@ -96,6 +112,7 @@ class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
           ),
         ),
         const SizedBox(height: 6),
+        if (_error != null) LguWebErrorNotice(message: _error!),
         Wrap(
           spacing: 10,
           runSpacing: 10,

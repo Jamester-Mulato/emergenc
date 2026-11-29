@@ -166,31 +166,33 @@ select tests.assert_true(
 );
 reset role;
 
-update public.facility_status
-set override_status = 'divert',
-    override_reason = 'Mass casualty',
-    override_reported_by = '00000000-0000-0000-0000-000000000061',
-    override_reported_at = now(),
-    override_expires_at = now() + interval '30 minutes'
-where facility_id = (select id from public.facilities where slug = 'cabadbaran-district');
+select tests.assert_true(
+  not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'facility_status'
+      and column_name = 'override_status'
+  ),
+  'no command override path exists on facility status'
+);
 
-set local role anon;
-select tests.assert_eq(
-  (select er_status from public.public_facility_card where slug = 'cabadbaran-district'),
-  'divert',
-  'active command override wins'
+select tests.assert_true(
+  exists (
+    select 1 from information_schema.views
+    where table_schema = 'public'
+      and table_name = 'operator_facility_status'
+  ),
+  'operator projection exists'
 );
-select tests.assert_eq(
-  (select er_source from public.public_facility_card where slug = 'cabadbaran-district'),
-  'command_override',
-  'override source is labelled'
+
+select tests.assert_true(
+  not exists (
+    select 1 from information_schema.views
+    where table_schema = 'public'
+      and table_name = 'responder_facility_status'
+  ),
+  'responder projection is gone'
 );
-select tests.assert_eq(
-  (select er_freshness from public.public_facility_card where slug = 'cabadbaran-district'),
-  'fresh',
-  'override is fresh'
-);
-reset role;
 
 select tests.assert_true(
   not has_table_privilege('anon', 'public.lgu_facility_admin', 'select'),
@@ -205,11 +207,11 @@ select tests.assert_eq(
   'LGU staff sees the facility in the admin view'
 );
 select tests.assert_eq(
-  (select count(*) from public.responder_facility_status where id = (
+  (select count(*) from public.operator_facility_status where id = (
     select id from public.facilities where slug = 'cabadbaran-district'
   )),
   1::bigint,
-  'responder view exposes the operational facility'
+  'operator view exposes the operational facility'
 );
 reset role;
 
