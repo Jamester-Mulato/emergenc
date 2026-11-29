@@ -110,11 +110,9 @@ Realtime is enabled for cases, offers, assignments, updates, and
   advisories, guides, and directory entries.
 - The local `supabase/tests/00_bootstrap.sql` creates `auth` and role stubs. It is
   deliberately not a migration.
-- Every citizen account is phone-verified first. Guest = phone-verified, no ID;
-  verified = phone + approved government ID. Guests read Information and
-  Coordination, never Assistance. `citizen_profiles.phone_verified_at` and
-  `account_tier` carry the state; a case insert trigger rejects unverified
-  phones.
+- Every citizen account is phone-verified first. Assistance is available to every
+  phone-verified account; no PhilHealth or government ID gate. `citizen_profiles`
+  carries `phone_verified_at`; a case insert trigger rejects unverified phones.
 
 ## Test suites
 
@@ -137,4 +135,4 @@ Realtime is enabled for cases, offers, assignments, updates, and
 | `85_positions_updates.sql` | position writes, updates, break-glass, revocation |
 | `86_coordination_views.sql` | citizen thread, queue, responder view, case map |
 | `87_911_first.sql` | 911 dispatch ownership, referral reference, owner/command RPC |
-| `88_account_tiers.sql` | phone gate, guest vs verified tiers, assistance visibility |
+| `88_account_tiers.sql` | phone gate and assistance visibility for every phone-verified account |

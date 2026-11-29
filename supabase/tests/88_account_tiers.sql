@@ -68,8 +68,8 @@ select tests.assert_true(private.is_phone_verified(), 'guest has a verified phon
 select tests.assert_true(not private.is_verified_citizen(), 'guest is not ID-verified');
 select tests.assert_eq(
   (select count(*) from public.assistance_programmes),
-  0::bigint,
-  'guest cannot see assistance'
+  1::bigint,
+  'phone-verified guest sees assistance'
 );
 select * from public.create_case(
   p_service_type => 'medical_transport',
@@ -102,7 +102,7 @@ select tests.assert_true(private.is_verified_citizen(), 'verified account');
 select tests.assert_eq(
   (select count(*) from public.assistance_programmes),
   1::bigint,
-  'verified account sees assistance'
+  'verified account also sees assistance'
 );
 reset role;
 

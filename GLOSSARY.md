@@ -14,8 +14,8 @@ and the office directory. It is what a citizen browses when nothing is wrong.
 _Avoid_: content, data, feed
 
 **Assistance**:
-The gated part of **Information** covering programmes, eligibility, applications,
-and benefits. Only a **Verified Citizen** can see it.
+The verified programme layer covering programmes, eligibility, applications, and
+benefits. It is available to every phone-verified **Citizen**.
 _Avoid_: benefits (that is a subset), welfare (that is one service type), aid
 
 **Routing**:
@@ -47,14 +47,13 @@ An authenticated end user with a phone-verified account.
 _Avoid_: user, resident, member
 
 **Guest**:
-A phone-verified account without identity verification. A Guest sees
-**Information** and **Coordination** and can create a **Case**, but no
-**Assistance**.
+A phone-verified account without optional identity verification. A Guest sees
+Information, Coordination, and Assistance.
 _Avoid_: anonymous user, visitor
 
 **Verified Citizen**:
-A **Citizen** whose government ID has been approved by an LGU verifier. Only a
-Verified Citizen can see **Assistance**.
+A **Citizen** with an optional government ID approval. It is a trust badge, not
+an access gate; Assistance is available without it.
 _Avoid_: verified user, beneficiary
 
 **Responder**:

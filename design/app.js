@@ -130,6 +130,27 @@
     });
   });
 
+  /* ---------- LGU facility editor sections ---------- */
+  $$('[data-add-section]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const list = el.closest('.editor-section')?.querySelector('.section-editor-list');
+      if (!list) return;
+      const row = list.querySelector('.section-editor-row')?.cloneNode(true);
+      if (!row) return;
+      row.querySelectorAll('input, textarea').forEach((input) => { input.value = ''; });
+      list.appendChild(row);
+      toast('Information section added. Fill in the label and details.');
+    });
+  });
+
+  $$('[data-remove-section]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const row = el.closest('.section-editor-row');
+      if (row) row.remove();
+      toast('Section removed.');
+    });
+  });
+
   /* ---------- Login ---------- */
   const login = $('.login-screen');
   function openLogin() {
@@ -145,8 +166,8 @@
   $$('[data-login]').forEach((el) => el.addEventListener('click', openLogin));
   $$('[data-login-submit]').forEach((el) => el.addEventListener('click', () => {
     closeLogin();
-    setPanel('command');
-    toast('Signed in as EOC duty officer (sample).');
+    setPanel('overview');
+    toast('Signed in to the information desk (sample).');
   }));
   $$('[data-logout]').forEach((el) => el.addEventListener('click', () => {
     openLogin();
@@ -189,5 +210,5 @@
 
   /* ---------- Initial state ---------- */
   if (document.body.classList.contains('citizen-page')) setScreen('care');
-  if (document.body.classList.contains('lgu-page')) setPanel('command');
+  if (document.body.classList.contains('lgu-page')) setPanel('overview');
 })();

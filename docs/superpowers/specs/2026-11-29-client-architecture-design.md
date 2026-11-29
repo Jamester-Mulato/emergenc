@@ -2,9 +2,9 @@
 
 **Status:** Proposed
 **Date:** 2026-11-29
-**Scope:** The citizen Android app (Flutter) and the LGU web workspace, their
-shared contract, authentication, data access, offline behaviour, realtime, and
-the guest/verified gates.
+**Scope:** The citizen Android app (Flutter) and the LGU information console
+(Next.js), their shared contract, authentication, data access, offline behaviour,
+realtime, and phone-verified access.
 **Backend:** `supabase/` (Phases 0–2 built). **Design:** `design/` (HTML
 prototype).
 
@@ -16,8 +16,8 @@ Two surfaces, one source of truth.
 
 - **Citizen app (APK):** a calm field guide for finding verified care, calling
   911, asking the LGU for support, and watching what happens next.
-- **LGU workspace (web):** a dense coordination desk for verified information,
-  queues, referrals, dispatch, and after-action.
+- **LGU workspace (web):** an information console for publishing verified care
+  records, keeping facility status fresh, and coordinating LGU support after 911.
 - **One contract:** the Postgres schema, RPCs, views, status vocabulary, and
   design tokens. Neither client invents its own truth.
 
@@ -26,10 +26,12 @@ The product rules the client must encode:
 1. **911 is the emergency dispatch owner.** The app never pretends to be a PSAP.
 2. **A phone-verified account is required for every citizen action.** There is no
    anonymous case creation.
-3. **A guest is phone-verified, not ID-verified.** Guests see information and
-   coordination; **Assistance is invisible**.
-4. **Verified citizens** see Assistance after an LGU-approved government ID.
-5. **LGU staff** work inside their office scope; the database enforces it.
+3. **Every phone-verified account has the full citizen surface.** No PhilHealth,
+   government ID, or LGU verification gate. Assistance is available to everyone.
+4. **Verified citizens**, if we add optional ID review later, are a trust badge —
+   not an access tier.
+5. **LGU staff** publish information and coordinate LGU support; the database
+   enforces office scope.
 
 ---
 
@@ -37,11 +39,11 @@ The product rules the client must encode:
 
 1. A citizen app that is fast, legible under stress, usable offline, and honest
    about freshness and dispatch ownership.
-2. An LGU web workspace that handles dense queues, keyboard work, tables, maps,
-   forms, and after-action without fighting the platform.
+2. An LGU information console that handles facility records, map plotting,
+   editors, tables, forms, and support assignment without fighting the platform.
 3. One generated contract so a schema change lands in both clients deliberately.
-4. Guest and verified surfaces that cannot leak Assistance by navigation,
-   deep link, or a forgotten conditional.
+4. A phone-verified citizen surface that cannot leak a case, medical record, or
+   private profile through navigation or deep links.
 5. Realtime that updates the right surface and degrades to refetch on reconnect.
 6. A migration path from the current Flutter prototype without a big-bang
    rewrite.
@@ -59,10 +61,10 @@ The product rules the client must encode:
 
 The client architecture fails if:
 
-- A guest can reach an Assistance screen from a deep link or a stale tab.
+- A phone-verified user can reach a case or medical record that is not theirs.
 - A stale facility status is shown as current.
 - A case is created without a verified phone.
-- The LGU web claims to dispatch a 911 emergency.
+- The LGU web claims to dispatch a 911 emergency or turns into a report inbox.
 - A schema change silently breaks a client type.
 - Offline mode hides the fact that a request has not reached the LGU.
 - The map blocks the sheet, or the sheet blocks the map.
@@ -134,7 +136,7 @@ apps/
       domain/              entities, value objects, repository contracts
       data/                Supabase sources, DTO mappers, local cache
       features/
-        auth/              phone OTP, session, tier
+        auth/              phone OTP, session
         care/              verified care, facility card, care thread
         map/               map, filters, route preview
         saved/             facilities, guides, contacts, aid
@@ -143,7 +145,7 @@ apps/
         coordination/      case thread, live unit, updates
         alerts/            advisories, hazard map
         facility/          facility record
-        assistance/        verified-only; not registered for guests
+        assistance/        available to every phone-verified user
         reports/           citizen report flow
       shared/              design system, motion, layout
     test/
@@ -151,15 +153,18 @@ apps/
     src/
       app/
         (auth)/login
-        (workspace)/command
-        (workspace)/reports/[id]
-        (workspace)/crisis
+        (workspace)/overview
+        (workspace)/facilities
+        (workspace)/facilities/new
+        (workspace)/facilities/[id]
+        (workspace)/advisories
+        (workspace)/library
+        (workspace)/assistance
+        (workspace)/support
         (workspace)/offices
-        (workspace)/analytics
-        (workspace)/after-action
         (workspace)/settings
-      components/          shell, tables, maps, charts, forms
-      features/            command, reports, crisis, offices, ...
+      components/          shell, tables, maps, charts, editors, forms
+      features/            overview, facilities, advisories, library, assistance, support, offices
       lib/                 supabase clients, query keys, auth
       styles/              tokens, base, modules
 packages/
@@ -245,7 +250,7 @@ fine-grained rebuilds, test overrides, and no single god object. The current
 - `caseProvider.family(caseId)` — thread, updates, unit position, realtime.
 - `sosProvider` — location accuracy, consent, call/request state.
 - `alertsProvider` — advisories, filters, saved alerts.
-- `assistanceProvider` — only mounted when `accountTier == verified`.
+- `assistanceProvider` — mounted for every phone-verified session.
 
 Use `AsyncValue` for remote reads. Keep ephemeral UI state in the widget; keep
 business state in providers.
@@ -265,21 +270,20 @@ facility are nested routes. Deep links:
 
 1. No session → welcome / phone login.
 2. Session but phone not confirmed → phone verification.
-3. `accountTier == guest` and route is Assistance → redirect to You, with no
-   Assistance destination rendered.
-4. LGU staff routes → the web surface, not the citizen app.
+3. LGU staff routes → the web surface, not the citizen app.
 
-The Assistance feature module is not registered in the guest router. The guard is
-defence in depth, not the only gate.
+Assistance has no tier guard. Once the phone is confirmed, the full citizen route
+table is available, including Assistance. Optional ID review, if added later, is
+a trust badge and does not change this route table.
 
-### 8.4 Authentication and tiers
+### 8.4 Authentication
 
 - Supabase Auth **phone OTP** is the only citizen entry. The number must be
   confirmed; the app does not allow “continue as guest” without it.
-- A guest is a normal account with `account_tier = 'guest'`.
-- Verification uploads a government ID; the LGU verifier approves it; the
-  database promotes the profile to `verified`.
-- The app refreshes the tier on app resume and after verification.
+- There is no PhilHealth, government ID, or LGU verification gate. Every
+  phone-verified account sees Assistance.
+- `citizen_verifications` and `account_tier` may remain for a future optional
+  trust badge; they are not read by the assistance route.
 - The verified phone is the callback number for 911 referrals and LGU support.
   The app never places a call from an unverified number.
 
@@ -356,88 +360,134 @@ events missed while offline.
 - Unit: repositories, cache policy, status mapping, route guards.
 - Widget: each screen at 360/390 dp, text scale 1.0/1.3, reduced motion.
 - Golden: Care, Map, Saved, You, SOS, Track, Facility.
-- Integration: phone OTP → guest case → LGU support → tracking; verified →
-  assistance; guest deep link to assistance blocked.
+- Integration: phone OTP → coordination case → LGU support → tracking; phone OTP
+  → Assistance; anonymous deep link to a case blocked.
 - Contract: the app runs against the local Supabase stack from `supabase/`.
 
 ---
 
 ## 9. LGU web (Next.js)
 
+The LGU surface is an **information console first, coordination board second**.
+It publishes and maintains verified care records and coordinates LGU support
+after 911. It is not an incident report inbox, an EOC, or a response-progress
+tracker.
+
 ### 9.1 Stack
 
 - Next.js App Router, React 19, TypeScript.
-- `@supabase/ssr` for cookie sessions; middleware protects `/workspace`.
+- `@supabase/ssr` for cookie sessions; middleware protects the workspace.
 - TanStack Query for client state and realtime invalidation.
-- TanStack Table for queues; virtualized rows.
-- React Hook Form + Zod for forms.
+- TanStack Table for facility, content, programme, and support tables.
+- React Hook Form + Zod for the facility and content editors.
 - Radix UI primitives for accessible dialogs, menus, tabs, popovers.
-- Mapbox GL JS for the city map; Recharts or Visx for charts.
+- Mapbox GL JS for the facility map and pin picker.
 - CSS Modules + design tokens; no utility-class soup for a custom brand.
 
 ### 9.2 Routes
 
 ```
 /login
-/command
-/reports
-/reports/[id]
-/crisis
-/offices
-/analytics
-/after-action
+/overview
+/facilities
+/facilities/new          plot a new facility
+/facilities/[id]         facility record editor
+/advisories
+/library                 guides + directory
+/assistance              programme catalogue
+/support                 LGU support requests after 911
+/offices                 offices, operators, units
 /settings
 ```
 
-Server components render the shell and initial data. Client components own
-realtime, keyboard shortcuts, and optimistic actions. Route handlers are not a
-second API; Supabase RLS is the boundary.
+Server components render the shell and initial data. Client components own the
+facility editor, map picker, realtime, and optimistic saves. Route handlers are
+not a second API; Supabase RLS is the boundary.
 
 ### 9.3 Roles and scope
 
-- The sidebar is generated from staff memberships and the selected role.
-- Command staff see the LGU; office staff see their office queues; responders see
-  assigned cases.
-- RLS is the authority. The UI can hide a route, but the database denies it.
-- 911 referrals and LGU coordination are distinct channels in the queue and
-  analytics.
+- **City Health Office / verifier:** owns facility records, verification,
+  services, hours, contacts, accreditation, public information, publishes.
+- **Facility operator:** updates one facility's live status, hours, and public
+  notes; cannot edit structural facts or verification.
+- **Command Center / coordination:** assigns LGU support requests to an office or
+  unit and records the 911 referral; does not triage incidents.
+- **LGU admin:** workspace, offices, operators, publication rules.
+- The sidebar is generated from staff memberships. RLS is the authority.
 
-### 9.4 Realtime and keyboard
+### 9.4 Facility workflow (the core)
 
-- Realtime invalidates query keys for `cases`, `case_offers`, `case_assignments`,
-  `case_updates`, and `unit_current_position`.
-- Keyboard: `/` search, `J`/`K` move, `A` acknowledge, `Esc` close.
-- Optimistic acknowledge with rollback on RPC failure.
+1. **Plot:** drop a pin on the map, add name, type, ownership, barangay, address,
+   and first contact. Save as a draft.
+2. **Complete:** add services, hours, contacts, accreditation, public
+   information sections, and verification provenance.
+3. **Publish:** a verifier publishes the record to the citizen app. The citizen
+   card and facility page use the backend views, not bespoke web joins.
+4. **Keep fresh:** the facility operator confirms ER status, ambulance
+   availability, and hours. Stale status decays to “call to confirm.”
+5. **Add sections:** the public-information editor is a list of label/body
+   sections. A verifier can add visiting rules, parking, accessibility, payment
+   notes, dialysis, or any other public section without a schema change.
+6. **Audit:** every publish writes a content revision and an audit event.
+
+### 9.5 Coordination board
+
+- Shows only LGU support requests and recorded 911 referrals.
+- Columns: **Waiting for assignment** and **Assigned to LGU**.
+- Actions: assign office/unit, update status, close. No incident timeline, no
+  response analytics, no “reports” queue.
+- A persistent note: 911 owns the emergency response; the board coordinates LGU
+  support only.
+
+### 9.6 Content surfaces
+
+- **Advisories:** title, level, area, body, start/end, source; publish, schedule,
+  expire.
+- **Guides & directory:** first-aid steps and verified hotlines.
+- **Assistance:** programme catalogue. Visible to every phone-verified citizen;
+  the LGU manages content, not access.
+- **Overview:** publication health, facilities needing review, stale statuses,
+  coverage gaps, support requests, recent publishes.
+
+### 9.7 Realtime and keyboard
+
+- Realtime invalidates facility, facility status, advisory, programme, and
+  support-request queries.
+- Keyboard: `/` search, `E` edit the selected facility, `S` save, `Esc` close.
+- Optimistic saves with rollback on RPC failure.
 - Every table has an empty, loading, error, and stale state.
 
-### 9.5 Testing
+### 9.8 Testing
 
-- Vitest for query keys, status mapping, route guards.
-- Playwright for login → queue → acknowledge → case file → resolve.
+- Vitest for query keys, status mapping, route guards, facility form validation.
+- Playwright for login → plot facility → add public section → publish → citizen
+  view; login → support request → assign → close.
 - RLS contract tests shared with the backend suite.
-- Visual regression for the command ribbon, queue, case detail, and analytics.
+- Visual regression for the facility editor, facility table, overview, and
+  support board.
 
 ---
 
 ## 10. Cross-cutting rules
 
-### 10.1 Guest vs verified
+### 10.1 Phone-verified access
 
-| Surface | Guest | Verified |
+| Surface | Phone-verified | Not signed in |
 |---|---|---|
-| Information | Yes | Yes |
-| 911 referral | Yes | Yes |
-| LGU coordination case | Yes | Yes |
-| Track own case | Yes | Yes |
-| Medical ID / ICE | Yes | Yes |
-| Assistance catalogue | **No** | Yes |
-| Assistance application | **No** | Yes |
-| Benefits wallet | **No** | Yes |
+| Published information | Yes | Yes |
+| 911 referral | Yes | No |
+| LGU coordination case | Yes | No |
+| Track own case | Yes | No |
+| Medical ID / ICE | Yes | No |
+| Assistance catalogue | Yes | No |
+| Assistance application | Yes | No |
+| Benefits wallet | Yes | No |
 
-The web LGU is not a citizen surface; staff access is separate. The citizen app
-must not render an “Assistance” tab, card, empty state, or deep-link target for a
-guest. The backend `assistance_programmes` policy returns zero rows; the client
-guard is the second lock.
+There is no PhilHealth or government ID gate. The citizen app renders Assistance
+for every signed-in, phone-verified account. The backend
+`assistance_programmes` policy checks `private.is_phone_verified()`; the client
+guard only requires a confirmed phone. An anonymous session may read published
+information but cannot create a case or open Assistance.
 
 ### 10.2 Phone-first
 
@@ -451,7 +501,7 @@ guard is the second lock.
 - The SOS primary action is `tel:911`.
 - The LGU request is explicitly “support,” not “dispatch.”
 - Cases carry `dispatch_owner`, `handoff_channel`, and `external_ref`.
-- The LGU analytics separate 911 referrals from LGU coordination.
+- The LGU support board separates 911 referrals from LGU support requests.
 
 ### 10.4 Privacy
 
@@ -474,22 +524,24 @@ guard is the second lock.
 
 **Phase A — Contract and shell.** Move the current Flutter app into
 `apps/citizen`; add `apps/lgu`; generate contract types; add phone OTP and the
-account-tier guard; keep the existing screens running against sample data.
+phone-confirmation guard; keep the existing screens running against sample data.
 
 **Phase B — Citizen information.** Wire Care, Map, Saved, You, Facility, and
 Alerts to the Phase 1 views. Add offline cache and the offline pack. Run on the
 Infinix device at 360/390 dp.
 
 **Phase C — Citizen coordination.** Wire SOS, Report, Tracking, and the live unit
-position to the Phase 2 RPCs. Enforce phone-first and 911-first. Test the guest
-path end to end.
+position to the Phase 2 RPCs. Enforce phone-first and 911-first. Test the
+phone-verified path end to end.
 
-**Phase D — LGU web.** Build the shell, login, command center, reports, and case
-detail. Then crisis, offices, analytics, after-action, settings. Reuse the
+**Phase D — LGU information console.** Build the shell and login, then Overview,
+Facilities, the facility record editor, plot a new facility, Advisories, Guides &
+directory, Assistance, Support requests, Offices & operators, and Settings. There
+is no reports inbox, crisis/EOC, incident analytics, or after-action. Reuse the
 contract and tokens; do not reuse the Flutter widgets.
 
-**Phase E — Assistance.** Build the verified-only catalogue and application flow
-in both surfaces. Keep the guest route table untouched.
+**Phase E — Assistance.** Build the catalogue and application flow for every
+phone-verified user in both surfaces. There is no verification tier gate.
 
 ---
 
@@ -511,5 +563,5 @@ in both surfaces. Keep the guest route table untouched.
 
 This document proposes the client architecture. Once approved, the next step is a
 Phase A implementation plan: monorepo move, contract generation, phone OTP, the
-guest/verified route guard, and the new Flutter shell, with the LGU web scaffold
-in parallel.
+phone-confirmation guard, and the new Flutter shell, with the LGU information
+console scaffold in parallel.

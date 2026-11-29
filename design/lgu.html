@@ -3,45 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EmergenC — LGU workspace</title>
+<title>EmergenC — LGU information console</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="lgu-page">
 
-<!-- Login preview -->
-<div class="login-screen" aria-label="LGU sign in">
+<!-- Staff login -->
+<div class="login-screen" aria-label="LGU staff sign in">
   <div class="login-hero">
     <div class="login-brand">
       <img src="assets/brand/emergenc_app_icon.svg" alt="EmergenC">
-      <div><strong>EmergenC</strong><span>LGU workspace · Cabadbaran City</span></div>
+      <div><strong>EmergenC</strong><span>LGU information console · Cabadbaran City</span></div>
     </div>
     <div class="login-copy">
-      <div class="eyebrow">Civic calm for the command desk</div>
-      <h1>The city's care thread, in one place.</h1>
-      <p>Verified information, routed requests, and the coordination record that connects them. One calm surface for the desks that keep the city moving.</p>
+      <div class="eyebrow">Verified information, kept current</div>
+      <h1>The city's care record, in one place.</h1>
+      <p>Publish what is true, keep facility status fresh, and coordinate the support the LGU owns after 911. This is an information desk, not an incident report queue.</p>
       <div class="login-stats">
-        <div class="login-stat"><strong>14</strong><span>Open coordination</span></div>
-        <div class="login-stat"><strong>6</strong><span>LGU units ready</span></div>
-        <div class="login-stat"><strong>91%</strong><span>SLA met</span></div>
+        <div class="login-stat"><strong>42</strong><span>Facilities</span></div>
+        <div class="login-stat"><strong>38</strong><span>Verified</span></div>
+        <div class="login-stat"><strong>2</strong><span>Need attention</span></div>
       </div>
     </div>
-    <div class="login-foot">Sample workspace. No credentials are checked. 911 remains the primary emergency channel.</div>
+    <div class="login-foot">Sample workspace. No credentials are checked. 911 remains the emergency dispatch owner.</div>
   </div>
   <div class="login-panel">
     <div class="login-card">
-      <div class="eyebrow">Sign in</div>
-      <h2>Enter the workspace</h2>
-      <p>Choose your role. In production this is an LGU-issued account with office membership.</p>
+      <div class="eyebrow">Staff sign in</div>
+      <h2>Enter the information desk</h2>
+      <p>Choose the desk you are working for. In production this is an LGU-issued account with an office membership.</p>
       <div class="role-grid">
-        <button class="role-card is-active" data-role="EOC · Duty officer"><span class="material-icons">campaign</span><strong>EOC</strong><span>Command center</span></button>
-        <button class="role-card" data-role="BFP · Office staff"><span class="material-icons">local_fire_department</span><strong>BFP</strong><span>Fire station</span></button>
-        <button class="role-card" data-role="Admin · LGU admin"><span class="material-icons">admin_panel_settings</span><strong>Admin</strong><span>City administrator</span></button>
-        <button class="role-card" data-role="Barangay · Sanghan"><span class="material-icons">holiday_village</span><strong>Barangay</strong><span>Sanghan desk</span></button>
+        <button class="role-card is-active" data-role="City Health Office · Verifier"><span class="material-icons">verified_user</span><strong>City Health</strong><span>Facility verifier</span></button>
+        <button class="role-card" data-role="Command Center · Coordination"><span class="material-icons">support_agent</span><strong>Command Center</strong><span>Support coordination</span></button>
+        <button class="role-card" data-role="Facility operator"><span class="material-icons">local_hospital</span><strong>Facility operator</strong><span>Status and hours</span></button>
+        <button class="role-card" data-role="LGU admin"><span class="material-icons">admin_panel_settings</span><strong>LGU admin</strong><span>Workspace and access</span></button>
       </div>
-      <div class="field"><label for="lgu-email">Work email</label><input id="lgu-email" type="email" placeholder="duty.officer@cabadbaran.gov.ph" autocomplete="username"></div>
+      <div class="field"><label for="lgu-email">Work email</label><input id="lgu-email" type="email" placeholder="name@cabadbaran.gov.ph" autocomplete="username"></div>
       <div class="field"><label for="lgu-password">Password</label><input id="lgu-password" type="password" placeholder="••••••••" autocomplete="current-password"></div>
-      <button class="btn btn-primary btn-lg" data-login-submit>Sign in to the workspace <span class="material-icons">arrow_forward</span></button>
-      <p class="login-note">Selected role: <strong data-selected-role>EOC · Duty officer</strong>. Demo only — no account is created and no credentials are checked.</p>
+      <button class="btn btn-primary btn-lg" data-login-submit>Sign in to the console <span class="material-icons">arrow_forward</span></button>
+      <p class="login-note">Selected desk: <strong data-selected-role>City Health Office · Verifier</strong>. Demo only — no account is created and no credentials are checked.</p>
     </div>
   </div>
 </div>
@@ -53,22 +53,19 @@
       <div><strong>EmergenC</strong><span>Cabadbaran City</span></div>
     </div>
 
-    <div class="rail-section">Operations</div>
-    <nav class="rail-nav" aria-label="Operations">
-      <button class="rail-link is-active" data-panel="command"><span class="material-icons">grid_view</span>Command Center</button>
-      <button class="rail-link" data-panel="reports"><span class="material-icons">inbox</span>Reports<span class="rail-badge">3</span></button>
-      <button class="rail-link" data-panel="crisis"><span class="material-icons">crisis_alert</span>Crisis Mode</button>
+    <div class="rail-section">Information</div>
+    <nav class="rail-nav" aria-label="Information">
+      <button class="rail-link is-active" data-panel="overview"><span class="material-icons">dashboard</span>Overview</button>
+      <button class="rail-link" data-panel="facilities"><span class="material-icons">local_hospital</span>Facilities<span class="rail-badge">3</span></button>
+      <button class="rail-link" data-panel="advisories"><span class="material-icons">campaign</span>Advisories</button>
+      <button class="rail-link" data-panel="library"><span class="material-icons">menu_book</span>Guides & directory</button>
+      <button class="rail-link" data-panel="assistance"><span class="material-icons">volunteer_activism</span>Assistance</button>
     </nav>
 
-    <div class="rail-section">Command</div>
-    <nav class="rail-nav" aria-label="Command">
-      <button class="rail-link" data-panel="offices"><span class="material-icons">account_tree</span>Offices & Routing</button>
-    </nav>
-
-    <div class="rail-section">Insights</div>
-    <nav class="rail-nav" aria-label="Insights">
-      <button class="rail-link" data-panel="analytics"><span class="material-icons">insights</span>Analytics</button>
-      <button class="rail-link" data-panel="after"><span class="material-icons">history_edu</span>After-Action</button>
+    <div class="rail-section">Coordination</div>
+    <nav class="rail-nav" aria-label="Coordination">
+      <button class="rail-link" data-panel="support"><span class="material-icons">support_agent</span>Support requests<span class="rail-badge">2</span></button>
+      <button class="rail-link" data-panel="offices"><span class="material-icons">account_tree</span>Offices & operators</button>
     </nav>
 
     <div class="rail-section">Workspace</div>
@@ -77,10 +74,10 @@
     </nav>
 
     <div class="rail-foot">
-      <div class="rail-status"><span class="status-dot"></span><span>All systems normal</span></div>
+      <div class="rail-status"><span class="status-dot"></span><span>Publishing live</span></div>
       <div class="rail-user">
-        <div class="avatar">DO</div>
-        <div><strong>Duty Officer</strong><span>EOC · active shift</span></div>
+        <div class="avatar">CV</div>
+        <div><strong>City Health Office</strong><span>Verifier · active</span></div>
       </div>
       <button class="rail-link" data-login><span class="material-icons">logout</span>Sign out</button>
     </div>
@@ -91,52 +88,51 @@
       <div class="crumbs">
         <span>Cabadbaran City</span>
         <span class="material-icons">chevron_right</span>
-        <strong data-crumb>Command Center</strong>
+        <strong data-crumb>Overview</strong>
       </div>
       <div class="top-search">
         <span class="material-icons">search</span>
-        <input type="search" placeholder="Search cases, desks, facilities" aria-label="Search workspace">
+        <input type="search" placeholder="Search facilities, advisories, programmes" aria-label="Search console">
       </div>
-      <button class="role-chip" data-login><span class="material-icons">badge</span>EOC · Duty officer<span class="material-icons" style="font-size:14px;color:#9BAAA1">expand_more</span></button>
+      <button class="role-chip" data-login><span class="material-icons">verified_user</span>City Health · Verifier<span class="material-icons" style="font-size:14px;color:#9BAAA1">expand_more</span></button>
       <button class="call911" data-toast="Calling 911 (sample)."><span class="material-icons">call</span>911</button>
       <button class="icon-btn" data-toast="Notifications opened." aria-label="Notifications"><span class="material-icons">notifications</span></button>
-      <div class="avatar sm">DO</div>
+      <div class="avatar sm">CV</div>
     </header>
 
     <main class="content">
 
-      <!-- COMMAND CENTER -->
-      <section class="lgu-view is-active" data-panel-view="command" data-title="Command Center">
+      <!-- OVERVIEW -->
+      <section class="lgu-view is-active" data-panel-view="overview" data-title="Overview">
         <div class="page-head">
           <div>
             <div class="eyebrow">Tuesday, 29 November · 14:32</div>
-            <h1>Good afternoon, Duty Officer.</h1>
-            <p>14 open coordination cases across 5 offices. 911 owns emergency dispatch; this desk coordinates LGU support and referrals.</p>
+            <h1>Good afternoon, City Health Office.</h1>
+            <p>42 facilities · 38 verified · 2 live statuses need confirmation · 2 support requests. 911 owns emergency dispatch.</p>
           </div>
           <div class="head-actions">
-            <span class="pill pill-neutral"><span class="material-icons">call</span>911 primary</span>
-            <button class="btn btn-outline" data-toast="Export brief prepared (sample)."><span class="material-icons">download</span>Export brief</button>
-            <button class="btn btn-primary" data-crisis="activate"><span class="material-icons">campaign</span>Activate EOC</button>
+            <button class="btn btn-outline" data-panel="advisories"><span class="material-icons">campaign</span>Publish advisory</button>
+            <button class="btn btn-primary" data-panel="new-facility"><span class="material-icons">add_location_alt</span>Add facility</button>
           </div>
         </div>
 
         <div class="command-ribbon">
-          <div class="ribbon-item"><div class="ribbon-label">Open coordination</div><div class="ribbon-value tnum">14</div><div class="ribbon-meta"><span class="material-icons">trending_up</span>4 since 08:00</div></div>
-          <div class="ribbon-item"><div class="ribbon-label">Unacknowledged</div><div class="ribbon-value tnum">3</div><div class="ribbon-meta bad"><span class="material-icons">schedule</span>oldest 4m 12s</div></div>
-          <div class="ribbon-item"><div class="ribbon-label">LGU units ready</div><div class="ribbon-value tnum">6</div><div class="ribbon-meta"><span class="material-icons">check_circle</span>2 ambulances · 1 fire</div></div>
-          <div class="ribbon-item"><div class="ribbon-label">Facilities on divert</div><div class="ribbon-value tnum">1</div><div class="ribbon-meta bad"><span class="material-icons">warning</span>Duay Hospital</div></div>
-          <div class="ribbon-item"><div class="ribbon-label">SLA at risk</div><div class="ribbon-value tnum">2</div><div class="ribbon-meta bad"><span class="material-icons">timer</span>acknowledgement</div></div>
+          <div class="ribbon-item"><div class="ribbon-label">Published facilities</div><div class="ribbon-value tnum">42</div><div class="ribbon-meta"><span class="material-icons">check_circle</span>7 types · 11 barangays</div></div>
+          <div class="ribbon-item"><div class="ribbon-label">LGU verified</div><div class="ribbon-value tnum">38</div><div class="ribbon-meta"><span class="material-icons">verified</span>4 in review</div></div>
+          <div class="ribbon-item"><div class="ribbon-label">Need review</div><div class="ribbon-value tnum">3</div><div class="ribbon-meta bad"><span class="material-icons">schedule</span>oldest 10 days</div></div>
+          <div class="ribbon-item"><div class="ribbon-label">Stale live status</div><div class="ribbon-value tnum">2</div><div class="ribbon-meta bad"><span class="material-icons">warning</span>Duay · City Health</div></div>
+          <div class="ribbon-item"><div class="ribbon-label">Support requests</div><div class="ribbon-value tnum">2</div><div class="ribbon-meta"><span class="material-icons">support_agent</span>after 911</div></div>
         </div>
 
         <div class="grid grid-12" style="margin-top:18px">
           <div class="col-8">
             <div class="panel">
               <div class="panel-head">
-                <div><h2>City map</h2><p>Live cases and responding units</p></div>
+                <div><h2>Facility coverage</h2><p>Published care records across the city</p></div>
                 <div class="panel-actions"><span class="pill pill-green"><span class="material-icons">circle</span>Live</span><button class="icon-btn" data-toast="Map expanded." aria-label="Expand map"><span class="material-icons">open_in_full</span></button></div>
               </div>
               <div class="panel-body tight">
-                <div class="map-panel" style="min-height:356px">
+                <div class="map-panel" style="min-height:350px">
                   <svg viewBox="0 0 760 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                     <rect width="760" height="360" fill="#DCE9E0"/>
                     <path fill="#D1E5D5" d="M0 0h280l-30 150-100 40L0 210Z"/>
@@ -157,15 +153,15 @@
                       <rect x="512" y="224" width="60" height="44" rx="6"/><rect x="584" y="220" width="70" height="48" rx="6"/>
                     </g>
                     <g fill="#B9D7C1" opacity=".7"><circle cx="72" cy="248" r="26"/><circle cx="690" cy="110" r="30"/><circle cx="300" cy="92" r="20"/></g>
-                    <g stroke="#0A6B3D" stroke-width="3" stroke-dasharray="7 6" fill="none"><path d="M410 190c40-30 66-24 92-52"/><path d="M220 262c34-18 48-32 62-58"/></g>
                   </svg>
                   <div class="map-overlay"></div>
-                  <div class="map-toolbar"><span class="pill">All clusters</span><span class="pill">All offices</span></div>
-                  <div class="map-pin" style="left:52%; top:46%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">EMC-000142 · Medical</span></div>
-                  <div class="map-pin is-red" style="left:72%; top:38%"><div class="pin-body"><span class="material-icons">local_fire_department</span></div><span class="pin-label">EMC-000141 · Fire</span></div>
-                  <div class="map-pin is-amber" style="left:34%; top:66%"><div class="pin-body"><span class="material-icons">volunteer_activism</span></div><span class="pin-label">EMC-000136 · Welfare</span></div>
-                  <div class="map-pin" style="left:64%; top:62%"><div class="pin-body"><span class="material-icons">ambulance</span></div><span class="pin-label">AMB-01</span></div>
-                  <div class="map-legend"><span><i class="legend-dot" style="background:#0A6B3D"></i>Medical</span><span><i class="legend-dot" style="background:#D92D20"></i>Fire</span><span><i class="legend-dot" style="background:#B45309"></i>Welfare</span><span><i class="legend-dot" style="background:#1D4ED8"></i>Unit</span></div>
+                  <div class="map-toolbar"><span class="pill">All facility types</span><span class="pill">All barangays</span></div>
+                  <div class="map-pin" style="left:48%; top:48%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">District · ER open</span></div>
+                  <div class="map-pin is-amber" style="left:62%; top:38%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">Duay · status stale</span></div>
+                  <div class="map-pin" style="left:36%; top:66%"><div class="pin-body"><span class="material-icons">medical_services</span></div><span class="pin-label">City Health</span></div>
+                  <div class="map-pin" style="left:70%; top:62%"><div class="pin-body"><span class="material-icons">local_pharmacy</span></div><span class="pin-label">Mercury</span></div>
+                  <div class="map-pin is-amber" style="left:24%; top:44%"><div class="pin-body"><span class="material-icons">science</span></div><span class="pin-label">Diagnostic · review</span></div>
+                  <div class="map-legend"><span><i class="legend-dot" style="background:#0A6B3D"></i>Verified</span><span><i class="legend-dot" style="background:#B45309"></i>Needs review</span><span><i class="legend-dot" style="background:#D92D20"></i>Stale status</span></div>
                 </div>
               </div>
             </div>
@@ -173,44 +169,42 @@
 
           <div class="col-4">
             <div class="panel" style="height:100%">
-              <div class="panel-head"><div><h2>Priority queue</h2><p>Oldest unacknowledged first</p></div><button class="btn btn-ghost btn-sm" data-panel="reports">Open inbox</button></div>
-              <div class="panel-body tight">
-                <div class="queue-list">
-                  <button class="queue-row" data-panel="reports"><span class="queue-time">2m</span><span class="queue-main"><strong>EMC-2026-000142</strong><span>Medical · 911 referral · Poblacion 2</span></span><span class="queue-side pill pill-red">New</span></button>
-                  <button class="queue-row" data-panel="reports"><span class="queue-time">8m</span><span class="queue-main"><strong>EMC-2026-000141</strong><span>Fire · 911 referral · Sanghan</span></span><span class="queue-side pill pill-amber">Ack</span></button>
-                  <button class="queue-row" data-panel="reports"><span class="queue-time">14m</span><span class="queue-main"><strong>EMC-2026-000139</strong><span>Medical · LGU coordination · Poblacion 9</span></span><span class="queue-side pill pill-blue">En route</span></button>
-                  <button class="queue-row" data-panel="reports"><span class="queue-time">21m</span><span class="queue-main"><strong>EMC-2026-000136</strong><span>Welfare · LGU coordination · Poblacion 1</span></span><span class="queue-side pill pill-red">New</span></button>
-                  <button class="queue-row" data-panel="reports"><span class="queue-time">28m</span><span class="queue-main"><strong>EMC-2026-000131</strong><span>Medical · LGU coordination · Poblacion 7</span></span><span class="queue-side pill pill-green">Resolved</span></button>
+              <div class="panel-head"><div><h2>Needs attention</h2><p>What would improve the record</p></div><button class="btn btn-ghost btn-sm" data-panel="facilities">Open facilities</button></div>
+              <div class="panel-body">
+                <div class="ready-list">
+                  <div class="ready-item warn"><span class="material-icons">warning</span><div><strong>Duay Hospital ER status is stale</strong><span>Last confirmed 2 hours ago. Ask the operator to confirm.</span></div></div>
+                  <div class="ready-item warn"><span class="material-icons">edit_note</span><div><strong>City Health Office is missing public information</strong><span>Add “What to bring” and visiting hours.</span></div></div>
+                  <div class="ready-item warn"><span class="material-icons">help</span><div><strong>Dr. Jongko’s Clinic needs verification</strong><span>Draft from 10 days ago. Review the evidence.</span></div></div>
+                  <div class="ready-item"><span class="material-icons">schedule</span><div><strong>Flood watch expires in 6 hours</strong><span>Extend, replace, or archive the advisory.</span></div></div>
                 </div>
-                <div class="divider" style="margin:12px 0"></div>
-                <div style="font-size:9px;color:var(--muted);line-height:1.5">SLA: acknowledge within 2 min, dispatch within 5 min. Two cases are approaching the first mark.</div>
+                <div class="divider" style="margin:14px 0"></div>
+                <button class="btn btn-outline btn-sm" data-panel="facilities" style="width:100%"><span class="material-icons">arrow_forward</span>Review the queue</button>
               </div>
             </div>
           </div>
 
           <div class="col-4">
             <div class="panel">
-              <div class="panel-head"><div><h2>Response health</h2><p>Today · 06:00 to now</p></div></div>
+              <div class="panel-head"><div><h2>Support requests</h2><p>Secondary coordination after 911</p></div><button class="btn btn-ghost btn-sm" data-panel="support">Open board</button></div>
               <div class="panel-body">
-                <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
-                  <div class="kpi"><div class="kpi-label">Median ack</div><div class="kpi-value tnum">2m 14s</div><div class="kpi-delta good"><span class="material-icons" style="font-size:11px">south</span>18s faster</div><svg class="sparkline" viewBox="0 0 100 28" preserveAspectRatio="none"><path d="M0 20 14 18 28 21 42 14 56 16 70 11 84 13 100 8" stroke="#0A6B3D" stroke-width="2" fill="none"/></svg></div>
-                  <div class="kpi"><div class="kpi-label">Median dispatch</div><div class="kpi-value tnum">7m 02s</div><div class="kpi-delta warn"><span class="material-icons" style="font-size:11px">north</span>42s slower</div><svg class="sparkline" viewBox="0 0 100 28" preserveAspectRatio="none"><path d="M0 14 14 16 28 12 42 18 56 15 70 20 84 17 100 22" stroke="#B45309" stroke-width="2" fill="none"/></svg></div>
-                  <div class="kpi"><div class="kpi-label">Resolved today</div><div class="kpi-value tnum">9</div><div class="kpi-delta good"><span class="material-icons" style="font-size:11px">north</span>3 more</div><svg class="sparkline" viewBox="0 0 100 28" preserveAspectRatio="none"><path d="M0 22 14 20 28 16 42 18 56 12 70 10 84 7 100 4" stroke="#0A6B3D" stroke-width="2" fill="none"/></svg></div>
-                  <div class="kpi"><div class="kpi-label">SLA met</div><div class="kpi-value tnum">91%</div><div class="kpi-delta bad"><span class="material-icons" style="font-size:11px">south</span>3% lower</div><svg class="sparkline" viewBox="0 0 100 28" preserveAspectRatio="none"><path d="M0 8 14 10 28 7 42 12 56 11 70 16 84 14 100 18" stroke="#D92D20" stroke-width="2" fill="none"/></svg></div>
+                <div class="queue-list">
+                  <div class="queue-row"><span class="queue-time">2m</span><span class="queue-main"><strong>EMC-2026-000142</strong><span>911 referral · chest pain · Poblacion 2</span></span><span class="queue-side pill pill-red">Waiting</span></div>
+                  <div class="queue-row"><span class="queue-time">14m</span><span class="queue-main"><strong>EMC-2026-000139</strong><span>LGU support · AMB-01 · en route</span></span><span class="queue-side pill pill-blue">Assigned</span></div>
                 </div>
+                <p style="font-size:9px;color:var(--muted);line-height:1.5;margin-top:10px">911 owns the emergency response. This board only assigns LGU support and records the referral.</p>
               </div>
             </div>
           </div>
 
           <div class="col-8">
             <div class="panel">
-              <div class="panel-head"><div><h2>Live activity</h2><p>What changed in the last hour</p></div><button class="btn btn-ghost btn-sm" data-panel="analytics">View analytics</button></div>
+              <div class="panel-head"><div><h2>Recently published</h2><p>What changed in the last day</p></div><button class="btn btn-ghost btn-sm" data-toast="Publication log opened.">View log</button></div>
               <div class="panel-body">
                 <div class="feed">
-                  <div class="feed-item"><span class="feed-icon"><span class="material-icons">ambulance</span></span><div class="feed-main"><strong>AMB-01 accepted EMC-2026-000142</strong><span>CHO EMS · en route to Poblacion 2 · ETA 6 min</span></div><span class="feed-time">2m</span></div>
-                  <div class="feed-item"><span class="feed-icon amber"><span class="material-icons">local_hospital</span></span><div class="feed-main"><strong>Duay Hospital marked ER on divert</strong><span>Facility operator update · confirmed 8 min ago</span></div><span class="feed-time">8m</span></div>
-                  <div class="feed-item"><span class="feed-icon blue"><span class="material-icons">campaign</span></span><div class="feed-main"><strong>Flood watch advisory published</strong><span>CDRRMO · Poblacion 1, 2, 3 · active for 6 hours</span></div><span class="feed-time">18m</span></div>
-                  <div class="feed-item"><span class="feed-icon red"><span class="material-icons">local_fire_department</span></span><div class="feed-main"><strong>EMC-2026-000141 acknowledged by BFP</strong><span>Sanghan · engine FT-01 assigned</span></div><span class="feed-time">26m</span></div>
+                  <div class="feed-item"><span class="feed-icon"><span class="material-icons">verified</span></span><div class="feed-main"><strong>Cabadbaran District Hospital verified</strong><span>Identity, services, accreditation, public information · City Health Office</span></div><span class="feed-time">2h</span></div>
+                  <div class="feed-item"><span class="feed-icon amber"><span class="material-icons">local_hospital</span></span><div class="feed-main"><strong>Duay Hospital marked ER on divert</strong><span>Facility operator update · expires in 37 minutes</span></div><span class="feed-time">2h</span></div>
+                  <div class="feed-item"><span class="feed-icon blue"><span class="material-icons">campaign</span></span><div class="feed-main"><strong>Flood watch advisory published</strong><span>CDRRMO · Poblacion 1, 2, 3 · active for 6 hours</span></div><span class="feed-time">6h</span></div>
+                  <div class="feed-item"><span class="feed-icon"><span class="material-icons">volunteer_activism</span></span><div class="feed-main"><strong>Medical assistance programme updated</strong><span>CSWDO · visible to every phone-verified citizen</span></div><span class="feed-time">1d</span></div>
                 </div>
               </div>
             </div>
@@ -218,156 +212,536 @@
 
           <div class="col-4">
             <div class="panel">
-              <div class="panel-head"><div><h2>Shift handover</h2><p>14:00 → 22:00</p></div><button class="btn btn-ghost btn-sm" data-toast="Handover note opened.">Add note</button></div>
+              <div class="panel-head"><div><h2>Coverage gaps</h2><p>Where the record is thin</p></div></div>
               <div class="panel-body">
-                <div class="detail-label">Open threads</div>
-                <div class="detail-value">Two medical cases are waiting on facility confirmation. Duay is on divert; route to District unless the family insists.</div>
-                <div class="divider" style="margin:12px 0"></div>
-                <div class="detail-label">Watch list</div>
-                <div class="detail-value">River level at Poblacion 2. CDRRMO will call if it reaches the second mark.</div>
+                <div class="coverage-row"><strong>Poblacion 3</strong><div class="coverage-bar"><span style="width:42%"></span></div><em>no pharmacy</em></div>
+                <div class="coverage-row"><strong>Sanghan</strong><div class="coverage-bar"><span style="width:58%"></span></div><em>no 24/7 ER</em></div>
+                <div class="coverage-row"><strong>Poblacion 9</strong><div class="coverage-bar"><span style="width:66%"></span></div><em>1 clinic</em></div>
+                <div class="coverage-row"><strong>Barangay 11</strong><div class="coverage-bar"><span style="width:80%"></span></div><em>verified</em></div>
               </div>
             </div>
           </div>
 
           <div class="col-8">
             <div class="panel">
-              <div class="panel-head"><div><h2>Desk actions</h2><p>Common moves for this shift</p></div><span class="pill pill-neutral">911 primary</span></div>
-              <div class="panel-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                <button class="btn btn-soft" data-panel="reports"><span class="material-icons">inbox</span>Open reports</button>
-                <button class="btn btn-soft" data-toast="Caller report form opened."><span class="material-icons">add_comment</span>Log caller report</button>
-                <button class="btn btn-outline" data-toast="Broadcast advisory opened."><span class="material-icons">campaign</span>Broadcast advisory</button>
-                <button class="btn btn-outline" data-toast="Route simulator opened."><span class="material-icons">alt_route</span>Route simulator</button>
+              <div class="panel-head"><div><h2>Draft & review</h2><p>Changes that are not live yet</p></div><button class="btn btn-ghost btn-sm" data-panel="facilities">Review</button></div>
+              <div class="panel-body">
+                <div class="queue-list">
+                  <div class="queue-row"><span class="queue-time">2h</span><span class="queue-main"><strong>City Health Office · public information</strong><span>Draft · “What to bring” and visiting hours</span></span><span class="queue-side pill pill-amber">Draft</span></div>
+                  <div class="queue-row"><span class="queue-time">10d</span><span class="queue-main"><strong>Dr. Jongko’s Clinic · verification</strong><span>Evidence uploaded · awaiting City Health review</span></span><span class="queue-side pill pill-blue">In review</span></div>
+                  <div class="queue-row"><span class="queue-time">1d</span><span class="queue-main"><strong>Barangay 9 Birthing Home · new facility</strong><span>Pin placed · identity missing</span></span><span class="queue-side pill pill-neutral">Draft</span></div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- REPORTS -->
-      <section class="lgu-view" data-panel-view="reports" data-title="Reports">
+      <!-- FACILITIES -->
+      <section class="lgu-view" data-panel-view="facilities" data-title="Facilities">
         <div class="page-head">
-          <div><div class="eyebrow">Office inbox</div><h1>Reports</h1><p>14 open · 3 unacknowledged · 4 911 referrals · 10 LGU coordination</p></div>
-          <div class="head-actions"><button class="btn btn-outline" data-toast="Caller report form opened."><span class="material-icons">add_comment</span>Log caller report</button><button class="btn btn-primary" data-toast="Queue exported (sample)."><span class="material-icons">download</span>Export</button></div>
+          <div><div class="eyebrow">Verified care records</div><h1>Facilities</h1><p>42 published · 3 need review · 2 live statuses stale. Edit the record, not a report.</p></div>
+          <div class="head-actions"><button class="btn btn-outline" data-toast="Directory exported (sample)."><span class="material-icons">download</span>Export</button><button class="btn btn-primary" data-panel="new-facility"><span class="material-icons">add_location_alt</span>Add facility</button></div>
+        </div>
+
+        <div class="grid grid-12">
+          <div class="col-8">
+            <div class="panel">
+              <div class="filterbar">
+                <div class="search"><span class="material-icons">search</span><input type="search" placeholder="Search facility, service, barangay" aria-label="Search facilities"></div>
+                <button class="select-pill" data-toast="Type filter opened.">All types <span class="material-icons" style="font-size:14px;vertical-align:-2px">expand_more</span></button>
+                <button class="select-pill" data-toast="Review filter opened.">All statuses <span class="material-icons" style="font-size:14px;vertical-align:-2px">expand_more</span></button>
+                <span class="pill pill-amber">2 stale</span>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="table">
+                  <thead><tr><th>Facility</th><th>Type</th><th>Verification</th><th>Live status</th><th>Updated</th><th></th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="facility-name"><span class="mini-icon"><span class="material-icons">local_hospital</span></span><div><strong>Cabadbaran District Hospital</strong><span>Public · Poblacion 11</span></div></div></td>
+                      <td>Hospital</td><td><span class="pill pill-green">LGU verified</span></td><td><span class="pill pill-green">ER open</span></td><td class="tnum">2 min</td>
+                      <td><div class="facility-actions"><button class="icon-btn" data-panel="facility-editor" aria-label="Edit facility"><span class="material-icons">edit</span></button></div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="facility-name"><span class="mini-icon amber"><span class="material-icons">local_hospital</span></span><div><strong>Duay Hospital</strong><span>Private · Poblacion 11</span></div></div></td>
+                      <td>Hospital</td><td><span class="pill pill-green">LGU verified</span></td><td><span class="pill pill-amber">Divert · stale</span></td><td class="tnum">2h</td>
+                      <td><div class="facility-actions"><button class="icon-btn" data-panel="facility-editor" aria-label="Edit facility"><span class="material-icons">edit</span></button></div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="facility-name"><span class="mini-icon"><span class="material-icons">medical_services</span></span><div><strong>City Health Office</strong><span>Public · Poblacion 11</span></div></div></td>
+                      <td>Clinic</td><td><span class="pill pill-green">LGU verified</span></td><td><span class="pill pill-neutral">Not reported</span></td><td class="tnum">1d</td>
+                      <td><div class="facility-actions"><button class="icon-btn" data-panel="facility-editor" aria-label="Edit facility"><span class="material-icons">edit</span></button></div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="facility-name"><span class="mini-icon amber"><span class="material-icons">medical_services</span></span><div><strong>Dr. Jongko’s Clinic</strong><span>Private · Poblacion 7</span></div></div></td>
+                      <td>Clinic</td><td><span class="pill pill-amber">Needs review</span></td><td><span class="pill pill-neutral">Not reported</span></td><td class="tnum">10d</td>
+                      <td><div class="facility-actions"><button class="icon-btn" data-panel="facility-editor" aria-label="Edit facility"><span class="material-icons">edit</span></button></div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="facility-name"><span class="mini-icon"><span class="material-icons">local_pharmacy</span></span><div><strong>Mercury Drug · Poblacion</strong><span>Private · Poblacion 2</span></div></div></td>
+                      <td>Pharmacy</td><td><span class="pill pill-green">LGU verified</span></td><td><span class="pill pill-green">Open</span></td><td class="tnum">3d</td>
+                      <td><div class="facility-actions"><button class="icon-btn" data-panel="facility-editor" aria-label="Edit facility"><span class="material-icons">edit</span></button></div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="facility-name"><span class="mini-icon amber"><span class="material-icons">science</span></span><div><strong>Cabadbaran Diagnostic Center</strong><span>Private · Poblacion 3</span></div></div></td>
+                      <td>Laboratory</td><td><span class="pill pill-amber">Needs review</span></td><td><span class="pill pill-neutral">Not reported</span></td><td class="tnum">4d</td>
+                      <td><div class="facility-actions"><button class="icon-btn" data-panel="facility-editor" aria-label="Edit facility"><span class="material-icons">edit</span></button></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Map record</h2><p>Pins come from the facility record</p></div></div>
+              <div class="panel-body tight">
+                <div class="map-panel" style="min-height:320px">
+                  <svg viewBox="0 0 380 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <rect width="380" height="360" fill="#DCE9E0"/>
+                    <path fill="#D1E5D5" d="M0 0h150l-18 76-52 18L38 148 0 138Z"/>
+                    <path fill="#D6E8DA" d="M190 0h190v120l-80 20-44-58-48 12Z"/>
+                    <path fill="#CBE3F0" d="M-20 230c62 8 92 40 150 38 62-2 84-40 140-36 42 2 68 20 110 18v42c-48 2-72-16-108-14-60 2-82 40-146 42-62 2-86-30-146-36Z"/>
+                    <g stroke="#F9FCF9" fill="none" stroke-linecap="round">
+                      <path d="M-20 100c68 6 92 52 154 54 60 2 78-46 138-42 46 2 66 24 128 20" stroke-width="16"/>
+                      <path d="M96-20c10 92 46 140 42 236-4 88-34 126-30 196" stroke-width="13"/>
+                      <path d="M296-20c-8 78-42 122-38 204 4 78 42 116 38 196" stroke-width="11"/>
+                    </g>
+                    <g fill="#EDF5EF"><rect x="58" y="144" width="58" height="40" rx="5"/><rect x="130" y="148" width="44" height="34" rx="5"/><rect x="238" y="140" width="48" height="38" rx="5"/><rect x="62" y="208" width="50" height="36" rx="5"/><rect x="128" y="212" width="58" height="30" rx="5"/><rect x="238" y="208" width="52" height="38" rx="5"/></g>
+                  </svg>
+                  <div class="map-overlay"></div>
+                  <div class="map-pin" style="left:46%; top:44%"><div class="pin-body"><span class="material-icons">local_hospital</span></div></div>
+                  <div class="map-pin is-amber" style="left:66%; top:38%"><div class="pin-body"><span class="material-icons">local_hospital</span></div></div>
+                  <div class="map-pin" style="left:34%; top:64%"><div class="pin-body"><span class="material-icons">medical_services</span></div></div>
+                  <div class="map-pin is-amber" style="left:26%; top:48%"><div class="pin-body"><span class="material-icons">science</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEW FACILITY -->
+      <section class="lgu-view" data-panel-view="new-facility" data-title="Plot a new facility">
+        <div class="page-head">
+          <div><div class="eyebrow">Direct to the server</div><h1>Plot a new facility</h1><p>Drop the pin first, add the basics, save as a draft. Publish after verification.</p></div>
+          <div class="head-actions"><button class="btn btn-outline" data-toast="Draft saved on the server."><span class="material-icons">save</span>Save draft</button><button class="btn btn-primary" data-toast="Facility published to the citizen app."><span class="material-icons">publish</span>Publish</button></div>
+        </div>
+
+        <div class="editor-layout">
+          <div>
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Location</h2><p>Plot the facility on the city map</p></div><span class="pill pill-blue">Pin required</span></div>
+              <div class="map-picker">
+                <svg viewBox="0 0 760 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="760" height="300" fill="#DCE9E0"/>
+                  <path fill="#D1E5D5" d="M0 0h250l-30 130-90 36L0 190Z"/>
+                  <path fill="#D6E8DA" d="M430 0h330v170l-110 26-60-60-60 12Z"/>
+                  <path fill="#CBE3F0" d="M-20 190c100 10 140 40 230 38 96-2 124-44 224-40 72 2 104 24 180 20v40c-92 2-128-22-190-20-104 2-132 42-230 44-96 2-132-34-214-40Z"/>
+                  <g stroke="#F9FCF9" fill="none" stroke-linecap="round"><path d="M-20 100c118 6 154 58 264 60 108 2 138-52 256-48 86 2 118 28 280 22" stroke-width="20"/><path d="M170-20c12 90 60 138 56 236-4 90-42 128-38 220" stroke-width="16"/><path d="M600-20c-10 78-56 126-50 210 6 86 60 126 54 224" stroke-width="14"/></g>
+                  <g fill="#EDF5EF"><rect x="120" y="140" width="70" height="44" rx="6"/><rect x="206" y="144" width="52" height="38" rx="6"/><rect x="348" y="134" width="60" height="42" rx="6"/><rect x="424" y="142" width="52" height="36" rx="6"/><rect x="512" y="140" width="58" height="44" rx="6"/></g>
+                </svg>
+                <div class="crosshair"></div>
+                <div class="picker-hint"><strong>Drag the map</strong> to place the pin. The entrance can be adjusted later in the facility record.</div>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Identity</h2><p>What the facility is</p></div></div>
+              <div class="form-grid">
+                <div class="form-field full"><label>Facility name</label><input value="New facility" placeholder="e.g. Barangay 9 Birthing Home"></div>
+                <div class="form-field"><label>Type</label><select><option>Hospital</option><option>Clinic</option><option>Pharmacy</option><option>Laboratory</option><option>Birthing home</option></select></div>
+                <div class="form-field"><label>Ownership</label><select><option>Public</option><option>Private</option><option>Mixed</option></select></div>
+                <div class="form-field"><label>Operator</label><input placeholder="City Health Office / private operator"></div>
+                <div class="form-field"><label>Level</label><select><option>Level 1</option><option>Level 2</option><option>Level 3</option><option>Not applicable</option></select></div>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Address & first contact</h2><p>Enough for a citizen to find and call</p></div></div>
+              <div class="form-grid">
+                <div class="form-field"><label>Barangay</label><select><option>Poblacion 1</option><option>Poblacion 2</option><option>Poblacion 3</option><option>Sanghan</option></select></div>
+                <div class="form-field"><label>Main phone</label><input placeholder="+63 85 …"></div>
+                <div class="form-field full"><label>Address line</label><input placeholder="Street, landmark, barangay"></div>
+                <div class="form-field full"><label>Entrance note</label><textarea placeholder="Where the entrance is, parking, accessibility"></textarea></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="editor-rail">
+            <div class="panel" style="margin-bottom:12px">
+              <div class="panel-head"><div><h2>Publish readiness</h2><p>What is still missing</p></div></div>
+              <div class="panel-body">
+                <div class="ready-list">
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Pin placed</strong><span>Location is on the map</span></div></div>
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Identity</strong><span>Name, type, ownership</span></div></div>
+                  <div class="ready-item warn"><span class="material-icons">error</span><div><strong>Address</strong><span>Add the barangay and street</span></div></div>
+                  <div class="ready-item warn"><span class="material-icons">error</span><div><strong>Contact</strong><span>At least one verified number</span></div></div>
+                  <div class="ready-item warn"><span class="material-icons">error</span><div><strong>Verification evidence</strong><span>Source, date, reviewer</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>What happens next</h2></div></div>
+              <div class="panel-body">
+                <p style="font-size:10px;color:var(--muted);line-height:1.6">Drafts are private to the LGU. Add services, hours, accreditation, and public information in the facility record. A verifier can publish it to the citizen app once the evidence is attached.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- FACILITY EDITOR -->
+      <section class="lgu-view" data-panel-view="facility-editor" data-title="Facility record">
+        <div class="page-head">
+          <div><div class="eyebrow">Facility record · LGU verified</div><h1>Cabadbaran District Hospital</h1><p>Published 12 Nov 2026 · version 7 · City Health Office owns this record.</p></div>
+          <div class="head-actions"><button class="btn btn-outline" data-toast="Draft saved."><span class="material-icons">save</span>Save draft</button><button class="btn btn-primary" data-toast="Facility record published."><span class="material-icons">publish</span>Publish changes</button></div>
+        </div>
+
+        <div class="editor-layout">
+          <div>
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Identity</h2><p>Name, ownership, level</p></div><span class="pill pill-green">Verified</span></div>
+              <div class="form-grid">
+                <div class="form-field full"><label>Facility name</label><input value="Cabadbaran District Hospital"></div>
+                <div class="form-field"><label>Type</label><select><option selected>Hospital</option><option>Clinic</option><option>Pharmacy</option><option>Laboratory</option></select></div>
+                <div class="form-field"><label>Ownership</label><select><option selected>Public</option><option>Private</option><option>Mixed</option></select></div>
+                <div class="form-field"><label>Operator</label><input value="Cabadbaran City"></div>
+                <div class="form-field"><label>Level</label><select><option>Level 1</option><option selected>Level 2</option><option>Level 3</option></select></div>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Location</h2><p>Address, pin, entrance</p></div><button class="btn btn-outline btn-sm" data-toast="Pin updated."><span class="material-icons">my_location</span>Set pin</button></div>
+              <div class="form-grid">
+                <div class="form-field"><label>Barangay</label><select><option selected>Poblacion 11</option><option>Poblacion 1</option><option>Poblacion 2</option></select></div>
+                <div class="form-field"><label>Entrance</label><input value="A. Dagani Street entrance"></div>
+                <div class="form-field full"><label>Address line</label><input value="A. Dagani Street, Poblacion 11, Cabadbaran"></div>
+              </div>
+              <div class="map-picker" style="margin-top:12px;min-height:220px">
+                <svg viewBox="0 0 760 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="760" height="220" fill="#DCE9E0"/>
+                  <path fill="#D1E5D5" d="M0 0h280l-30 100-90 30L0 150Z"/>
+                  <path fill="#CBE3F0" d="M-20 160c100 8 140 32 230 30 96-2 124-34 224-30 72 2 104 18 180 16v44H-20Z"/>
+                  <g stroke="#F9FCF9" fill="none" stroke-linecap="round"><path d="M-20 80c118 4 154 44 264 46 108 2 138-40 256-36 86 2 118 20 280 16" stroke-width="18"/><path d="M172-20c12 70 62 110 58 180-4 50-24 60-30 80" stroke-width="14"/><path d="M604-20c-10 58-58 92-52 150 6 54 48 60 52 90" stroke-width="12"/></g>
+                </svg>
+                <div class="crosshair"></div>
+                <div class="picker-hint">Pinned: 9.1142, 125.5278 · entrance can be dragged</div>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Contacts</h2><p>Verified numbers only</p></div><button class="btn btn-outline btn-sm" data-toast="Contact added."><span class="material-icons">add</span>Add</button></div>
+              <div class="form-grid">
+                <div class="form-field"><label>Main line</label><input value="+63 85 343 1000"></div>
+                <div class="form-field"><label>Emergency room</label><input value="+63 85 343 1000"></div>
+                <div class="form-field"><label>Administration</label><input value="+63 85 343 1001"></div>
+                <div class="form-field"><label>Ambulance</label><input value="+63 85 343 1111"></div>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Hours</h2><p>Regular and ER hours</p></div><button class="btn btn-outline btn-sm" data-toast="Hour exception added."><span class="material-icons">add</span>Exception</button></div>
+              <div class="settings-row"><span class="material-icons">schedule</span><div class="settings-main"><strong>Open 24 hours</strong><span>Emergency room is always open</span></div><button class="switch" data-toggle aria-label="Open 24 hours"></button></div>
+              <div class="form-grid" style="margin-top:8px"><div class="form-field"><label>Monday–Friday</label><input value="8:00 AM – 5:00 PM"></div><div class="form-field"><label>Saturday</label><input value="8:00 AM – 12:00 PM"></div></div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Services</h2><p>What the facility can actually do</p></div><button class="btn btn-outline btn-sm" data-toast="Service added."><span class="material-icons">add</span>Add service</button></div>
+              <div class="service-grid" style="grid-template-columns:repeat(3,1fr)">
+                <span class="service-item"><span class="material-icons">check_circle</span>Emergency</span>
+                <span class="service-item"><span class="material-icons">check_circle</span>X-Ray</span>
+                <span class="service-item"><span class="material-icons">check_circle</span>Maternity</span>
+                <span class="service-item"><span class="material-icons">check_circle</span>Laboratory</span>
+                <span class="service-item limited"><span class="material-icons">error</span>CT scan · limited</span>
+                <span class="service-item"><span class="material-icons">check_circle</span>Pharmacy</span>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Accreditation</h2><p>Licenses and coverage</p></div><button class="btn btn-outline btn-sm" data-toast="Accreditation added."><span class="material-icons">add</span>Add</button></div>
+              <div class="form-grid">
+                <div class="form-field"><label>DOH license</label><input value="DOH-CAR-001"></div>
+                <div class="form-field"><label>Valid until</label><input value="Nov 2028"></div>
+                <div class="form-field"><label>PhilHealth</label><input value="PH-001 · accredited"></div>
+                <div class="form-field"><label>HMO</label><input value="Maxicare, Intellicare"></div>
+              </div>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Public information</h2><p>Additional sections shown on the facility page</p></div><button class="btn btn-outline btn-sm" data-add-section><span class="material-icons">add</span>Add section</button></div>
+              <div class="section-editor-list">
+                <div class="section-editor-row">
+                  <input value="Visiting hours">
+                  <textarea>8:00 AM to 8:00 PM. Use the A. Dagani Street entrance.</textarea>
+                  <button class="icon-btn" data-remove-section aria-label="Remove section"><span class="material-icons">close</span></button>
+                </div>
+                <div class="section-editor-row">
+                  <input value="What to bring">
+                  <textarea>Valid ID, PhilHealth number, and a list of current medicines.</textarea>
+                  <button class="icon-btn" data-remove-section aria-label="Remove section"><span class="material-icons">close</span></button>
+                </div>
+                <div class="section-editor-row">
+                  <input value="Parking">
+                  <textarea>Limited parking at the rear; drop-off at the main gate.</textarea>
+                  <button class="icon-btn" data-remove-section aria-label="Remove section"><span class="material-icons">close</span></button>
+                </div>
+                <div class="section-editor-row">
+                  <input value="Accessibility">
+                  <textarea>Ramp at the main entrance; wheelchair available at the guard desk.</textarea>
+                  <button class="icon-btn" data-remove-section aria-label="Remove section"><span class="material-icons">close</span></button>
+                </div>
+              </div>
+              <p class="form-help" style="margin-top:8px">Each row becomes a section in the citizen facility page. Add dialysis, parking, visiting rules, payment notes, or anything the public needs.</p>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Live status</h2><p>Freshness is part of the record</p></div><span class="pill pill-green">Confirmed 5 min ago</span></div>
+              <div class="form-grid">
+                <div class="form-field"><label>ER status</label><select><option selected>Open</option><option>Divert</option><option>Limited</option><option>Closed</option><option>Unknown</option></select></div>
+                <div class="form-field"><label>Ambulance</label><select><option selected>Available</option><option>Unavailable</option><option>Unknown</option></select></div>
+                <div class="form-field"><label>Bed count (optional)</label><input value="Not published" disabled></div>
+                <div class="form-field"><label>Source</label><input value="Facility operator" disabled></div>
+              </div>
+              <button class="btn btn-soft btn-sm" style="margin-top:10px" data-toast="Status confirmed. Freshness reset."><span class="material-icons">check</span>Confirm status now</button>
+            </div>
+
+            <div class="editor-section">
+              <div class="editor-section-head"><div><h2>Verification & operators</h2><p>Provenance and who can update status</p></div><span class="pill pill-green">LGU verified</span></div>
+              <div class="form-grid">
+                <div class="form-field"><label>Source</label><input value="Field survey"></div>
+                <div class="form-field"><label>Verified by</label><input value="City Health Office · 12 Nov 2026"></div>
+                <div class="form-field"><label>Next review</label><input value="May 2027"></div>
+                <div class="form-field"><label>Evidence</label><input value="Survey form + facility photo"></div>
+              </div>
+              <div class="settings-row"><span class="material-icons">badge</span><div class="settings-main"><strong>Maria Santos · Facility operator</strong><span>Can update status, hours, and public notes</span></div><button class="btn btn-ghost btn-sm" data-toast="Operator access opened.">Manage</button></div>
+            </div>
+          </div>
+
+          <aside class="editor-rail">
+            <div class="panel" style="margin-bottom:12px">
+              <div class="panel-head"><div><h2>Publish readiness</h2><p>This record is live</p></div></div>
+              <div class="panel-body">
+                <div class="ready-list">
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Identity</strong><span>Complete</span></div></div>
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Location</strong><span>Pin and entrance set</span></div></div>
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Services</strong><span>6 listed</span></div></div>
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Public information</strong><span>4 sections</span></div></div>
+                  <div class="ready-item"><span class="material-icons">check_circle</span><div><strong>Verification</strong><span>Field survey · 12 Nov</span></div></div>
+                  <div class="ready-item warn"><span class="material-icons">schedule</span><div><strong>Next review</strong><span>May 2027 · 6 months</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel" style="margin-bottom:12px">
+              <div class="panel-head"><div><h2>Map preview</h2><p>What the citizen sees</p></div></div>
+              <div class="panel-body tight">
+                <div class="map-picker" style="min-height:170px">
+                  <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <rect width="320" height="170" fill="#DCE9E0"/>
+                    <path d="M-10 120c50-4 70-34 122-32 48 2 60 34 110 30 40-4 60-24 108-20" stroke="#fff" stroke-width="9" fill="none"/>
+                    <path d="M-10 52c40 2 62 18 98 16 40-2 54-26 100-24 38 2 58 18 158 14" stroke="#D2E6D8" stroke-width="2" fill="none"/>
+                    <circle cx="190" cy="70" r="26" fill="#D6EADB" opacity=".8"/>
+                  </svg>
+                  <div class="crosshair"></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Version</h2><p>Published 12 Nov 2026</p></div></div>
+              <div class="panel-body">
+                <div class="detail-label">Current version</div>
+                <div class="detail-value">v7 · City Health Office</div>
+                <div class="detail-label" style="margin-top:10px">Last audit</div>
+                <div class="detail-value">Content revision with field diff</div>
+                <button class="btn btn-outline btn-sm" style="margin-top:10px;width:100%" data-toast="Audit trail opened.">View audit trail</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ADVISORIES -->
+      <section class="lgu-view" data-panel-view="advisories" data-title="Advisories">
+        <div class="page-head">
+          <div><div class="eyebrow">Time-bound public notices</div><h1>Advisories</h1><p>5 published · 1 expiring today. LGU-verified, with a source and an end time.</p></div>
+          <div class="head-actions"><button class="btn btn-primary" data-toast="New advisory draft started."><span class="material-icons">add</span>New advisory</button></div>
         </div>
 
         <div class="grid grid-12">
           <div class="col-7">
             <div class="panel">
-              <div class="tabs"><button class="tab-btn is-active">All</button><button class="tab-btn">New</button><button class="tab-btn">Acknowledged</button><button class="tab-btn">In progress</button><button class="tab-btn">Resolved</button></div>
-              <div class="filterbar">
-                <div class="search"><span class="material-icons">search</span><input type="search" placeholder="Search case, place, reporter" aria-label="Search reports"></div>
-                <button class="select-pill" data-toast="Cluster filter opened.">All clusters <span class="material-icons" style="font-size:14px;vertical-align:-2px">expand_more</span></button>
-                <button class="select-pill" data-toast="Severity filter opened.">All severity <span class="material-icons" style="font-size:14px;vertical-align:-2px">expand_more</span></button>
-                <span class="pill pill-neutral">Newest first</span>
+              <div class="panel-head"><div><h2>Published advisories</h2><p>Active and scheduled</p></div></div>
+              <div style="overflow-x:auto">
+                <table class="table">
+                  <thead><tr><th>Advisory</th><th>Level</th><th>Area</th><th>Expires</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td><div class="case-id">Flood watch along the Cabadbaran River</div><div class="case-sub">CDRRMO · 6h ago</div></td><td><span class="pill pill-amber">Watch</span></td><td>Poblacion 1, 2, 3</td><td class="tnum">6h</td><td><button class="icon-btn" data-toast="Advisory editor opened." aria-label="Edit advisory"><span class="material-icons">edit</span></button></td></tr>
+                    <tr><td><div class="case-id">Road closed: A. Dagani Street</div><div class="case-sub">City Engineering · 38m ago</div></td><td><span class="pill pill-red">Critical</span></td><td>Poblacion 11</td><td class="tnum">4h</td><td><button class="icon-btn" data-toast="Advisory editor opened." aria-label="Edit advisory"><span class="material-icons">edit</span></button></td></tr>
+                    <tr><td><div class="case-id">Dengue prevention drive</div><div class="case-sub">City Health · 2d ago</div></td><td><span class="pill pill-green">Information</span></td><td>City-wide</td><td class="tnum">12d</td><td><button class="icon-btn" data-toast="Advisory editor opened." aria-label="Edit advisory"><span class="material-icons">edit</span></button></td></tr>
+                  </tbody>
+                </table>
               </div>
-              <table class="table">
-                <thead><tr><th>Case</th><th>Cluster</th><th>Channel</th><th>Place</th><th>Age</th><th>Status</th></tr></thead>
-                <tbody>
-                  <tr data-case-row data-case-id="EMC-2026-000142" data-case-title="Chest pain · 911 referral · Poblacion 2"><td><div class="case-id">EMC-2026-000142</div><div class="case-sub">via app · anonymous</div></td><td>Medical</td><td><span class="pill pill-blue">911</span></td><td>Poblacion 2</td><td class="tnum">2m</td><td><span class="pill pill-red">New</span></td></tr>
-                  <tr data-case-row data-case-id="EMC-2026-000141" data-case-title="Fire · 911 referral · Sanghan"><td><div class="case-id">EMC-2026-000141</div><div class="case-sub">via 911 · BFP support</div></td><td>Fire</td><td><span class="pill pill-blue">911</span></td><td>Sanghan</td><td class="tnum">8m</td><td><span class="pill pill-amber">Acknowledged</span></td></tr>
-                  <tr data-case-row data-case-id="EMC-2026-000139" data-case-title="Difficulty breathing · LGU coordination · Poblacion 9"><td><div class="case-id">EMC-2026-000139</div><div class="case-sub">via app · LGU coordination</div></td><td>Medical</td><td><span class="pill pill-neutral">LGU</span></td><td>Poblacion 9</td><td class="tnum">14m</td><td><span class="pill pill-blue">En route</span></td></tr>
-                  <tr data-case-row data-case-id="EMC-2026-000136" data-case-title="Welfare check · LGU coordination · Poblacion 1"><td><div class="case-id">EMC-2026-000136</div><div class="case-sub">via app · LGU coordination</div></td><td>Welfare</td><td><span class="pill pill-neutral">LGU</span></td><td>Poblacion 1</td><td class="tnum">21m</td><td><span class="pill pill-red">New</span></td></tr>
-                  <tr data-case-row data-case-id="EMC-2026-000131" data-case-title="Fall · LGU coordination · Poblacion 7"><td><div class="case-id">EMC-2026-000131</div><div class="case-sub">via caller · CHO support</div></td><td>Medical</td><td><span class="pill pill-neutral">LGU</span></td><td>Poblacion 7</td><td class="tnum">28m</td><td><span class="pill pill-green">Resolved</span></td></tr>
-                </tbody>
-              </table>
             </div>
           </div>
-
           <div class="col-5">
-            <div class="panel detail-panel">
-              <div class="detail-hero">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><div class="case-id" data-detail-id>EMC-2026-000142</div><span class="pill pill-blue">911 referral</span><span class="pill pill-red">New</span></div>
-                <h2 data-detail-title>Chest pain · 911 referral · Poblacion 2</h2>
-                <p>911 owns dispatch · LGU support · Major · 2 min ago</p>
-                <div class="detail-actions"><button class="btn btn-primary" data-toast="Case acknowledged.">Acknowledge</button><button class="btn btn-outline" data-toast="Escalation queue opened.">Escalate</button></div>
-              </div>
-              <div class="detail-section">
-                <div class="detail-grid">
-                  <div><div class="detail-label">Reporter</div><div class="detail-value">Anonymous · +63 917 ••• 0142</div></div>
-                  <div><div class="detail-label">Barangay</div><div class="detail-value">Poblacion 2, Cabadbaran</div></div>
-                  <div><div class="detail-label">Dispatch owner</div><div class="detail-value">911 · EMS</div></div>
-                  <div><div class="detail-label">LGU support</div><div class="detail-value">CHO / EMS · AMB-01</div></div>
-                  <div><div class="detail-label">SLA</div><div class="detail-value" style="color:var(--red);font-weight:700">LGU ack in 0m 48s</div></div>
-                  <div><div class="detail-label">Handoff</div><div class="detail-value">911 ref · pending</div></div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Compose</h2><p>Publish a verified notice</p></div><span class="pill pill-neutral">Draft</span></div>
+              <div class="panel-body">
+                <div class="form-field"><label>Title</label><input placeholder="e.g. Flood watch along the Cabadbaran River"></div>
+                <div class="form-grid" style="margin-top:10px">
+                  <div class="form-field"><label>Level</label><select><option>Information</option><option selected>Watch</option><option>Warning</option><option>Critical</option></select></div>
+                  <div class="form-field"><label>Area</label><select><option>Poblacion 1, 2, 3</option><option>City-wide</option><option>Poblacion 11</option></select></div>
                 </div>
-              </div>
-              <div class="detail-section">
-                <div class="detail-label">Routing chain</div>
-                <div class="detail-value" style="margin-top:6px">911 → CHO / EMS (LGU support) → AMB-01</div>
-              </div>
-              <div class="detail-section">
-                <div class="detail-label">Timeline</div>
-                <div class="timeline">
-                  <div class="timeline-item done"><span class="timeline-dot"></span><div class="timeline-main"><strong>911 referral received</strong><span>14:18 · app · caller connected to 911</span></div></div>
-                  <div class="timeline-item done"><span class="timeline-dot"></span><div class="timeline-main"><strong>LGU support triaged</strong><span>14:19 · Command Center → CHO / EMS</span></div></div>
-                  <div class="timeline-item"><span class="timeline-dot"></span><div class="timeline-main"><strong>Awaiting acknowledgement</strong><span>LGU SLA 14:20 · 48 seconds left</span></div></div>
+                <div class="form-field" style="margin-top:10px"><label>What the citizen should do</label><textarea placeholder="Plain language, one action per line."></textarea></div>
+                <div class="form-grid" style="margin-top:10px">
+                  <div class="form-field"><label>Starts</label><input value="Now"></div>
+                  <div class="form-field"><label>Ends</label><input value="In 6 hours"></div>
                 </div>
-              </div>
-              <div class="detail-section" style="display:flex;gap:6px">
-                <button class="btn btn-outline btn-sm" data-toast="Full case file opened.">Open full file</button>
-                <button class="btn btn-ghost btn-sm" data-toast="Reporter privacy opened.">Privacy</button>
+                <div class="detail-label" style="margin-top:12px">Source</div>
+                <div class="detail-value">CDRRMO · sample</div>
+                <button class="btn btn-primary" style="margin-top:14px;width:100%" data-toast="Advisory published to the citizen app."><span class="material-icons">campaign</span>Publish advisory</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- CRISIS -->
-      <section class="lgu-view" data-panel-view="crisis" data-title="Crisis Mode">
+      <!-- LIBRARY -->
+      <section class="lgu-view" data-panel-view="library" data-title="Guides & directory">
         <div class="page-head">
-          <div><div class="eyebrow">EOC · Flood response</div><h1>Crisis Mode</h1><p>Active since 13:40 · CDRRMO, BFP, CHO, CSWDO, PNP</p></div>
-          <div class="head-actions"><span class="pill pill-lime" data-crisis-badge>EOC active</span><button class="btn btn-outline" data-crisis="standdown">Stand down</button><button class="btn btn-primary" data-toast="Broadcast advisory opened."><span class="material-icons">campaign</span>Broadcast advisory</button></div>
+          <div><div class="eyebrow">Static information</div><h1>Guides & directory</h1><p>First-aid content and verified hotlines. Published once, readable offline.</p></div>
+          <div class="head-actions"><button class="btn btn-primary" data-toast="New guide started."><span class="material-icons">add</span>Add content</button></div>
         </div>
 
-        <div class="crisis-banner">
-          <span class="material-icons">crisis_alert</span>
-          <div><h2>Flood watch along the Cabadbaran River</h2><p>911 dispatch remains primary · EOC coordinates city support · 312 evacuees across 4 shelters · 9 LGU units deployed</p></div>
-          <button class="btn" data-toast="Broadcast draft opened.">Review draft</button>
-        </div>
-
-        <div class="grid grid-12" style="margin-top:18px">
-          <div class="col-8">
-            <div class="kpi-grid">
-              <div class="kpi"><div class="kpi-label">Shelters open</div><div class="kpi-value tnum">4</div><div class="kpi-delta good">+1 since 13:00</div></div>
-              <div class="kpi"><div class="kpi-label">Evacuees</div><div class="kpi-value tnum">312</div><div class="kpi-delta warn">68% capacity</div></div>
-              <div class="kpi"><div class="kpi-label">Units deployed</div><div class="kpi-value tnum">9</div><div class="kpi-delta good">4 ambulances</div></div>
-              <div class="kpi"><div class="kpi-label">Advisory reach</div><div class="kpi-value tnum">68%</div><div class="kpi-delta warn">push + SMS</div></div>
+        <div class="panel" data-subtabs>
+          <div class="tabs"><button class="tab-btn is-active" data-subtab="guides">Guides</button><button class="tab-btn" data-subtab="directory">Directory</button></div>
+          <div data-subview="guides">
+            <div style="overflow-x:auto">
+              <table class="table">
+                <thead><tr><th>Guide</th><th>Category</th><th>Steps</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div class="case-id">Hands-only CPR</div><div class="case-sub">Pinned by 312 citizens</div></td><td>First aid</td><td class="tnum">3</td><td><span class="pill pill-green">Published</span></td><td class="tnum">2d</td><td><button class="icon-btn" data-toast="Guide editor opened." aria-label="Edit guide"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">Stop severe bleeding</div><div class="case-sub">Pinned by 88 citizens</div></td><td>First aid</td><td class="tnum">3</td><td><span class="pill pill-green">Published</span></td><td class="tnum">2d</td><td><button class="icon-btn" data-toast="Guide editor opened." aria-label="Edit guide"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">Evacuate safely</div><div class="case-sub">Pinned by 41 citizens</div></td><td>Disaster</td><td class="tnum">3</td><td><span class="pill pill-green">Published</span></td><td class="tnum">2d</td><td><button class="icon-btn" data-toast="Guide editor opened." aria-label="Edit guide"><span class="material-icons">edit</span></button></td></tr>
+                </tbody>
+              </table>
             </div>
-            <div class="grid" style="margin-top:12px">
-              <div class="panel">
-                <div class="panel-head"><div><h2>Shelter capacity</h2><p>Live from CSWDO</p></div><button class="btn btn-ghost btn-sm" data-toast="Shelter roster opened.">View roster</button></div>
-                <div class="panel-body">
-                  <div class="shelter-row"><div style="display:flex;justify-content:space-between;font-size:10px"><strong>Poblacion 1 covered court</strong><span class="tnum">96 / 120</span></div><div class="shelter-bar"><span style="width:80%"></span></div></div>
-                  <div class="shelter-row"><div style="display:flex;justify-content:space-between;font-size:10px"><strong>Sanghan elementary school</strong><span class="tnum">118 / 150</span></div><div class="shelter-bar"><span class="warn" style="width:79%"></span></div></div>
-                  <div class="shelter-row"><div style="display:flex;justify-content:space-between;font-size:10px"><strong>Poblacion 3 gym</strong><span class="tnum">72 / 100</span></div><div class="shelter-bar"><span class="warn" style="width:72%"></span></div></div>
-                  <div class="shelter-row"><div style="display:flex;justify-content:space-between;font-size:10px"><strong>Barangay 9 hall</strong><span class="tnum">26 / 80</span></div><div class="shelter-bar"><span style="width:32%"></span></div></div>
-                </div>
+          </div>
+          <div data-subview="directory" hidden>
+            <div style="overflow-x:auto">
+              <table class="table">
+                <thead><tr><th>Entry</th><th>Category</th><th>Phone</th><th>Office</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div class="case-id">National Emergency Hotline</div></td><td>Emergency</td><td class="tnum">911</td><td>—</td><td><span class="pill pill-green">Published</span></td><td><button class="icon-btn" data-toast="Directory entry opened." aria-label="Edit entry"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">Cabadbaran City Health Office</div></td><td>Health</td><td class="tnum">+63 85 343 1122</td><td>City Health</td><td><span class="pill pill-green">Published</span></td><td><button class="icon-btn" data-toast="Directory entry opened." aria-label="Edit entry"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">Cabadbaran EMS</div></td><td>EMS</td><td class="tnum">+63 85 343 1122</td><td>City Health</td><td><span class="pill pill-green">Published</span></td><td><button class="icon-btn" data-toast="Directory entry opened." aria-label="Edit entry"><span class="material-icons">edit</span></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSISTANCE -->
+      <section class="lgu-view" data-panel-view="assistance" data-title="Assistance">
+        <div class="page-head">
+          <div><div class="eyebrow">Programme catalogue</div><h1>Assistance</h1><p>Visible to every phone-verified citizen. No ID verification gate.</p></div>
+          <div class="head-actions"><button class="btn btn-primary" data-toast="New programme draft started."><span class="material-icons">add</span>Add programme</button></div>
+        </div>
+
+        <div class="grid grid-12">
+          <div class="col-8">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Programmes</h2><p>What the citizen can browse and apply for</p></div></div>
+              <div style="overflow-x:auto">
+                <table class="table">
+                  <thead><tr><th>Programme</th><th>Agency</th><th>Office</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td><div class="case-id">Medical assistance</div><div class="case-sub">Hospital and medicine costs</div></td><td>CSWDO</td><td>CSWDO</td><td><span class="pill pill-green">Published</span></td><td class="tnum">1d</td><td><button class="icon-btn" data-toast="Programme editor opened." aria-label="Edit programme"><span class="material-icons">edit</span></button></td></tr>
+                    <tr><td><div class="case-id">PhilHealth enrolment</div><div class="case-sub">Coverage and contributions</div></td><td>PhilHealth</td><td>City Health</td><td><span class="pill pill-green">Published</span></td><td class="tnum">3d</td><td><button class="icon-btn" data-toast="Programme editor opened." aria-label="Edit programme"><span class="material-icons">edit</span></button></td></tr>
+                    <tr><td><div class="case-id">Burial assistance</div><div class="case-sub">AICS / CSWDO support</div></td><td>DSWD</td><td>CSWDO</td><td><span class="pill pill-green">Published</span></td><td class="tnum">5d</td><td><button class="icon-btn" data-toast="Programme editor opened." aria-label="Edit programme"><span class="material-icons">edit</span></button></td></tr>
+                  </tbody>
+                </table>
               </div>
-              <div class="panel">
-                <div class="panel-head"><div><h2>Deployment</h2><p>Units and desks on this incident</p></div></div>
-                <div class="panel-body">
-                  <div class="feed">
-                    <div class="feed-item"><span class="feed-icon blue"><span class="material-icons">ambulance</span></span><div class="feed-main"><strong>AMB-01 · CHO / EMS</strong><span>Poblacion 2 · en route</span></div><span class="feed-time">2m</span></div>
-                    <div class="feed-item"><span class="feed-icon red"><span class="material-icons">local_fire_department</span></span><div class="feed-main"><strong>FT-01 · BFP</strong><span>Sanghan · on scene</span></div><span class="feed-time">14m</span></div>
-                    <div class="feed-item"><span class="feed-icon"><span class="material-icons">volunteer_activism</span></span><div class="feed-main"><strong>CSWDO shelter team</strong><span>Poblacion 1 · on scene</span></div><span class="feed-time">32m</span></div>
-                  </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="panel" style="margin-bottom:12px">
+              <div class="panel-head"><div><h2>Access rule</h2><p>Keep it simple</p></div></div>
+              <div class="panel-body">
+                <div class="provenance" style="margin-top:0"><span class="material-icons">phone_iphone</span><div><strong>Every phone-verified citizen</strong><span>No PhilHealth login, no government ID, no LGU verification gate. The mobile number is the identity.</span></div></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Citizen preview</h2><p>What a programme card says</p></div></div>
+              <div class="panel-body">
+                <div class="facility-card" style="margin-top:0">
+                  <h3>Medical assistance</h3>
+                  <p>Help with hospital and medicine costs for eligible Cabadbaran residents.</p>
+                  <div class="service-grid" style="grid-template-columns:1fr 1fr;margin-top:8px"><span class="service-item"><span class="material-icons">check_circle</span>Hospital bills</span><span class="service-item"><span class="material-icons">check_circle</span>Medicines</span></div>
+                  <button class="btn btn-soft btn-sm" style="margin-top:10px" data-toast="Programme preview opened.">Preview programme</button>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="col-4">
-            <div class="panel">
-              <div class="panel-head"><div><h2>Alert level</h2><p>City-wide broadcast</p></div></div>
-              <div class="panel-body">
-                <div class="alert-level"><button class="level-chip">1</button><button class="level-chip">2</button><button class="level-chip is-active">3</button><button class="level-chip">4</button><button class="level-chip">5</button></div>
-                <p class="radio-ticker" style="margin-top:12px">Level 3: flooding is likely in low-lying barangays. Prepare to evacuate. Follow barangay instructions.</p>
+      <!-- SUPPORT REQUESTS -->
+      <section class="lgu-view" data-panel-view="support" data-title="Support requests">
+        <div class="page-head">
+          <div><div class="eyebrow">Secondary coordination</div><h1>Support requests</h1><p>911 owns the emergency response. This board assigns LGU support and records the referral.</p></div>
+          <div class="head-actions"><span class="pill pill-neutral"><span class="material-icons">call</span>911 primary</span><button class="btn btn-outline" data-toast="Support map opened."><span class="material-icons">map</span>Open map</button></div>
+        </div>
+
+        <div class="grid grid-12">
+          <div class="col-8">
+            <div class="kanban">
+              <div class="kanban-column">
+                <div class="kanban-head"><h2>Waiting for assignment</h2><span class="pill pill-red">2</span></div>
+                <div class="kanban-card">
+                  <div style="display:flex;gap:6px;align-items:center"><span class="case-id">EMC-2026-000142</span><span class="pill pill-blue">911</span></div>
+                  <h3>Chest pain · Poblacion 2</h3>
+                  <p>911 referral · LGU support requested · 2 minutes old · verified mobile on file.</p>
+                  <div class="kanban-actions"><button class="btn btn-primary" data-toast="Assign desk opened.">Assign office</button><button class="btn btn-outline" data-toast="Referral detail opened.">Open</button></div>
+                </div>
+                <div class="kanban-card">
+                  <div style="display:flex;gap:6px;align-items:center"><span class="case-id">EMC-2026-000136</span><span class="pill pill-neutral">LGU</span></div>
+                  <h3>Welfare check · Poblacion 1</h3>
+                  <p>CSWDO support · 21 minutes old · anonymous on the public card, verified phone on file.</p>
+                  <div class="kanban-actions"><button class="btn btn-primary" data-toast="Assign desk opened.">Assign office</button><button class="btn btn-outline" data-toast="Request detail opened.">Open</button></div>
+                </div>
+              </div>
+              <div class="kanban-column">
+                <div class="kanban-head"><h2>Assigned to LGU</h2><span class="pill pill-blue">2</span></div>
+                <div class="kanban-card">
+                  <div style="display:flex;gap:6px;align-items:center"><span class="case-id">EMC-2026-000139</span><span class="pill pill-neutral">LGU</span></div>
+                  <h3>Difficulty breathing · Poblacion 9</h3>
+                  <p>CHO / EMS · AMB-01 · en route · citizen tracking live.</p>
+                  <div class="kanban-actions"><button class="btn btn-outline" data-toast="Status update opened.">Update status</button><button class="btn btn-ghost" data-toast="Support request closed.">Close</button></div>
+                </div>
+                <div class="kanban-card">
+                  <div style="display:flex;gap:6px;align-items:center"><span class="case-id">EMC-2026-000131</span><span class="pill pill-blue">911</span></div>
+                  <h3>Fall · Poblacion 7</h3>
+                  <p>CSWDO · resolved at 14:02 · referral recorded.</p>
+                  <div class="kanban-actions"><span class="pill pill-green">Resolved</span></div>
+                </div>
               </div>
             </div>
-            <div class="panel" style="margin-top:12px">
-              <div class="panel-head"><div><h2>Radio log</h2><p>Latest field transmissions</p></div></div>
+          </div>
+          <div class="col-4">
+            <div class="panel">
+              <div class="panel-head"><div><h2>LGU units</h2><p>What can be assigned</p></div></div>
               <div class="panel-body">
-                <div class="radio-ticker">14:28 · AMB-01: “En route to Poblacion 2, ETA 6.”<br><br>14:24 · BFP FT-01: “Sanghan fire out, overhauling.”<br><br>14:19 · CDRRMO: “River at 4.2 m and rising.”</div>
+                <div class="queue-list">
+                  <div class="queue-row"><span class="queue-time">AMB</span><span class="queue-main"><strong>AMB-01 · CHO / EMS</strong><span>Assigned · EMC-000139</span></span><span class="queue-side pill pill-blue">En route</span></div>
+                  <div class="queue-row"><span class="queue-time">AMB</span><span class="queue-main"><strong>AMB-02 · CHO / EMS</strong><span>Available at Poblacion 11</span></span><span class="queue-side pill pill-green">Ready</span></div>
+                  <div class="queue-row"><span class="queue-time">FT</span><span class="queue-main"><strong>FT-01 · BFP</strong><span>Available at Sanghan</span></span><span class="queue-side pill pill-green">Ready</span></div>
+                  <div class="queue-row"><span class="queue-time">PAT</span><span class="queue-main"><strong>PAT-01 · PNP</strong><span>Available at Poblacion 2</span></span><span class="queue-side pill pill-green">Ready</span></div>
+                </div>
+                <div class="divider" style="margin:12px 0"></div>
+                <p style="font-size:9px;color:var(--muted);line-height:1.5">The LGU board does not dispatch 911 emergencies. It assigns LGU-owned support and records the referral.</p>
               </div>
             </div>
           </div>
@@ -375,183 +749,49 @@
       </section>
 
       <!-- OFFICES -->
-      <section class="lgu-view" data-panel-view="offices" data-title="Offices & Routing">
+      <section class="lgu-view" data-panel-view="offices" data-title="Offices & operators">
         <div class="page-head">
-          <div><div class="eyebrow">Directory and rules</div><h1>Offices & Routing</h1><p>5 active desks · 2 coverage gaps · 1 pending review</p></div>
-          <div class="head-actions"><button class="btn btn-outline" data-toast="Coverage gap report opened.">Coverage gaps</button><button class="btn btn-primary" data-toast="Add desk form opened."><span class="material-icons">add</span>Add desk</button></div>
+          <div><div class="eyebrow">Ownership and access</div><h1>Offices & operators</h1><p>Who owns content, who can update a facility, and which units can be assigned.</p></div>
+          <div class="head-actions"><button class="btn btn-outline" data-toast="Coverage gap report opened.">Coverage gaps</button><button class="btn btn-primary" data-toast="Add operator form opened."><span class="material-icons">add</span>Add operator</button></div>
         </div>
 
         <div class="panel" data-subtabs>
-          <div class="tabs"><button class="tab-btn is-active" data-subtab="directory">Directory</button><button class="tab-btn" data-subtab="routing">Routing</button></div>
-          <div data-subview="directory">
+          <div class="tabs"><button class="tab-btn is-active" data-subtab="desks">Offices</button><button class="tab-btn" data-subtab="operators">Facility operators</button><button class="tab-btn" data-subtab="units">LGU units</button></div>
+          <div data-subview="desks">
             <div class="panel-body">
               <div class="office-grid">
-                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">campaign</span></span><div><h3>Command Center</h3><div class="office-sub">EOC · 24/7</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>4</strong><span>Open cases</span></div><div class="office-stat"><strong>2</strong><span>Dispatchers</span></div></div></div>
-                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">local_fire_department</span></span><div><h3>BFP Cabadbaran</h3><div class="office-sub">Fire · rescue</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>3</strong><span>Open cases</span></div><div class="office-stat"><strong>1</strong><span>Unit ready</span></div></div></div>
-                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">medical_services</span></span><div><h3>CHO / EMS</h3><div class="office-sub">Medical transport</div></div><span class="pill pill-amber" style="margin-left:auto">Busy</span></div><div class="office-stats"><div class="office-stat"><strong>5</strong><span>Open cases</span></div><div class="office-stat"><strong>2</strong><span>Units ready</span></div></div></div>
-                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">volunteer_activism</span></span><div><h3>CSWDO</h3><div class="office-sub">Welfare · assistance</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>2</strong><span>Open cases</span></div><div class="office-stat"><strong>4</strong><span>Caseworkers</span></div></div></div>
-                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">local_police</span></span><div><h3>PNP Cabadbaran</h3><div class="office-sub">Partner · police</div></div><span class="pill pill-neutral" style="margin-left:auto">Partner</span></div><div class="office-stats"><div class="office-stat"><strong>0</strong><span>Open cases</span></div><div class="office-stat"><strong>1</strong><span>Unit ready</span></div></div></div>
-                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">holiday_village</span></span><div><h3>Barangay Sanghan</h3><div class="office-sub">Barangay desk</div></div><span class="pill pill-amber" style="margin-left:auto">Gap</span></div><div class="office-stats"><div class="office-stat"><strong>1</strong><span>Open case</span></div><div class="office-stat"><strong>0</strong><span>Responders</span></div></div></div>
+                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">verified_user</span></span><div><h3>City Health Office</h3><div class="office-sub">Facility verifier · content owner</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>42</strong><span>Facilities</span></div><div class="office-stat"><strong>3</strong><span>In review</span></div></div></div>
+                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">support_agent</span></span><div><h3>Command Center</h3><div class="office-sub">Support coordination</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>2</strong><span>Support requests</span></div><div class="office-stat"><strong>4</strong><span>Units</span></div></div></div>
+                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">local_fire_department</span></span><div><h3>BFP Cabadbaran</h3><div class="office-sub">Fire and rescue support</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>1</strong><span>Unit</span></div><div class="office-stat"><strong>1</strong><span>Facility operator</span></div></div></div>
+                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">volunteer_activism</span></span><div><h3>CSWDO</h3><div class="office-sub">Welfare · assistance</div></div><span class="pill pill-green" style="margin-left:auto">Active</span></div><div class="office-stats"><div class="office-stat"><strong>3</strong><span>Programmes</span></div><div class="office-stat"><strong>1</strong><span>Support request</span></div></div></div>
+                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">local_police</span></span><div><h3>PNP Cabadbaran</h3><div class="office-sub">Partner · police support</div></div><span class="pill pill-neutral" style="margin-left:auto">Partner</span></div><div class="office-stats"><div class="office-stat"><strong>1</strong><span>Unit</span></div><div class="office-stat"><strong>0</strong><span>Open requests</span></div></div></div>
+                <div class="office-card"><div class="office-top"><span class="office-icon"><span class="material-icons">holiday_village</span></span><div><h3>Barangay Sanghan</h3><div class="office-sub">Local support desk</div></div><span class="pill pill-amber" style="margin-left:auto">Gap</span></div><div class="office-stats"><div class="office-stat"><strong>0</strong><span>Facility operators</span></div><div class="office-stat"><strong>1</strong><span>Coverage gap</span></div></div></div>
               </div>
             </div>
           </div>
-          <div data-subview="routing" hidden>
-            <div class="panel-body">
-              <div class="grid grid-12">
-                <div class="col-7">
-                  <div class="chart-card">
-                    <div class="chart-title">Routing matrix</div>
-                    <div class="chart-sub">Primary and backup desk by cluster</div>
-                    <table class="matrix">
-                      <thead><tr><th>Cluster</th><th>Primary</th><th>Backup</th><th>SLA</th></tr></thead>
-                      <tbody>
-                        <tr><td>Medical</td><td class="primary-route">CHO / EMS</td><td class="backup-route">Command Center</td><td class="tnum">2 / 5 min</td></tr>
-                        <tr><td>Fire</td><td class="primary-route">BFP</td><td class="backup-route">Command Center</td><td class="tnum">1 / 3 min</td></tr>
-                        <tr><td>Rescue</td><td class="primary-route">BFP</td><td class="backup-route">PNP</td><td class="tnum">2 / 5 min</td></tr>
-                        <tr><td>Police</td><td class="primary-route">PNP</td><td class="backup-route">Command Center</td><td class="tnum">2 / 5 min</td></tr>
-                        <tr><td>Welfare</td><td class="primary-route">CSWDO</td><td class="backup-route">Barangay desk</td><td class="tnum">5 / 10 min</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-                <div class="col-5">
-                  <div class="chart-card">
-                    <div class="chart-title">Route simulator</div>
-                    <div class="chart-sub">Preview the desk and unit for a case</div>
-                    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
-                      <span class="pill pill-green">Medical</span><span class="pill pill-neutral">Major</span><span class="pill pill-neutral">Poblacion 2</span>
-                    </div>
-                    <div style="margin-top:14px;padding:12px;border-radius:12px;background:var(--emerald-soft)">
-                      <div class="detail-label">Primary desk</div>
-                      <div style="font-weight:700;font-size:12px;margin-top:3px">CHO / EMS</div>
-                      <div class="detail-label" style="margin-top:10px">Backup</div>
-                      <div style="font-weight:700;font-size:12px;margin-top:3px">Command Center</div>
-                      <div class="detail-label" style="margin-top:10px">Nearest unit</div>
-                      <div style="font-weight:700;font-size:12px;margin-top:3px">AMB-01 · 2.1 km · 6 min</div>
-                    </div>
-                    <button class="btn btn-primary btn-sm" style="margin-top:12px" data-toast="Route simulated. Offer sent.">Simulate offer</button>
-                  </div>
-                </div>
-              </div>
+          <div data-subview="operators" hidden>
+            <div style="overflow-x:auto">
+              <table class="table">
+                <thead><tr><th>Facility</th><th>Operator</th><th>Role</th><th>Authorized</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div class="case-id">Cabadbaran District Hospital</div></td><td>Maria Santos</td><td>Status reporter</td><td class="tnum">12 Nov 2026</td><td><span class="pill pill-green">Active</span></td><td><button class="icon-btn" data-toast="Operator access opened." aria-label="Manage operator"><span class="material-icons">manage_accounts</span></button></td></tr>
+                  <tr><td><div class="case-id">Duay Hospital</div></td><td>Jose Lim</td><td>Manager</td><td class="tnum">10 Nov 2026</td><td><span class="pill pill-green">Active</span></td><td><button class="icon-btn" data-toast="Operator access opened." aria-label="Manage operator"><span class="material-icons">manage_accounts</span></button></td></tr>
+                  <tr><td><div class="case-id">City Health Office</div></td><td>Dr. Reyes</td><td>Status reporter</td><td class="tnum">08 Nov 2026</td><td><span class="pill pill-green">Active</span></td><td><button class="icon-btn" data-toast="Operator access opened." aria-label="Manage operator"><span class="material-icons">manage_accounts</span></button></td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- ANALYTICS -->
-      <section class="lgu-view" data-panel-view="analytics" data-title="Analytics">
-        <div class="page-head">
-          <div><div class="eyebrow">Last 7 days</div><h1>Analytics</h1><p>Volume, response, and office load across the city.</p></div>
-          <div class="head-actions"><span class="pill pill-neutral">7 days</span><span class="pill pill-neutral">30 days</span><span class="pill pill-neutral">90 days</span><button class="btn btn-primary" data-toast="Export report opened."><span class="material-icons">download</span>Export</button></div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">Median acknowledgement</div><div class="kpi-value tnum">2m 14s</div><div class="kpi-delta good">18s faster than last week</div></div>
-          <div class="kpi"><div class="kpi-label">Median dispatch</div><div class="kpi-value tnum">7m 02s</div><div class="kpi-delta warn">42s slower</div></div>
-          <div class="kpi"><div class="kpi-label">Median resolution</div><div class="kpi-value tnum">48m</div><div class="kpi-delta good">6m faster</div></div>
-          <div class="kpi"><div class="kpi-label">SLA met</div><div class="kpi-value tnum">91%</div><div class="kpi-delta bad">3% lower</div></div>
-        </div>
-
-        <div class="grid grid-12" style="margin-top:16px">
-          <div class="col-8">
-            <div class="chart-card">
-              <div class="chart-title">Request volume</div>
-              <div class="chart-sub">Cases per day · all clusters</div>
-              <svg viewBox="0 0 760 210" preserveAspectRatio="none" style="height:210px">
-                <g stroke="#E1E9E3" stroke-width="1"><line x1="0" y1="40" x2="760" y2="40"/><line x1="0" y1="80" x2="760" y2="80"/><line x1="0" y1="120" x2="760" y2="120"/><line x1="0" y1="160" x2="760" y2="160"/></g>
-                <path d="M0 150 C60 144 90 120 140 126 C190 132 220 96 280 104 C340 112 360 72 420 82 C480 92 510 60 570 66 C630 72 670 42 760 48 L760 210 L0 210Z" fill="#E7F4EC"/>
-                <path d="M0 150 C60 144 90 120 140 126 C190 132 220 96 280 104 C340 112 360 72 420 82 C480 92 510 60 570 66 C630 72 670 42 760 48" stroke="#0A6B3D" stroke-width="3" fill="none"/>
-                <g fill="#0A6B3D"><circle cx="0" cy="150" r="4"/><circle cx="140" cy="126" r="4"/><circle cx="280" cy="104" r="4"/><circle cx="420" cy="82" r="4"/><circle cx="570" cy="66" r="4"/><circle cx="760" cy="48" r="4"/></g>
-                <g fill="#8B9A91" font-family="Inter" font-size="9"><text x="0" y="205">Mon</text><text x="120" y="205">Tue</text><text x="240" y="205">Wed</text><text x="360" y="205">Thu</text><text x="480" y="205">Fri</text><text x="600" y="205">Sat</text><text x="720" y="205">Sun</text></g>
-              </svg>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="chart-card" style="height:100%">
-              <div class="chart-title">Cluster mix</div>
-              <div class="chart-sub">Share of cases this week</div>
-              <svg viewBox="0 0 200 200" style="height:170px;margin:8px auto 0;display:block;max-width:190px">
-                <circle cx="100" cy="100" r="70" fill="none" stroke="#EFF4F0" stroke-width="18"/>
-                <circle cx="100" cy="100" r="70" fill="none" stroke="#0A6B3D" stroke-width="18" stroke-dasharray="220 440" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-                <circle cx="100" cy="100" r="70" fill="none" stroke="#B45309" stroke-width="18" stroke-dasharray="90 440" stroke-dashoffset="-224" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-                <circle cx="100" cy="100" r="70" fill="none" stroke="#1D4ED8" stroke-width="18" stroke-dasharray="60 440" stroke-dashoffset="-318" stroke-linecap="round" transform="rotate(-90 100 100)"/>
-                <text x="100" y="96" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="24" font-weight="800" fill="#0B1F16">52</text>
-                <text x="100" y="114" text-anchor="middle" font-family="Inter" font-size="9" fill="#5F7268">cases</text>
-              </svg>
-              <div class="donut-legend"><div class="donut-row"><i class="legend-dot" style="background:#0A6B3D"></i>Medical <strong>52%</strong></div><div class="donut-row"><i class="legend-dot" style="background:#B45309"></i>Fire / rescue <strong>28%</strong></div><div class="donut-row"><i class="legend-dot" style="background:#1D4ED8"></i>Welfare / safety <strong>20%</strong></div></div>
-            </div>
-          </div>
-          <div class="col-7">
-            <div class="chart-card">
-              <div class="chart-title">Response heatmap</div>
-              <div class="chart-sub">Acknowledgement speed by hour and day</div>
-              <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:12px">
-                <span class="heat" style="background:#E7F4EC"></span><span class="heat" style="background:#D9EEE1"></span><span class="heat" style="background:#B7DFC7"></span><span class="heat" style="background:#8BCBA5"></span><span class="heat" style="background:#5DB47F"></span><span class="heat" style="background:#2E9258"></span><span class="heat" style="background:#0A6B3D"></span><span class="heat" style="background:#0A6B3D"></span><span class="heat" style="background:#5DB47F"></span><span class="heat" style="background:#8BCBA5"></span><span class="heat" style="background:#D9EEE1"></span><span class="heat" style="background:#E7F4EC"></span>
-                <span class="heat" style="background:#D9EEE1"></span><span class="heat" style="background:#B7DFC7"></span><span class="heat" style="background:#8BCBA5"></span><span class="heat" style="background:#5DB47F"></span><span class="heat" style="background:#2E9258"></span><span class="heat" style="background:#0A6B3D"></span><span class="heat" style="background:#0A6B3D"></span><span class="heat" style="background:#2E9258"></span><span class="heat" style="background:#5DB47F"></span><span class="heat" style="background:#B7DFC7"></span><span class="heat" style="background:#E7F4EC"></span><span class="heat" style="background:#EFF4F0"></span>
-                <span class="heat" style="background:#EFF4F0"></span><span class="heat" style="background:#D9EEE1"></span><span class="heat" style="background:#B7DFC7"></span><span class="heat" style="background:#8BCBA5"></span><span class="heat" style="background:#5DB47F"></span><span class="heat" style="background:#2E9258"></span><span class="heat" style="background:#0A6B3D"></span><span class="heat" style="background:#0A6B3D"></span><span class="heat" style="background:#8BCBA5"></span><span class="heat" style="background:#D9EEE1"></span><span class="heat" style="background:#EFF4F0"></span><span class="heat" style="background:#EFF4F0"></span>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--muted);margin-top:6px"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
-            </div>
-          </div>
-          <div class="col-5">
-            <div class="chart-card" style="height:100%">
-              <div class="chart-title">Office load</div>
-              <div class="chart-sub">Open cases by desk</div>
-              <div style="display:grid;gap:10px;margin-top:14px">
-                <div><div style="display:flex;justify-content:space-between;font-size:10px"><strong>CHO / EMS</strong><span class="tnum">5</span></div><div class="shelter-bar"><span style="width:72%"></span></div></div>
-                <div><div style="display:flex;justify-content:space-between;font-size:10px"><strong>Command Center</strong><span class="tnum">4</span></div><div class="shelter-bar"><span style="width:58%"></span></div></div>
-                <div><div style="display:flex;justify-content:space-between;font-size:10px"><strong>BFP</strong><span class="tnum">3</span></div><div class="shelter-bar"><span style="width:44%"></span></div></div>
-                <div><div style="display:flex;justify-content:space-between;font-size:10px"><strong>CSWDO</strong><span class="tnum">2</span></div><div class="shelter-bar"><span style="width:30%"></span></div></div>
-                <div><div style="display:flex;justify-content:space-between;font-size:10px"><strong>PNP</strong><span class="tnum">0</span></div><div class="shelter-bar"><span style="width:2%"></span></div></div>
-              </div>
-              <div style="margin-top:14px;padding:10px;border-radius:10px;background:var(--amber-soft);font-size:9.5px;line-height:1.5;color:#7A4A0B">CHO / EMS is carrying the highest load. Consider routing non-urgent medical transport to the backup desk.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- AFTER ACTION -->
-      <section class="lgu-view" data-panel-view="after" data-title="After-Action">
-        <div class="page-head">
-          <div><div class="eyebrow">Review and learn</div><h1>After-Action</h1><p>Flood response · 12 November 2026 · closed 18 November</p></div>
-          <div class="head-actions"><button class="btn btn-outline" data-toast="Incident selector opened.">Change incident</button><button class="btn btn-primary" data-toast="PDF prepared (sample)."><span class="material-icons">download</span>Export PDF</button></div>
-        </div>
-
-        <div class="grid grid-12">
-          <div class="col-8">
-            <div class="panel">
-              <div class="panel-body">
-                <div class="after-hero">
-                  <div class="score-ring"><strong>87</strong></div>
-                  <div style="flex:1"><div class="detail-label">Response score</div><h2 style="font-family:var(--display);font-size:22px;letter-spacing:-.045em;margin-top:3px">Flood response · 12 Nov 2026</h2><p style="font-size:10.5px;color:var(--muted);margin-top:3px">38 cases · 4 offices · 9 units · median resolution 52 min</p></div>
-                  <span class="pill pill-green">Closed</span>
-                </div>
-                <div class="divider" style="margin:16px 0"></div>
-                <div class="detail-label">Timeline</div>
-                <div class="timeline" style="margin-top:8px">
-                  <div class="timeline-item done"><span class="timeline-dot"></span><div class="timeline-main"><strong>Flood watch published</strong><span>12 Nov · 13:40 · CDRRMO</span></div></div>
-                  <div class="timeline-item done"><span class="timeline-dot"></span><div class="timeline-main"><strong>EOC activated</strong><span>12 Nov · 14:05 · Command Center</span></div></div>
-                  <div class="timeline-item done"><span class="timeline-dot"></span><div class="timeline-main"><strong>Shelters opened</strong><span>12 Nov · 15:20 · CSWDO</span></div></div>
-                  <div class="timeline-item done"><span class="timeline-dot"></span><div class="timeline-main"><strong>Stand down</strong><span>14 Nov · 09:10 · EOC</span></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-4">
-            <div class="panel">
-              <div class="panel-head"><div><h2>Lessons</h2><p>Agreed with the responding desks</p></div></div>
-              <div class="panel-body">
-                <div class="lesson-row"><span class="lesson-check"><span class="material-icons">check</span></span><div><strong>Pre-stage ambulances</strong><span>Move two units to Poblacion 2 before the river reaches the second mark.</span></div></div>
-                <div class="lesson-row"><span class="lesson-check"><span class="material-icons">check</span></span><div><strong>One shelter liaison</strong><span>CSWDO and barangay share a single roster to avoid double-counting.</span></div></div>
-                <div class="lesson-row"><span class="lesson-check off"><span class="material-icons">remove</span></span><div><strong>Radio handover script</strong><span>Draft a 20-second handover for the next shift.</span></div></div>
-              </div>
-            </div>
-            <div class="panel" style="margin-top:12px">
-              <div class="panel-head"><div><h2>Actions</h2><p>Owner and due date</p></div></div>
-              <div class="panel-body">
-                <div class="settings-row"><span class="material-icons">task_alt</span><div class="settings-main"><strong>Update the flood routing rule</strong><span>Command Center · due 30 Nov</span></div><span class="pill pill-amber">Open</span></div>
-                <div class="settings-row"><span class="material-icons">task_alt</span><div class="settings-main"><strong>Add shelter capacity feed</strong><span>CSWDO · due 03 Dec</span></div><span class="pill pill-neutral">Queued</span></div>
-              </div>
+          <div data-subview="units" hidden>
+            <div style="overflow-x:auto">
+              <table class="table">
+                <thead><tr><th>Unit</th><th>Kind</th><th>Office</th><th>Status</th><th>Current request</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td><div class="case-id">AMB-01</div></td><td>Ambulance</td><td>CHO / EMS</td><td><span class="pill pill-blue">En route</span></td><td class="tnum">EMC-000139</td><td><button class="icon-btn" data-toast="Unit opened." aria-label="Open unit"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">AMB-02</div></td><td>Ambulance</td><td>CHO / EMS</td><td><span class="pill pill-green">Available</span></td><td class="tnum">—</td><td><button class="icon-btn" data-toast="Unit opened." aria-label="Open unit"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">FT-01</div></td><td>Fire truck</td><td>BFP</td><td><span class="pill pill-green">Available</span></td><td class="tnum">—</td><td><button class="icon-btn" data-toast="Unit opened." aria-label="Open unit"><span class="material-icons">edit</span></button></td></tr>
+                  <tr><td><div class="case-id">PAT-01</div></td><td>Patrol</td><td>PNP</td><td><span class="pill pill-green">Available</span></td><td class="tnum">—</td><td><button class="icon-btn" data-toast="Unit opened." aria-label="Open unit"><span class="material-icons">edit</span></button></td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -560,12 +800,12 @@
       <!-- SETTINGS -->
       <section class="lgu-view" data-panel-view="settings" data-title="Settings">
         <div class="page-head">
-          <div><div class="eyebrow">Workspace</div><h1>Settings</h1><p>Workspace identity, privacy, and integrations.</p></div>
+          <div><div class="eyebrow">Workspace</div><h1>Settings</h1><p>Publication rules, verification cadence, and integrations.</p></div>
           <div class="head-actions"><button class="btn btn-primary" data-toast="Settings saved.">Save changes</button></div>
         </div>
 
         <div class="panel" data-subtabs>
-          <div class="tabs"><button class="tab-btn is-active" data-subtab="workspace">Workspace</button><button class="tab-btn" data-subtab="privacy">Privacy</button><button class="tab-btn" data-subtab="integrations">Integrations</button></div>
+          <div class="tabs"><button class="tab-btn is-active" data-subtab="workspace">Workspace</button><button class="tab-btn" data-subtab="publication">Publication</button><button class="tab-btn" data-subtab="integrations">Integrations</button></div>
           <div data-subview="workspace">
             <div class="panel-body">
               <div class="grid grid-12">
@@ -573,41 +813,41 @@
                   <div class="chart-card">
                     <div class="chart-title">Workspace identity</div>
                     <div class="chart-sub">Cabadbaran City · Region XIII</div>
-                    <div class="field" style="margin-top:12px"><label>Workspace name</label><input value="Cabadbaran City Command Center"></div>
+                    <div class="field" style="margin-top:12px"><label>Workspace name</label><input value="Cabadbaran City Information Desk"></div>
                     <div class="field"><label>Default timezone</label><input value="Asia/Manila"></div>
                     <div class="field"><label>Default language</label><input value="English"></div>
-                    <button class="btn btn-outline btn-sm" style="margin-top:12px" data-toast="Identity editor opened.">Edit identity</button>
                   </div>
                 </div>
                 <div class="col-6">
                   <div class="chart-card">
                     <div class="chart-title">Notifications</div>
-                    <div class="chart-sub">What the duty desk hears</div>
-                    <div class="settings-row"><span class="material-icons">notifications</span><div class="settings-main"><strong>New case assigned</strong><span>Push and in-app</span></div><button class="switch" data-toggle aria-label="New case notifications"></button></div>
-                    <div class="settings-row"><span class="material-icons">schedule</span><div class="settings-main"><strong>SLA at risk</strong><span>Push and in-app</span></div><button class="switch" data-toggle aria-label="SLA notifications"></button></div>
-                    <div class="settings-row"><span class="material-icons">campaign</span><div class="settings-main"><strong>Advisory published</strong><span>In-app only</span></div><button class="switch off" data-toggle aria-label="Advisory notifications"></button></div>
+                    <div class="chart-sub">What the content desk hears</div>
+                    <div class="settings-row"><span class="material-icons">warning</span><div class="settings-main"><strong>Live status is stale</strong><span>Push and in-app</span></div><button class="switch" data-toggle aria-label="Stale status notifications"></button></div>
+                    <div class="settings-row"><span class="material-icons">edit_note</span><div class="settings-main"><strong>Facility needs review</strong><span>In-app only</span></div><button class="switch" data-toggle aria-label="Review notifications"></button></div>
+                    <div class="settings-row"><span class="material-icons">schedule</span><div class="settings-main"><strong>Advisory expiring</strong><span>Push and in-app</span></div><button class="switch" data-toggle aria-label="Advisory notifications"></button></div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-          <div data-subview="privacy" hidden>
+          <div data-subview="publication" hidden>
             <div class="panel-body">
               <div class="grid grid-12">
                 <div class="col-6">
                   <div class="chart-card">
-                    <div class="chart-title">Medical access</div>
-                    <div class="chart-sub">Break-glass is logged and expires in 15 minutes</div>
-                    <div class="settings-row"><span class="material-icons">lock</span><div class="settings-main"><strong>Break-glass requires a reason</strong><span>Command staff only</span></div><button class="switch" data-toggle aria-label="Break-glass reason"></button></div>
-                    <div class="settings-row"><span class="material-icons">visibility</span><div class="settings-main"><strong>Access log retention</strong><span>7 years</span></div><span class="pill pill-neutral">Policy</span></div>
+                    <div class="chart-title">Verification cadence</div>
+                    <div class="chart-sub">How often a facility record is reviewed</div>
+                    <div class="settings-row"><span class="material-icons">verified</span><div class="settings-main"><strong>Standard facility review</strong><span>Every 180 days</span></div><span class="pill pill-neutral">180d</span></div>
+                    <div class="settings-row"><span class="material-icons">local_hospital</span><div class="settings-main"><strong>High-acuity services</strong><span>ER, ICU, maternity</span></div><span class="pill pill-neutral">90d</span></div>
                   </div>
                 </div>
                 <div class="col-6">
                   <div class="chart-card">
-                    <div class="chart-title">Case data</div>
-                    <div class="chart-sub">Retention and redaction</div>
-                    <div class="settings-row"><span class="material-icons">inventory_2</span><div class="settings-main"><strong>Case metadata</strong><span>5 years</span></div><span class="pill pill-neutral">Policy</span></div>
-                    <div class="settings-row"><span class="material-icons">my_location</span><div class="settings-main"><strong>Unit positions</strong><span>30 days</span></div><span class="pill pill-neutral">Policy</span></div>
+                    <div class="chart-title">Freshness</div>
+                    <div class="chart-sub">When live status becomes stale</div>
+                    <div class="settings-row"><span class="material-icons">emergency</span><div class="settings-main"><strong>ER status</strong><span>Citizen sees “call to confirm” after expiry</span></div><span class="pill pill-neutral">45 min</span></div>
+                    <div class="settings-row"><span class="material-icons">ambulance</span><div class="settings-main"><strong>Ambulance availability</strong><span>Short-lived</span></div><span class="pill pill-neutral">15 min</span></div>
+                    <div class="settings-row"><span class="material-icons">bed</span><div class="settings-main"><strong>Bed count</strong><span>Only if a facility publishes it</span></div><span class="pill pill-neutral">60 min</span></div>
                   </div>
                 </div>
               </div>
@@ -619,20 +859,17 @@
                 <div class="col-7">
                   <div class="chart-card">
                     <div class="chart-title">Connectors</div>
-                    <div class="chart-sub">External systems that feed the workspace</div>
-                    <div class="settings-row"><span class="material-icons">cell_tower</span><div class="settings-main"><strong>SMS gateway</strong><span>OTP and notification channel · not connected</span></div><button class="btn btn-outline btn-sm" data-toast="SMS gateway setup opened.">Manage</button></div>
-                    <div class="settings-row"><span class="material-icons">local_hospital</span><div class="settings-main"><strong>Hospital status feed</strong><span>Facility operators · 2 active</span></div><span class="pill pill-green">Connected</span></div>
-                    <div class="settings-row"><span class="material-icons">map</span><div class="settings-main"><strong>Mapbox</strong><span>Routing and live map</span></div><span class="pill pill-green">Connected</span></div>
+                    <div class="chart-sub">External systems that keep the record true</div>
+                    <div class="settings-row"><span class="material-icons">map</span><div class="settings-main"><strong>Mapbox</strong><span>Map pins and routing preview</span></div><span class="pill pill-green">Connected</span></div>
+                    <div class="settings-row"><span class="material-icons">local_hospital</span><div class="settings-main"><strong>Facility status feed</strong><span>Facility operators · 2 active</span></div><span class="pill pill-green">Connected</span></div>
+                    <div class="settings-row"><span class="material-icons">cell_tower</span><div class="settings-main"><strong>SMS gateway</strong><span>OTP and notification channel</span></div><button class="btn btn-outline btn-sm" data-toast="SMS gateway setup opened.">Manage</button></div>
                   </div>
                 </div>
                 <div class="col-5">
                   <div class="chart-card">
-                    <div class="chart-title">Recent sync</div>
-                    <div class="chart-sub">Last 24 hours</div>
-                    <div class="feed" style="margin-top:10px">
-                      <div class="feed-item"><span class="feed-icon"><span class="material-icons">check</span></span><div class="feed-main"><strong>Facility statuses</strong><span>18 updates synced</span></div><span class="feed-time">2m</span></div>
-                      <div class="feed-item"><span class="feed-icon amber"><span class="material-icons">sync_problem</span></span><div class="feed-main"><strong>SMS gateway</strong><span>Not configured</span></div><span class="feed-time">—</span></div>
-                    </div>
+                    <div class="chart-title">911 boundary</div>
+                    <div class="chart-sub">What this workspace does not do</div>
+                    <p style="font-size:10px;color:var(--muted);line-height:1.6;margin-top:10px">This console publishes verified information and coordinates LGU support after 911. It does not receive 911 calls, dispatch emergency medical transport, or replace the PSAP. A 911 referral can be recorded on a support request.</p>
                   </div>
                 </div>
               </div>

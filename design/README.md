@@ -5,30 +5,29 @@ Static HTML/CSS/JS for design review. No build step.
 Open [`index.html`](index.html) for the overview, or go straight to:
 
 - [`citizen.html`](citizen.html) — the phone prototype: Care, Map, Saved, You, SOS, Track, Report, Alerts, Facility.
-- [`lgu.html`](lgu.html) — the desktop workspace: login, Command Center, Reports and case detail, Crisis Mode, Offices & Routing, Analytics, After-Action, Settings.
+- [`lgu.html`](lgu.html) — the information console: staff login, Overview, Facilities, facility record editor, plot a new facility, Advisories, Guides & directory, Assistance, Support requests, Offices & operators, Settings.
 
 ## The 911-first model
 
 **911 owns emergency dispatch.** EmergenC is the verified-information and LGU-coordination layer, not a second PSAP.
 
 - The citizen SOS screen makes **Call 911** the primary action. The secondary action is **Ask the LGU for help**: non-emergency transport, barangay rescue, welfare, or a recorded 911 referral.
-- The LGU workspace coordinates LGU support and referrals. Cases carry a channel (`911` or `LGU`) and a dispatch owner. LGU SLAs measure LGU acknowledgement and coordination, not 911 dispatch.
+- The LGU workspace publishes and updates verified information and coordinates LGU support after 911. It does not triage incident reports, run an EOC, or review response progress; the citizen thread does that.
 - The tracking thread shows both: `911 referral · LGU support`.
 
 ## Accounts
 
-The prototype shows the **verified citizen** state. Every account starts with a
-phone-verified mobile number. A **guest** is a phone-verified account without ID
-verification: it sees the same Care, Map, Saved, You, and coordination surfaces,
-but **Assistance is not rendered anywhere**. Verification with a government ID
-promotes the account to the verified tier, which unlocks Assistance.
+Every account starts with a phone-verified mobile number. **Assistance is
+available to every phone-verified user.** There is no PhilHealth login,
+government ID, or LGU verification gate. The prototype shows the standard
+phone-verified state.
 
 ## Design system
 
 - Citizen: warm paper (`#F5F7F4`), white reading cards, emerald signal (`#0A6B3D`), lime for ready/live (`#C7F26A`), red only for SOS/critical.
-- LGU: the same tokens with a deep forest rail (`#08251A`) and dense light panels. The contrast is deliberate: paper field guide vs. control room.
+- LGU: the same tokens with a deep forest rail (`#08251A`) and dense light panels. The contrast is deliberate: paper field guide vs. information desk.
 - Type: Plus Jakarta Sans for display, Inter for body and controls.
-- The repeated motif is the **care thread**: a hairline and node grammar used in tracking, the LGU queue, and after-action.
+- The repeated motif is the **care thread**: a hairline and node grammar used in tracking, the support board, and the facility record.
 - Icons are Material Symbols Rounded. Fonts and brand marks are local in `assets/`.
 
 ## Notes

@@ -25,9 +25,9 @@ The four product purposes are the internal spine:
 
 - **Information** — verified public content: facilities, advisories, guides,
   hotlines, office directory.
-- **Assistance** — a gated part of information: programmes, eligibility,
-  applications, benefits. It belongs to information but is only visible to
-  identity-verified citizens.
+- **Assistance** — a part of information: programmes, eligibility, applications,
+  benefits. It belongs to information and is available to every phone-verified
+  citizen.
 - **Routing** — choosing the responsible office, unit, and destination for a case.
 - **Coordination** — the operational job of getting a unit to the case and moving
   the case through response to closure.
@@ -125,31 +125,29 @@ supporting unit or change service type without losing its history.
 
 Every citizen account starts with a **phone number verified by OTP**. There is no
 anonymous case creation. The phone is the callback number used for 911 referrals
-and LGU coordination. A guest is a phone-verified account without identity
-verification, not an anonymous session.
+and LGU coordination.
+
+**Assistance is available to every phone-verified account.** We do not require a
+PhilHealth account, a government ID, or an LGU verification review. The phone is
+the only required identity.
 
 | Tier | How | Sees |
 |---|---|---|
 | Anonymous session | Not signed in | Published information only; cannot create a case |
-| Guest | Phone OTP, no ID verification | Public information; 911 referrals and LGU coordination; own cases; no Assistance |
-| Verified citizen | Phone OTP + government ID approved by an LGU verifier | Everything a guest sees, plus Assistance programmes and applications |
-| LGU staff | Email/password or SSO, membership in an office | Office-scoped content, queues, cases, and reports |
+| Citizen | Phone OTP | Information, 911 referrals, LGU coordination, own cases, Medical ID/ICE, Assistance |
+| LGU staff | Email/password or SSO, membership in an office | Office-scoped content, facilities, coordination, reports |
 | Responder | Staff account with responder role and unit crew assignment | Assigned cases, medical snapshot, position streaming |
 
-`citizen_profiles.phone_verified_at` records the OTP confirmation;
-`account_tier` is `guest` until an approved, unexpired verification promotes it to
-`verified`. The case insert trigger requires a verified phone for citizen and
-guest cases and fills `reporter_phone` from the profile when the client did not
-supply one.
+`citizen_profiles.phone_verified_at` records the OTP confirmation. The case insert
+trigger requires a verified phone for citizen and guest cases and fills
+`reporter_phone` from the profile when the client did not supply one.
 
-Government ID types accepted at launch: PhilSys national ID, passport, driver's
-license, UMID, PhilHealth ID, voter's ID, senior citizen ID, PWD ID, and barangay
-certificate. Verification is manual review with `pending → approved / rejected →
-expired`. Approved verification is valid for 24 months or until the document's
-expiry, whichever is sooner.
+`citizen_verifications` and `account_tier` may remain for an optional future trust
+badge. They do not gate Assistance; the assistance policy checks
+`private.is_phone_verified()` only.
 
-Guests keep emergency and coordination access. Losing the phone number loses the
-account; Assistance is not visible anywhere in the guest surface.
+Losing the phone number loses the account. Assistance is not hidden from a
+phone-verified user.
 
 ### 6.3 Multi-LGU from day one
 
@@ -175,9 +173,9 @@ on `cases` is revoked from clients. A case can be transferred between LGUs by a
 command dispatcher through an audited RPC that updates `lgu_id`, records a
 `case_event`, and notifies both command centers.
 
-A citizen's `home_lgu_id` is set on first verification or in profile completion.
-It is required before the citizen can use **Assistance**; it is optional for
-emergency cases because people travel.
+A citizen's `home_lgu_id` is set during phone-verified profile completion. It is
+used to scope **Assistance** programmes; it is optional for emergency cases
+because people travel. It is not an identity-verification gate.
 
 ### 6.4 Dispatch: central queue plus partner queues
 
@@ -214,8 +212,8 @@ reviewed by the owning office.
 
 ### 6.7 Medical data
 
-Medical ID is stored on the device by default. A verified citizen may opt into
-server-side storage so it survives a lost phone. When a case is created with
+Medical ID is stored on the device by default. A phone-verified citizen may opt
+into server-side storage so it survives a lost phone. When a case is created with
 consent, an immutable **medical snapshot** is attached to that case. Only the
 case owner, the assigned responders, and the command center under a logged
 break-glass action can read it. The snapshot expires 30 days after case closure.
@@ -405,7 +403,7 @@ Foreign-key columns are indexed.
 | `office_services` | What an office handles | `office_id`, `service_type` |
 | `staff_memberships` | Staff ↔ office ↔ role | `id`, `user_id uuid`, `lgu_id`, `office_id`, `role`, `status`, unique `(user_id, office_id, role)` |
 | `citizen_profiles` | Citizen basics | `user_id uuid pk`, `home_lgu_id`, `display_name`, `phone`, `phone_verified_at`, `account_tier`, `locale`, `last_seen_at` |
-| `citizen_verifications` | Assistance gate | `id`, `user_id`, `id_type`, `id_last4`, `document_path`, `status`, `reviewed_by`, `reviewed_at`, `expires_at` |
+| `citizen_verifications` | Optional trust badge | `id`, `user_id`, `id_type`, `id_last4`, `document_path`, `status`, `reviewed_by`, `reviewed_at`, `expires_at` |
 | `medical_profiles` | Optional server Medical ID | `user_id pk`, `blood_type`, `allergies text[]`, `conditions text[]`, `medications`, `organ_donor`, `emergency_contact_name`, `emergency_contact_phone` |
 | `emergency_contacts` | Citizen ICE contacts | `id`, `user_id`, `name`, `phone`, `relationship`, `is_primary` |
 | `household_members` | Assistance eligibility | `id`, `user_id`, `name`, `relationship`, `birth_date`, `is_dependent` |
@@ -489,7 +487,7 @@ constraints after the referenced tables exist.
 Application status: `draft`, `submitted`, `under_review`, `needs_info`,
 `approved`, `denied`, `released`, `withdrawn`.
 
-Programme tenancy: a verified citizen sees programmes where
+Programme tenancy: a phone-verified citizen sees programmes where
 `programme.lgu_id = citizen.home_lgu_id`; an application inherits `lgu_id` from
 its programme. If `home_lgu_id` is null, Assistance is behind a "set your LGU"
 step. An application names a beneficiary: self, a household member, or another
@@ -737,7 +735,7 @@ Helpers:
 | Live facility status | R | R | R | R/W own | R/W | R/W |
 | Facility verification, operators, accreditation | — | — | — | verifier W own | W | W |
 | Facility issues ("report outdated") | — | W own | W own | R/W own | R/W | R/W |
-| Assistance programmes | — | — | R | R/W own | R | R/W |
+| Assistance programmes | R | R | R | R/W own | R | R/W |
 | Applications | — | — | R/W own | R/W own office | R | R |
 | Own case | R/W | R/W | R/W | — | — | — |
 | Cases in office / offers | — | — | — | R/W | R/W all LGU | R |
@@ -749,13 +747,15 @@ Helpers:
 
 Additional rules:
 
-- A guest may create a case only through `public.create_case(...)`, which forces
-  `origin = 'guest'` and `citizen_id = auth.uid()`. A verified citizen uses the
-  same RPC with `origin = 'citizen'`. Direct `insert` on `cases` is revoked.
+- A phone-verified account may create a case through `public.create_case(...)`,
+  with `origin = 'guest'` when no optional profile verification exists, or
+  `origin = 'citizen'`. Anonymous sessions cannot create cases. Direct `insert`
+  on `cases` is revoked.
 - A guest cannot select programmes or applications.
-- Guest accounts are phone-verified but read zero `assistance_programmes` rows;
-  the table is gated by `private.is_verified_citizen()`. The client must hide the
-  Assistance surface entirely for a guest, not render an empty catalogue.
+- Every phone-verified account can read published `assistance_programmes`; the
+  policy checks `private.is_phone_verified()`, not an ID verification tier. The
+  client renders Assistance for every signed-in user. Anonymous sessions have no
+  Assistance grant.
 - Staff can never read a citizen's verification document unless they hold the
   `verifier` role for that LGU.
 - A facility operator is not a tenant-wide staff role. The `facility_operators`
@@ -923,8 +923,8 @@ snapshots, medical access grants, SLA policies, the case-creation and dispatch
 RPCs, escalation sweep, case realtime. This is the heart of the product.
 
 **Phase 3 — Assistance.** Programmes, requirements, applications (with
-beneficiary), documents, events, verification review workflow, assistance
-gating.
+beneficiary), documents, events. Available to every phone-verified account;
+optional ID review is a trust badge, not an access gate.
 
 **Phase 4 — Hardening.** Audit and access-log views, after-action views,
 retention and partition jobs, analytics, push worker, load tests.
