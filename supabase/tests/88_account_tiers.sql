@@ -3,7 +3,8 @@ begin;
 insert into auth.users (id, phone) values
   ('00000000-0000-0000-0000-000000000161', '+63 917 000 0161'),
   ('00000000-0000-0000-0000-000000000162', '+63 917 000 0162'),
-  ('00000000-0000-0000-0000-000000000163', '+63 917 000 0163');
+  ('00000000-0000-0000-0000-000000000163', '+63 917 000 0163'),
+  ('00000000-0000-0000-0000-000000000164', '+63 917 000 0164');
 
 update auth.users
 set phone_confirmed_at = null
@@ -39,13 +40,18 @@ insert into public.citizen_verifications (
 );
 
 insert into public.assistance_programmes (
-  lgu_id, slug, name, summary, status, published_at
+  lgu_id, slug, name, summary, status, published_at,
+  trust_state, verified_by, verified_at, last_checked_at
 ) values (
   (select id from public.lgus where slug = 'cabadbaran'),
   'medical-assistance',
   'Medical assistance',
   'Help with hospital and medicine costs.',
   'published',
+  now(),
+  'lgu_verified',
+  '00000000-0000-0000-0000-000000000164',
+  now(),
   now()
 );
 
