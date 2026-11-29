@@ -1,7 +1,8 @@
 # EmergenC Backend & Database — Domain Design
 
-**Status:** Proposed
+**Status:** Approved
 **Date:** 2026-11-29
+**Implementation:** Phases 0–2 are built in `supabase/`; assistance remains a later plan.
 **Scope:** Postgres schema, identity, access control, realtime, storage, and the
 backend contracts the citizen and LGU surfaces will share.
 **Out of scope:** Flutter UI, visual design, LGU web layout, payment disbursement,
