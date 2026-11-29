@@ -23,7 +23,7 @@ void main() {
     expect(error, isNull, reason: 'Unexpected build/layout error: $error');
   }
 
-  testWidgets('facility record builds, scrolls and reports outdated info', (
+  testWidgets('facility record builds, scrolls and is honest about unknown', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -45,25 +45,20 @@ void main() {
     );
     await settle(tester);
     expect(find.text('What they can handle'), findsOneWidget);
-    expect(find.text('Emergency'), findsOneWidget);
+    expect(find.text('Emergency room'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('See something outdated?'),
+      find.text('Where this came from'),
       300,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 30,
     );
     await settle(tester);
     expect(find.text('Where this came from'), findsOneWidget);
-    expect(find.text('See something outdated?'), findsOneWidget);
+    expect(find.text('Published facility record'), findsOneWidget);
 
-    await tester.tap(find.text('Report'));
-    await settle(tester);
-    expect(find.text('Report outdated info'), findsOneWidget);
-    expect(find.text('Send to City Health Office'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.close_rounded).last);
-    await settle(tester);
+    // EmergenC does not accept reports or requests. There is no report CTA.
+    expect(find.text('See something outdated?'), findsNothing);
     expect(find.text('Report outdated info'), findsNothing);
   });
 }

@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../state/ec_app_state.dart';
 import '../theme/ec_colors.dart';
 import '../theme/ec_theme.dart';
 import '../theme/ec_tokens.dart';
 import '../widgets/ec_kit.dart';
 import '../widgets/ec_widgets.dart' show ecSnack;
 import 'alerts/alerts_header.dart';
-import 'alerts/alerts_map.dart';
 import 'alerts/alerts_models.dart';
 import 'alerts/alerts_panels.dart';
 import 'alerts/alerts_sheets.dart';
 import 'alerts/alerts_widgets.dart';
-import 'report_flow.dart';
 
 class CitizenAlertsScreen extends StatefulWidget {
   const CitizenAlertsScreen({super.key});
@@ -36,7 +33,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
   bool _quietHours = false;
   bool _criticalAlways = true;
   bool _sound = true;
-  bool _locationSharing = true;
 
   @override
   void dispose() {
@@ -48,7 +44,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
   List<AlertItem> get _visibleOfficial {
     final q = _search.text.trim().toLowerCase();
     final items = AlertsSample.official.where((alert) {
-      if (_filter == AlertsFilter.nearby) return false;
       if (_filter == AlertsFilter.saved && !_saved.contains(alert.id)) {
         return false;
       }
@@ -86,7 +81,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = EcScope.of(context);
     final official = _visibleOfficial;
     final featured = official.isNotEmpty ? official.first : null;
     final rest = official.length > 1 ? official.sublist(1) : <AlertItem>[];
@@ -111,13 +105,12 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
           child: AlertsCityWatchHero(
             level: AlertLevel.watch,
             onAdvisories: _focusFeed,
-            onMap: _scrollToMap,
+            onMap: () => ecSnack(
+              context,
+              'Open the Map tab to see published facilities.',
+            ),
           ),
         ),
-        if (state.disasterMode) ...[
-          const SizedBox(height: 10),
-          _DisasterAlertBanner(onOpen: () => showAlertSourcesSheet(context)),
-        ],
         const SizedBox(height: 16),
         AlertsFilterChips(
           selected: _filter,
@@ -129,7 +122,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
             AlertsFilter.official: AlertsSample.official
                 .where((a) => a.official)
                 .length,
-            AlertsFilter.nearby: AlertsSample.nearby.length,
             AlertsFilter.saved: _saved.length,
           },
         ),
@@ -148,7 +140,7 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
             onEdit: () => _openFilters(context),
           ),
         ],
-        if (_filter != AlertsFilter.nearby) ...[
+        if (_filter != AlertsFilter.saved) ...[
           const SizedBox(height: 17),
           AlertsSectionTitle(
             eyebrow: 'Verified sources',
@@ -229,25 +221,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
             ],
           ),
         ],
-        if (_filter != AlertsFilter.official) ...[
-          const SizedBox(height: 19),
-          AlertsMapPanel(
-            onOpenIncident: (alert) => showNearbyAlertSheet(
-              context,
-              alert: alert,
-              onReport: () => _openReport(context),
-            ),
-            onPrivacy: () => _showMapPrivacy(context),
-          ),
-          const SizedBox(height: 9),
-          AlertsLocationCard(
-            sharing: _locationSharing,
-            onChanged: (value) {
-              setState(() => _locationSharing = value);
-              state.setShareLiveLocation(value);
-            },
-          ),
-        ],
         const SizedBox(height: 17),
         AlertsSectionTitle(
           eyebrow: 'Preferences',
@@ -281,16 +254,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
       _scroll.animateTo(
         (_scroll.offset + 380).clamp(0, _scroll.position.maxScrollExtent),
         duration: EcMotion.standard,
-        curve: EcCurves.enter,
-      );
-    }
-  }
-
-  void _scrollToMap() {
-    if (_scroll.hasClients) {
-      _scroll.animateTo(
-        (_scroll.offset + 980).clamp(0, _scroll.position.maxScrollExtent),
-        duration: const Duration(milliseconds: 420),
         curve: EcCurves.enter,
       );
     }
@@ -355,43 +318,6 @@ class _CitizenAlertsScreenState extends State<CitizenAlertsScreen> {
     );
   }
 
-  void _showMapPrivacy(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => AlertsSheetShell(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AlertsSheetGrip(),
-            const SizedBox(height: 12),
-            Text('How nearby alerts work', style: EcTheme.h3),
-            const SizedBox(height: 3),
-            Text(
-              'Approximate areas, no names, no exact addresses.',
-              style: EcTheme.caption.copyWith(fontSize: 10.5),
-            ),
-            const SizedBox(height: 10),
-            const AlertsPrivacySheetBody(),
-            EcSheenButton(
-              label: 'Close',
-              tone: EcButtonTone.ghost,
-              height: 42,
-              onPressed: () => Navigator.pop(context),
-            ),
-            SizedBox(height: 4 + MediaQuery.paddingOf(context).bottom),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openReport(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ReportFlowScreen()));
-  }
 }
 
 class _DraftFilterStrip extends StatelessWidget {
@@ -564,68 +490,3 @@ class _EmptyAlerts extends StatelessWidget {
   }
 }
 
-class _DisasterAlertBanner extends StatelessWidget {
-  const _DisasterAlertBanner({required this.onOpen});
-
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0B2C5A), Color(0xFF123D76)],
-        ),
-        borderRadius: BorderRadius.circular(EcRadius.md),
-        boxShadow: [
-          BoxShadow(
-            color: EcColors.blue.withValues(alpha: .22),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.campaign_rounded, size: 20, color: Colors.white),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Operations center is active',
-                  style: EcTheme.smallStrong.copyWith(
-                    color: Colors.white,
-                    fontSize: 10.5,
-                  ),
-                ),
-                Text(
-                  'Demo mode: advisory status changes are local only.',
-                  style: EcTheme.tiny.copyWith(
-                    color: Colors.white.withValues(alpha: .78),
-                    fontSize: 10.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onOpen,
-            child: Text(
-              'Sources',
-              style: EcTheme.label.copyWith(
-                fontSize: 10.5,
-                color: EcColors.lime,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

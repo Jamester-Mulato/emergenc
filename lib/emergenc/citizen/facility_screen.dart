@@ -47,12 +47,6 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
   int _routeRequest = 0;
   Timer? _clock;
 
-  /// Stable timestamp for the sample LGU field visit. It must not creep
-  /// forward every time the live open-status timer rebuilds the screen.
-  late final DateTime _recordAt = DateTime.now().subtract(
-    const Duration(hours: 2, minutes: 10),
-  );
-
   CareFacility get facility => widget.facility;
 
   @override
@@ -109,8 +103,8 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
     final path = await CareRouteService.fetch(
       fromLat: fromLat,
       fromLng: fromLng,
-      toLat: facility.lat,
-      toLng: facility.lng,
+      toLat: facility.routeLat,
+      toLng: facility.routeLng,
     );
     if (!mounted || request != _routeRequest) return;
     setState(() {
@@ -161,15 +155,12 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
   }
 
   Future<void> _share() async {
-    final profile = CareFacilityProfile.forFacility(
-      facility,
-      recordAt: _recordAt,
-    );
+    final profile = CareFacilityProfile.forFacility(facility);
     final text = <String>[
       facility.name,
       facility.address,
       if (facility.hasPhone) facility.phone,
-      'Verified by ${profile.office}',
+      profile.fieldVisitLabel,
     ].join('\n');
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
@@ -196,166 +187,11 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
     );
   }
 
-  Future<void> _reportOutdated() async {
-    final text = TextEditingController();
-    var selected = 'Outdated hours or services';
-    const reasons = <String>[
-      'Outdated hours or services',
-      'Wrong location or entrance',
-      'Wrong contact number',
-      'Other information',
-    ];
-    final sent = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheet) => Container(
-          margin: const EdgeInsets.all(10),
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-          decoration: BoxDecoration(
-            color: EcColors.surface,
-            borderRadius: BorderRadius.circular(EcRadius.xl),
-            boxShadow: EcShadows.floating,
-          ),
-          child: SafeArea(
-            top: false,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: EcColors.borderStrong,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Report outdated info',
-                          style: EcTheme.h3.copyWith(fontSize: 18),
-                        ),
-                      ),
-                      EcPressable(
-                        onTap: () => Navigator.of(sheetContext).pop(false),
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: EcColors.surface2,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            size: 16,
-                            color: EcColors.inkSoft,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'Your report goes to the Cabadbaran City Health Office. '
-                    'It does not change the record automatically.',
-                    style: EcTheme.small.copyWith(fontSize: 12.5, height: 1.45),
-                  ),
-                  const SizedBox(height: 10),
-                  for (final reason in reasons)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: EcPressable(
-                        onTap: () => setSheet(() => selected = reason),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: selected == reason
-                                ? EcColors.mint
-                                : EcColors.surface2,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: selected == reason
-                                  ? EcColors.emerald300
-                                  : EcColors.border,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                selected == reason
-                                    ? Icons.radio_button_checked_rounded
-                                    : Icons.radio_button_off_rounded,
-                                size: 17,
-                                color: selected == reason
-                                    ? EcColors.emerald700
-                                    : EcColors.mutedSoft,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  reason,
-                                  style: EcTheme.smallStrong.copyWith(
-                                    fontSize: 12.5,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 3),
-                  TextField(
-                    controller: text,
-                    minLines: 2,
-                    maxLines: 4,
-                    style: EcTheme.small.copyWith(fontSize: 12.5),
-                    decoration: InputDecoration(
-                      hintText: 'What should the LGU check? (optional)',
-                      hintStyle: EcTheme.small.copyWith(
-                        fontSize: 12.5,
-                        color: EcColors.mutedSoft,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: EcSheenButton(
-                      label: 'Send to City Health Office',
-                      height: 46,
-                      onPressed: () => Navigator.of(sheetContext).pop(true),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    text.dispose();
-    if (!mounted || sent != true) return;
-    ecSnack(context, 'Report sent to the City Health Office. Thank you.');
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = EcScope.of(context);
     final saved = state.isFacilitySaved(facility.id);
-    final profile = CareFacilityProfile.forFacility(
-      facility,
-      recordAt: _recordAt,
-    );
+    final profile = CareFacilityProfile.forFacility(facility);
     final open = facility.isOpenNow;
     final hasPlot = facility.hasPlot;
 
@@ -501,15 +337,15 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                     ),
                     (
                       Icons.call_rounded,
-                      'Verified contact',
+                      'Published contact',
                       facility.hasPhone ? facility.phone : 'No phone listed',
-                      'Confirmed by the LGU',
+                      facility.hasPhone ? profile.fieldVisitLabel : 'No number published',
                     ),
                     (
                       Icons.groups_rounded,
-                      'Field visit',
+                      'Record source',
                       profile.fieldVisitLabel,
-                      '${profile.office} · sample record',
+                      profile.office,
                     ),
                   ],
                 ),
@@ -517,7 +353,7 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                 ProfileSectionTitle(
                   eyebrow: 'Care capabilities',
                   title: 'What they can handle',
-                  subtitle: 'Confirmed services for this record.',
+                  subtitle: 'Services listed on the published record.',
                   trailing: _CountPill('${profile.services.length} listed'),
                 ),
                 const SizedBox(height: 8),
@@ -541,7 +377,6 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                 const SizedBox(height: 8),
                 _ProvenanceCard(profile: profile),
                 const SizedBox(height: 12),
-                _ReportCard(onReport: _reportOutdated),
                 const SizedBox(height: 12),
                 _EmergencyCard(onCall: () => showCall911Dialog(context)),
                 const SizedBox(height: 10),
@@ -625,10 +460,10 @@ class _VerificationCard extends StatelessWidget {
                 const SizedBox(height: 1),
                 Text(
                   verified
-                      ? '${profile.fieldVisitLabel} · pin, services and contacts confirmed'
+                      ? 'Published by the ${profile.office}. Services and contacts are on the record; availability today is not confirmed.'
                       : hasPlot
-                      ? 'The city has not completed a field visit for this listing.'
-                      : 'Services and contacts are confirmed, but this facility has no verified map pin yet.',
+                      ? 'This listing has not been verified by the City Health Office.'
+                      : 'This listing has no verified map pin yet.',
                   style: EcTheme.tiny.copyWith(fontSize: 11, height: 1.4),
                 ),
               ],
@@ -1187,7 +1022,7 @@ class _LiveStatusCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'LIVE ${facility.kind.label.toUpperCase()} STATUS',
+                  'PUBLISHED SCHEDULE · ${facility.kind.label.toUpperCase()}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EcTheme.tiny.copyWith(
@@ -1199,11 +1034,16 @@ class _LiveStatusCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                profile.liveUpdatedLabel,
-                style: EcTheme.tiny.copyWith(
-                  fontSize: 10.5,
-                  color: EcColors.heroMuted,
+              Flexible(
+                child: Text(
+                  profile.liveUpdatedLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: EcTheme.tiny.copyWith(
+                    fontSize: 10.5,
+                    color: EcColors.heroMuted,
+                  ),
                 ),
               ),
             ],
@@ -1272,7 +1112,7 @@ class _LiveStatusCard extends StatelessWidget {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'Field-confirmed by the ${profile.office} · ${profile.fieldVisitLabel}',
+                  '${profile.fieldVisitLabel} · ${profile.office}',
                   style: EcTheme.tiny.copyWith(
                     fontSize: 10.5,
                     color: EcColors.heroMuted,
@@ -1749,77 +1589,6 @@ class _ProvenanceCard extends StatelessWidget {
                     color: EcColors.emerald700,
                   ),
                 ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.onReport});
-
-  final VoidCallback onReport;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF7),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: EcColors.amberLine, style: BorderStyle.solid),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: EcColors.amberSoft,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: const Icon(
-              Icons.report_gmailerrorred_rounded,
-              size: 16,
-              color: EcColors.amber800,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'See something outdated?',
-                  style: EcTheme.smallStrong.copyWith(fontSize: 13),
-                ),
-                Text(
-                  'Send a correction to the City Health Office for review.',
-                  style: EcTheme.tiny.copyWith(fontSize: 11, height: 1.4),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          EcPressable(
-            onTap: onReport,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(color: EcColors.amberLine),
-              ),
-              child: Text(
-                'Report',
-                style: EcTheme.tiny.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: EcColors.amber800,
-                ),
               ),
             ),
           ),

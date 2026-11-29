@@ -1,158 +1,107 @@
+import '../../data/healthcare_data.dart';
+import '../location/puck_engine.dart' show haversineKm;
 import 'care_models.dart';
 
-/// Curated Cabadbaran care network. Sample records only: names follow the city
-/// geography, phone numbers and hours are demo content.
+/// The citizen-facing care catalogue.
+///
+/// It is built from the same facility records the LGU verifier console owns, so
+/// a record that is a draft or unverified in the console is not presented as
+/// verified here. Coordinates, entrance pins, hours and contacts all come from
+/// the record; nothing is hardcoded per screen.
 class CareData {
   CareData._();
 
   static const centerLat = 9.1224;
   static const centerLng = 125.5347;
 
-  static const facilities = <CareFacility>[
-    CareFacility(
-      id: 'cabadbaran-district',
-      schedule: 'Open 24 hours',
-      name: 'Cabadbaran District Hospital',
-      kind: FacilityKind.hospital,
-      ownership: Ownership.public,
-      distanceKm: 1.2,
-      open24: true,
-      services: [
-        'Emergency',
-        'Hospital care',
-        'Laboratory',
-        'X-Ray',
-        'Maternity',
-      ],
-      address: 'A. Dagani Street, Poblacion 11, Cabadbaran',
-      phone: '+63 85 343 1000',
-      lat: 9.1142,
-      lng: 125.5278,
-    ),
-    CareFacility(
-      id: 'duay-hospital',
-      schedule: 'Open 24 hours',
-      name: 'Duay Hospital',
-      kind: FacilityKind.hospital,
-      ownership: Ownership.private,
-      distanceKm: 1.4,
-      open24: true,
-      services: ['Emergency', 'Hospital care', 'Pharmacy', 'Maternity'],
-      address: 'A. Dagani Street, Poblacion 11, Cabadbaran',
-      phone: '+63 85 343 1889',
-      lat: 9.1148,
-      lng: 125.5276,
-    ),
-    CareFacility(
-      id: 'city-health-office',
-      schedule: 'Mon-Fri · 8:00 AM-5:00 PM',
-      openHour: 8,
-      closeHour: 17,
-      openDays: {1, 2, 3, 4, 5},
-      name: 'Cabadbaran City Health Office',
-      kind: FacilityKind.clinic,
-      ownership: Ownership.public,
-      distanceKm: 1.8,
-      open24: false,
-      services: [
-        'Primary care',
-        'Maternal care',
-        'Immunization',
-        'Laboratory',
-        'Referral',
-      ],
-      address: 'S. Curato Street, Poblacion 11, Cabadbaran',
-      phone: '+63 85 343 1122',
-      lat: 9.1195,
-      lng: 125.5348,
-    ),
-    CareFacility(
-      id: 'jongko-clinic',
-      schedule: 'Mon-Sat · 9:00 AM-6:00 PM',
-      openHour: 9,
-      closeHour: 18,
-      openDays: {1, 2, 3, 4, 5, 6},
-      name: "Dr. Jongko's Clinic",
-      kind: FacilityKind.clinic,
-      ownership: Ownership.private,
-      distanceKm: 2.0,
-      open24: false,
-      services: ['Consultation', 'Primary care'],
-      address: 'S. Jongko Street, Poblacion 7, Cabadbaran',
-      phone: '+63 85 343 1450',
-      lat: 9.1245,
-      lng: 125.5333,
-    ),
-    CareFacility(
-      id: 'rodriguez-clinic',
-      schedule: 'Mon-Sat · 9:00 AM-6:00 PM',
-      openHour: 9,
-      closeHour: 18,
-      openDays: {1, 2, 3, 4, 5, 6},
-      name: 'Dr. Rodriguez Clinic',
-      kind: FacilityKind.clinic,
-      ownership: Ownership.private,
-      distanceKm: 2.3,
-      open24: false,
-      services: ['Consultation', 'General medicine'],
-      address: 'Poblacion 9, Cabadbaran',
-      phone: '+63 85 343 1771',
-      lat: 9.1211,
-      lng: 125.5399,
-    ),
-    CareFacility(
-      id: 'mercury-poblacion',
-      schedule: 'Daily · 8:00 AM-9:00 PM',
-      openHour: 8,
-      closeHour: 21,
-      openDays: {1, 2, 3, 4, 5, 6, 7},
-      name: 'Mercury Drug · Poblacion',
-      kind: FacilityKind.pharmacy,
-      ownership: Ownership.private,
-      distanceKm: 1.6,
-      open24: false,
-      services: ['Pharmacy', 'Medicine'],
-      address: 'Poblacion 2, Cabadbaran',
-      phone: '+63 85 343 2001',
-      lat: 9.1232,
-      lng: 125.5352,
-    ),
-    CareFacility(
-      id: 'generika-sanghan',
-      schedule: 'Daily · 8:00 AM-8:00 PM',
-      openHour: 8,
-      closeHour: 20,
-      openDays: {1, 2, 3, 4, 5, 6, 7},
-      name: 'Generika Drugstore · Sanghan',
-      kind: FacilityKind.pharmacy,
-      ownership: Ownership.private,
-      distanceKm: 2.1,
-      open24: false,
-      services: ['Pharmacy', 'Medicine'],
-      address: 'Sanghan, Cabadbaran',
-      phone: '+63 85 343 2044',
-      lat: 9.1318,
-      lng: 125.5292,
-    ),
-    CareFacility(
-      id: 'cabadbaran-diagnostic',
-      schedule: 'Mon-Sat · 7:00 AM-5:00 PM',
-      openHour: 7,
-      closeHour: 17,
-      openDays: {1, 2, 3, 4, 5, 6},
-      name: 'Cabadbaran Diagnostic Center',
-      kind: FacilityKind.laboratory,
-      ownership: Ownership.private,
-      distanceKm: 1.9,
-      open24: false,
-      services: ['Laboratory', 'X-Ray', 'Ultrasound'],
-      address: 'Poblacion 3, Cabadbaran',
-      phone: '+63 85 343 2210',
-      lat: 9.1202,
-      lng: 125.5381,
-    ),
-  ];
+  static final List<CareFacility> facilities = sampleFacilities
+      .where((record) => record.publication != PublicationState.archived)
+      .map(_toCare)
+      .toList(growable: false);
 
   static int countOf(FacilityKind kind) =>
-      facilities.where((facility) => facility.kind == kind).length;
+      facilities.where((f) => f.kind == kind).length;
+
+  static CareFacility _toCare(FacilityRecord record) {
+    final hours = record.hoursSummary.toLowerCase();
+    final open24 = hours.contains('24/7') || hours.contains('24 hours');
+    final kind = _kindFor(record.type);
+    final phone = record.contacts.isEmpty ? '' : record.contacts.first.number;
+    final distance = haversineKm(
+      centerLat,
+      centerLng,
+      record.latitude,
+      record.longitude,
+    );
+    return CareFacility(
+      id: record.id,
+      name: record.name,
+      kind: kind,
+      ownership: _ownershipFor(record.ownership),
+      distanceKm: distance,
+      open24: open24,
+      services: [
+        for (final service in record.services)
+          if (service.availability != ServiceAvailability.unavailable)
+            service.name,
+      ],
+      address: record.address,
+      phone: phone,
+      lat: record.latitude,
+      lng: record.longitude,
+      entranceLat: record.entranceLatitude,
+      entranceLng: record.entranceLongitude,
+      schedule: record.hoursSummary.isEmpty
+          ? 'Hours not published'
+          : record.hoursSummary,
+      openHour: _openHour(hours),
+      closeHour: _closeHour(hours),
+      openDays: _openDays(hours),
+      verified: record.publication == PublicationState.published,
+    );
+  }
+
+  static FacilityKind _kindFor(String type) {
+    final value = type.toLowerCase();
+    if (value.contains('pharmacy')) return FacilityKind.pharmacy;
+    if (value.contains('laborator')) return FacilityKind.laboratory;
+    if (value.contains('hospital') || value.contains('medical center')) {
+      return FacilityKind.hospital;
+    }
+    return FacilityKind.clinic;
+  }
+
+  static Ownership _ownershipFor(String value) {
+    final text = value.toLowerCase();
+    if (text.contains('government') ||
+        text.contains('city') ||
+        text.contains('municipal') ||
+        text.contains('provincial')) {
+      return Ownership.public;
+    }
+    if (text.contains('private')) return Ownership.private;
+    return Ownership.unknown;
+  }
+
+  static int _openHour(String hours) {
+    final match = RegExp(r'(\d{1,2}):00').firstMatch(hours);
+    return match == null ? 8 : int.tryParse(match.group(1)!) ?? 8;
+  }
+
+  static int _closeHour(String hours) {
+    final matches = RegExp(r'(\d{1,2}):00').allMatches(hours).toList();
+    if (matches.length < 2) return 17;
+    return int.tryParse(matches.last.group(1)!) ?? 17;
+  }
+
+  static Set<int> _openDays(String hours) {
+    if (hours.contains('24/7')) return {1, 2, 3, 4, 5, 6, 7};
+    if (hours.contains('mon–fri') || hours.contains('mon-fri')) {
+      return {1, 2, 3, 4, 5};
+    }
+    if (hours.contains('mon–sat') || hours.contains('mon-sat')) {
+      return {1, 2, 3, 4, 5, 6};
+    }
+    return {1, 2, 3, 4, 5};
+  }
 }

@@ -439,7 +439,7 @@ class _BestMatchCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${facility.etaMinutes} min',
+                      facility.distanceLabel,
                       style: EcTheme.tiny.copyWith(
                         fontSize: 10.5,
                         color: EcColors.lime,
@@ -740,7 +740,7 @@ class _NearbyCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '${facility.etaMinutes} min',
+                  facility.distanceLabel,
                   style: EcTheme.number.copyWith(
                     fontSize: 13,
                     color: facility.kind.color,

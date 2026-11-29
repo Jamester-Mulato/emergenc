@@ -177,8 +177,8 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
     final path = await CareRouteService.fetch(
       fromLat: fromLat,
       fromLng: fromLng,
-      toLat: facility.lat,
-      toLng: facility.lng,
+      toLat: facility.routeLat,
+      toLng: facility.routeLng,
     );
     if (!mounted) return;
     // The device moved meaningfully while routing: discard and let the next

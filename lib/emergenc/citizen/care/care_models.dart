@@ -120,6 +120,8 @@ class CareFacility {
     required this.phone,
     required this.lat,
     required this.lng,
+    this.entranceLat,
+    this.entranceLng,
     this.schedule = 'Call ahead',
     this.openHour = 8,
     this.closeHour = 17,
@@ -139,6 +141,16 @@ class CareFacility {
   final String phone;
   final double lat;
   final double lng;
+
+  /// Separate entrance coordinate when the LGU has published one. Routing aims
+  /// at the entrance; the building pin is only a fallback.
+  final double? entranceLat;
+  final double? entranceLng;
+
+  bool get hasEntrance => entranceLat != null && entranceLng != null;
+
+  double get routeLat => entranceLat ?? lat;
+  double get routeLng => entranceLng ?? lng;
   final String schedule;
   final int openHour;
   final int closeHour;
@@ -159,11 +171,11 @@ class CareFacility {
     return minutes >= openHour * 60 && minutes < closeHour * 60;
   }
 
-  int get etaMinutes => math.max(3, (distanceKm * 3.4).round() + 2);
-
   String get distanceLabel => '${distanceKm.toStringAsFixed(1)} km';
 
-  String get travelLabel => '$distanceLabel · $etaMinutes min drive';
+  /// Straight-line proximity only. Road distance and ETA come from the routing
+  /// provider after a route is requested; they are never estimated here.
+  String get travelLabel => '$distanceLabel straight line';
 
   String get hoursLabel => open24 ? 'Open 24/7' : 'Call ahead';
 
@@ -181,6 +193,8 @@ class CareFacility {
     phone: phone,
     lat: lat,
     lng: lng,
+    entranceLat: entranceLat,
+    entranceLng: entranceLng,
     schedule: schedule,
     openHour: openHour,
     closeHour: closeHour,
@@ -387,7 +401,7 @@ class CareRanking {
       }
     }
     reasons.add(facility.open24 ? 'Open 24/7' : 'Call ahead');
-    reasons.add('${facility.etaMinutes} min drive');
+    reasons.add('${facility.distanceLabel} drive');
     if (facility.verified) reasons.add('Verified listing');
     return reasons.take(4).toList();
   }

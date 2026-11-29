@@ -353,7 +353,7 @@ class AlertsStatsRow extends StatelessWidget {
                 caption: 'privacy-safe',
                 onTap: onStat == null
                     ? null
-                    : () => onStat!(AlertsFilter.nearby),
+                    : () => onStat!(AlertsFilter.all),
               ),
             ),
             const SizedBox(width: 7),

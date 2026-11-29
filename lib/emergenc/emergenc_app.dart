@@ -133,7 +133,7 @@ class _Splash extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Report it. Route it right.',
+                    'Verified care. Clear directions.',
                     textAlign: TextAlign.center,
                     style: EcTheme.body.copyWith(
                       color: EcColors.emerald700,
@@ -143,7 +143,7 @@ class _Splash extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '911 first. The right LGU desk second.',
+                    '911 first. The right facility next.',
                     textAlign: TextAlign.center,
                     style: EcTheme.caption.copyWith(fontSize: 10.5),
                   ),

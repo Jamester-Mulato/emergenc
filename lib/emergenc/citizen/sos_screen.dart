@@ -13,10 +13,10 @@ import 'care/care_models.dart';
 import 'care/care_route_screen.dart';
 import 'directory_screen.dart';
 import 'facility_screen.dart';
-import 'report_flow.dart';
 
-/// The dedicated SOS surface: a live radar, one-tap 911, ambulance request and
-/// the nearest ER in the same EmergenC language as the rest of the app.
+/// The dedicated emergency surface: one-tap 911, the nearest published ER and
+/// verified contacts. It is a set of contact shortcuts, not a request form.
+/// EmergenC does not receive the call, dispatch anyone, or track a response.
 class SosScreen extends StatefulWidget {
   const SosScreen({super.key});
 
@@ -132,7 +132,7 @@ class _SosScreenState extends State<SosScreen>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Sharing your area with the nearest ER',
+                            'Connects you to emergency dispatch',
                             style: EcTheme.tiny.copyWith(
                               fontSize: 10.5,
                               color: Colors.white70,
@@ -169,44 +169,36 @@ class _SosScreenState extends State<SosScreen>
                 SizedBox(
                   width: double.infinity,
                   child: EcSheenButton(
-                    label: 'Request an ambulance',
-                    icon: Icons.emergency_rounded,
+                    label: 'Call 911',
+                    icon: Icons.call_rounded,
                     height: 48,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const ReportFlowScreen(),
-                      ),
-                    ),
+                    onPressed: () => showCall911Dialog(context),
                   ),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   child: EcSheenButton(
-                    label: 'Call 911',
-                    icon: Icons.call_rounded,
+                    label: 'Open all verified contacts',
+                    icon: Icons.contact_phone_rounded,
                     tone: EcButtonTone.ghost,
                     height: 46,
-                    onPressed: () => showCall911Dialog(context),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DirectoryScreen(),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Text(
-                      'Nearest ER',
-                      style: EcTheme.h3.copyWith(fontSize: 16),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '1.2 km · 6 min',
-                      style: EcTheme.tiny.copyWith(
-                        fontSize: 10.5,
-                        color: EcColors.emerald700,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Nearest published ER',
+                  style: EcTheme.h3.copyWith(fontSize: 16),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Distance and ETA appear once a road route is calculated.',
+                  style: EcTheme.tiny.copyWith(fontSize: 10),
                 ),
                 const SizedBox(height: 8),
                 _NearestErCard(
@@ -424,7 +416,7 @@ class _NearestErCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${facility.etaMinutes} min',
+                  facility.distanceLabel,
                   style: EcTheme.number.copyWith(
                     fontSize: 11,
                     color: EcColors.emerald700,

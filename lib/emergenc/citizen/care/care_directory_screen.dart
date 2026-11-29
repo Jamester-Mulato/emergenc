@@ -325,7 +325,7 @@ class _DirectoryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '${facility.etaMinutes} min',
+                  facility.distanceLabel,
                   style: EcTheme.number.copyWith(
                     fontSize: 11,
                     color: facility.kind.color,

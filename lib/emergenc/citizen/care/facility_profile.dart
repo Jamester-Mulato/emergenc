@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../../theme/ec_colors.dart';
 import 'care_models.dart';
 
-/// How a service is behaving right now, as far as the LGU record knows.
-enum CareServiceState { available, limited, unavailable, closed }
+/// What the published record actually says about a service.
+///
+/// A sample catalogue knows a service name, not its live availability, so the
+/// default is [unknown]. It is never upgraded to "available" by inference.
+enum CareServiceState { available, limited, unavailable, closed, unknown }
 
 extension CareServiceStateX on CareServiceState {
   String get label => switch (this) {
@@ -12,6 +15,7 @@ extension CareServiceStateX on CareServiceState {
     CareServiceState.limited => 'Limited',
     CareServiceState.unavailable => 'Unavailable',
     CareServiceState.closed => 'Closed',
+    CareServiceState.unknown => 'Not confirmed',
   };
 
   Color get color => switch (this) {
@@ -19,6 +23,7 @@ extension CareServiceStateX on CareServiceState {
     CareServiceState.limited => EcColors.amber800,
     CareServiceState.unavailable => EcColors.red,
     CareServiceState.closed => EcColors.muted,
+    CareServiceState.unknown => EcColors.muted,
   };
 
   Color get soft => switch (this) {
@@ -26,6 +31,7 @@ extension CareServiceStateX on CareServiceState {
     CareServiceState.limited => EcColors.amberSoft,
     CareServiceState.unavailable => EcColors.redSoft,
     CareServiceState.closed => EcColors.surface2,
+    CareServiceState.unknown => EcColors.surface2,
   };
 }
 
@@ -82,9 +88,12 @@ class CareLiveStat {
   final String label;
 }
 
-/// The citizen-facing information layer for one facility. The map screen owns
-/// live GPS and routes; this profile owns the LGU-side service and public
-/// information that the facility screen presents.
+/// The citizen-facing information layer for one facility.
+///
+/// This deliberately contains no invented verification dates, bed counts,
+/// diversion counts, visiting hours, parking notes or accreditation claims.
+/// It only restates what the published facility record carries, and says
+/// "not confirmed" where the record is silent.
 class CareFacilityProfile {
   const CareFacilityProfile({
     required this.office,
@@ -114,102 +123,89 @@ class CareFacilityProfile {
   final List<CareSourceInfo> sources;
   final String entranceLabel;
 
-  factory CareFacilityProfile.forFacility(
-    CareFacility facility, {
-    DateTime? recordAt,
-  }) {
-    final visitAt =
-        recordAt ??
-        DateTime.now().subtract(const Duration(hours: 2, minutes: 10));
-    final visitDay = _relativeDay(visitAt);
-    final visitTime = _time(visitAt);
-    final isHospital = facility.kind == FacilityKind.hospital;
+  factory CareFacilityProfile.forFacility(CareFacility facility) {
     final isOpen = facility.isOpenNow;
-    final phone = facility.hasPhone ? facility.phone : 'No verified phone yet';
-
-    final liveTitle = switch (true) {
-      _ when !isOpen => 'Closed now · call ahead',
-      _ when isHospital && facility.open24 => 'Open · emergency care available',
-      _ when facility.open24 => 'Open 24/7',
-      _ => 'Open now · walk-ins welcome',
-    };
-
-    final liveStats = <CareLiveStat>[
-      if (isHospital) ...[
-        CareLiveStat(
-          value: facility.id == 'cabadbaran-district'
-              ? '2'
-              : facility.id == 'duay-hospital'
-              ? '4'
-              : '—',
-          label: 'ER beds',
-        ),
-        const CareLiveStat(value: '0', label: 'Diversions'),
-        CareLiveStat(
-          value: facility.open24 ? '24/7' : 'Limited',
-          label: 'ER coverage',
-        ),
-      ] else ...[
-        CareLiveStat(value: isOpen ? 'Yes' : 'No', label: 'Walk-ins'),
-        CareLiveStat(
-          value: facility.open24 ? '24/7' : 'Today',
-          label: facility.open24 ? 'Coverage' : 'Last confirmed',
-        ),
-        CareLiveStat(
-          value: facility.verified ? 'LGU' : 'Public',
-          label: 'Record source',
-        ),
-      ],
-    ];
+    final phone = facility.hasPhone ? facility.phone : 'No verified number yet';
 
     return CareFacilityProfile(
       office: 'Cabadbaran City Health Office',
-      fieldVisitLabel: 'Field visit $visitDay at $visitTime',
-      liveUpdatedLabel: '$visitDay at $visitTime',
-      publishedLabel: 'Published',
-      recordVersion: 'v7',
-      liveTitle: liveTitle,
-      liveNote: isHospital
-          ? '${isOpen ? 'No diversion reported.' : 'ER status not confirmed right now.'} On-duty desk: $phone'
-          : '${isOpen ? 'Walk-ins reported open.' : 'Phone ahead before travelling.'} Desk: $phone',
-      liveStats: liveStats,
+      fieldVisitLabel: facility.verified
+          ? 'Verified by the City Health Office'
+          : 'Not yet verified',
+      liveUpdatedLabel: 'Published hours',
+      publishedLabel: facility.verified ? 'Published' : 'Draft',
+      recordVersion: facility.verified ? 'Verified record' : 'Sample record',
+      liveTitle: isOpen
+          ? 'Open according to published hours'
+          : 'Closed according to published hours',
+      liveNote: isOpen
+          ? 'Open/closed is derived from the published schedule. Call ahead for '
+                'holidays, closures or a service that may be fully booked.'
+          : 'The published schedule says this facility is closed now. Call ahead '
+                'before travelling; exceptions may not be reflected here.',
+      liveStats: [
+        CareLiveStat(
+          value: facility.open24 ? '24/7' : _hoursShort(facility),
+          label: 'Published hours',
+        ),
+        CareLiveStat(
+          value: '${facility.services.length}',
+          label: 'Services listed',
+        ),
+        CareLiveStat(value: facility.verified ? 'Yes' : 'No', label: 'Verified'),
+      ],
       services: [
         for (final service in facility.services)
-          _serviceInfo(facility, service, confirmed: '$visitDay at $visitTime'),
+          _serviceInfo(service, open: isOpen),
       ],
-      publicInfo: _publicInfo(facility),
+      publicInfo: [
+        CareInfoTile(
+          label: 'Address',
+          value: facility.address,
+          icon: Icons.place_outlined,
+        ),
+        CareInfoTile(
+          label: 'Phone',
+          value: phone,
+          icon: Icons.call_outlined,
+        ),
+        CareInfoTile(
+          label: 'Hours',
+          value: facility.schedule,
+          icon: Icons.schedule_rounded,
+        ),
+        CareInfoTile(
+          label: 'Ownership',
+          value: facility.ownership.label,
+          icon: Icons.account_balance_outlined,
+        ),
+      ],
       sources: [
         CareSourceInfo(
-          title: 'LGU field survey',
-          detail: 'Cabadbaran City Health Office · $visitDay at $visitTime',
-          icon: Icons.groups_rounded,
+          title: 'Published facility record',
+          detail: facility.verified
+              ? 'Verified and published by the City Health Office'
+              : 'Not yet verified — shown from the sample catalogue',
+          icon: Icons.verified_outlined,
           primary: true,
         ),
-        CareSourceInfo(
-          title: 'Phone confirmation',
-          detail:
-              '${facility.hasPhone ? facility.phone : 'Facility desk'} · $visitDay at 09:10',
-          icon: Icons.call_rounded,
-        ),
-        CareSourceInfo(
-          title: 'Official facility document',
-          detail: 'Service list and PhilHealth accreditation · 12 Nov 2026',
-          icon: Icons.description_rounded,
-        ),
+        if (facility.hasPhone)
+          CareSourceInfo(
+            title: 'Facility contact',
+            detail: facility.phone,
+            icon: Icons.call_rounded,
+          ),
       ],
-      entranceLabel: isHospital
-          ? 'Emergency Room, ${facility.address}'
-          : 'Main entrance, ${facility.address}',
+      entranceLabel: 'Building entrance, ${facility.address}',
     );
   }
 
-  static CareServiceInfo _serviceInfo(
-    CareFacility facility,
-    String service, {
-    required String confirmed,
-  }) {
+  static String _hoursShort(CareFacility facility) {
+    return 'See schedule';
+  }
+
+  static CareServiceInfo _serviceInfo(String service, {required bool open}) {
     final key = service.toLowerCase();
-    final open = facility.isOpenNow;
     final icon = switch (true) {
       _ when key.contains('emergency') => Icons.emergency_rounded,
       _ when key.contains('hospital') || key.contains('inpatient') =>
@@ -233,7 +229,6 @@ class CareFacilityProfile {
       _ => Icons.medical_services_rounded,
     };
     final color = switch (true) {
-      _ when key.contains('emergency') => EcColors.emerald700,
       _ when key.contains('laborator') => EcColors.blue800,
       _ when key.contains('x-ray') || key.contains('xray') => EcColors.blue800,
       _ when key.contains('matern') => EcColors.violet,
@@ -252,133 +247,17 @@ class CareFacilityProfile {
         EcColors.amberSoft,
       _ => EcColors.mint,
     };
-    final detail = switch (true) {
-      _ when key.contains('emergency') =>
-        'Adult and pediatric triage · ${facility.open24 ? '24/7' : 'during hours'} · ER entrance',
-      _ when key.contains('hospital') || key.contains('inpatient') =>
-        'Ward and private rooms · referral may be required',
-      _ when key.contains('laborator') =>
-        'CBC, urinalysis and blood chemistry · same-day results',
-      _ when key.contains('x-ray') || key.contains('xray') =>
-        'Walk-in imaging during facility hours · bring previous films',
-      _ when key.contains('ultrasound') =>
-        'Walk-in imaging during facility hours · doctor request preferred',
-      _ when key.contains('matern') || key.contains('maternal') =>
-        'Prenatal, delivery and postpartum · call ahead for transfer',
-      _ when key.contains('pharmac') =>
-        'Medicine dispensing · ER stock may be separate',
-      _ when key.contains('medicine') =>
-        'Over-the-counter and prescribed medicine',
-      _ when key.contains('immun') || key.contains('vaccin') =>
-        'Routine immunization · bring the child health record',
-      _ when key.contains('dental') =>
-        'Dental consultation and oral care · by appointment',
-      _ when key.contains('mental') || key.contains('psych') =>
-        'Counseling and mental health support · confidential',
-      _ when key.contains('referral') =>
-        'Referral desk coordinates transfers to higher-level care',
-      _ when key.contains('consultation') || key.contains('primary care') =>
-        'Walk-in consultation with a primary-care clinician',
-      _ when key.contains('general medicine') =>
-        'General medicine consultation for adults and children',
-      _ => 'Confirmed service · ask the desk for today’s availability',
-    };
-    final state = !open
-        ? CareServiceState.closed
-        : key.contains('x-ray') ||
-              key.contains('xray') ||
-              key.contains('ultrasound')
-        ? CareServiceState.limited
-        : key.contains('pharmac') && facility.id == 'cabadbaran-district'
-        ? CareServiceState.unavailable
-        : CareServiceState.available;
     return CareServiceInfo(
       name: service,
-      detail: detail,
-      state: state,
-      confirmed: state == CareServiceState.closed
-          ? 'Last confirmed $confirmed'
-          : 'Confirmed $confirmed',
+      detail: 'Listed in the published record. Availability today is not '
+          'confirmed online — ask the facility desk.',
+      state: open ? CareServiceState.unknown : CareServiceState.closed,
+      confirmed: open
+          ? 'Availability not confirmed'
+          : 'Facility closed by published hours',
       icon: icon,
       color: color,
       soft: soft,
     );
-  }
-
-  static List<CareInfoTile> _publicInfo(CareFacility facility) {
-    final isHospital = facility.kind == FacilityKind.hospital;
-    final isClinic = facility.kind == FacilityKind.clinic;
-    final isPharmacy = facility.kind == FacilityKind.pharmacy;
-    return [
-      CareInfoTile(
-        label: 'PhilHealth',
-        value: isPharmacy
-            ? 'Not applicable to pharmacy purchases'
-            : isHospital
-            ? 'Accepted for inpatient and ER stabilization'
-            : 'Accepted for consultations where accredited',
-        icon: Icons.account_balance_wallet_rounded,
-      ),
-      CareInfoTile(
-        label: 'Requirements',
-        value: isPharmacy
-            ? 'Prescription for regulated medicines · valid ID for discounts'
-            : isHospital
-            ? 'Valid ID · referral if transferring · PhilHealth number'
-            : 'Valid ID · consultation fee · PhilHealth number',
-        icon: Icons.description_rounded,
-      ),
-      CareInfoTile(
-        label: 'Accessibility',
-        value: isPharmacy || facility.kind == FacilityKind.laboratory
-            ? 'Street-level entrance · assisted entry available'
-            : 'Wheelchair ramp at entrance · assisted entry available',
-        icon: Icons.accessibility_new_rounded,
-      ),
-      CareInfoTile(
-        label: 'Parking & drop-off',
-        value: isHospital
-            ? 'On-site slots · ER drop-off beside the red sign'
-            : 'Roadside parking only · keep the entrance clear',
-        icon: Icons.local_parking_rounded,
-      ),
-      CareInfoTile(
-        label: 'Visiting hours',
-        value: isHospital
-            ? '9:00–11:00 AM · 3:00–5:00 PM daily'
-            : isClinic
-            ? 'No visiting hours · consultations during open hours'
-            : 'Not applicable',
-        icon: Icons.schedule_rounded,
-      ),
-      CareInfoTile(
-        label: 'Referral',
-        value: isHospital
-            ? 'Call the ER desk before transfer · no online referral yet'
-            : isClinic
-            ? 'Walk-ins accepted · referral desk can assist'
-            : 'No referral needed for routine purchases',
-        icon: Icons.alt_route_rounded,
-      ),
-    ];
-  }
-
-  static String _relativeDay(DateTime value) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(value.year, value.month, value.day);
-    final difference = today.difference(day).inDays;
-    return switch (difference) {
-      0 => 'today',
-      1 => 'yesterday',
-      _ => '$difference days ago',
-    };
-  }
-
-  static String _time(DateTime value) {
-    final hour = value.hour % 12 == 0 ? 12 : value.hour % 12;
-    final minute = value.minute.toString().padLeft(2, '0');
-    final suffix = value.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$minute $suffix';
   }
 }

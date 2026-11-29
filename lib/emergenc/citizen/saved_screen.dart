@@ -130,8 +130,8 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
     final path = await CareRouteService.fetch(
       fromLat: fromLat,
       fromLng: fromLng,
-      toLat: facility.lat,
-      toLng: facility.lng,
+      toLat: facility.routeLat,
+      toLng: facility.routeLng,
     );
     if (!mounted) return;
     final latMoved = _deviceLat != null && (_deviceLat! - fromLat).abs() > .002;

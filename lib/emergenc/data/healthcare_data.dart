@@ -6,7 +6,6 @@ import 'dart:async';
 /// The shapes mirror the published Supabase views (`public_facility_card`,
 /// `public_facility_detail`) so the in-memory repository used for design review
 /// can be replaced by a live repository without changing the screens.
-library;
 
 enum PublicationState { draft, verified, published, archived }
 

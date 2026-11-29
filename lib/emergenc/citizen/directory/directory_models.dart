@@ -21,7 +21,7 @@ class DirectoryContact {
   final String name;
   final String number;
   final String hours;
-  final EcCluster cluster;
+  final EcTopic cluster;
   final List<String> services;
   final String address;
   final String duty;
@@ -42,7 +42,7 @@ class DirectoryGroup {
 
   final String title;
   final String description;
-  final EcCluster cluster;
+  final EcTopic cluster;
   final List<DirectoryContact> contacts;
   final IconData icon;
 }
@@ -90,14 +90,14 @@ class DirectorySample {
     DirectoryGroup(
       title: 'Emergency first',
       description: 'National lines that work without app data.',
-      cluster: EcCluster.medical,
+      cluster: EcTopic.health,
       icon: Icons.sos_rounded,
       contacts: [
         DirectoryContact(
           name: 'National emergency line',
           number: '911',
           hours: '24/7',
-          cluster: EcCluster.medical,
+          cluster: EcTopic.health,
           services: ['Police', 'Fire', 'Medical'],
           address: 'Nationwide',
           duty: 'Emergency dispatch',
@@ -108,7 +108,7 @@ class DirectorySample {
           name: 'Coast Guard',
           number: '132',
           hours: '24/7',
-          cluster: EcCluster.disaster,
+          cluster: EcTopic.emergency,
           services: ['Sea rescue', 'Coastal advisory'],
           address: 'National PCG line',
           duty: 'Maritime rescue',
@@ -119,7 +119,7 @@ class DirectorySample {
           name: 'Bureau of Fire Protection',
           number: '[set by LGU]',
           hours: '24/7',
-          cluster: EcCluster.fire,
+          cluster: EcTopic.injury,
           services: ['Fire', 'Rescue'],
           address: 'Cabadbaran Fire Station',
           duty: 'Fire and rescue desk',
@@ -130,14 +130,14 @@ class DirectorySample {
     DirectoryGroup(
       title: 'City Health',
       description: 'Ambulance, clinic and rural health desks.',
-      cluster: EcCluster.medical,
+      cluster: EcTopic.health,
       icon: Icons.medical_services_rounded,
       contacts: [
         DirectoryContact(
           name: 'City Health Office',
           number: '[set by LGU]',
           hours: 'Mon–Fri · 8:00 AM–5:00 PM',
-          cluster: EcCluster.medical,
+          cluster: EcTopic.health,
           services: ['Clinic', 'Health programs'],
           address: 'City Hall compound',
           duty: 'City Health Officer',
@@ -146,7 +146,7 @@ class DirectorySample {
           name: 'RHU Cabadbaran',
           number: '[set by LGU]',
           hours: 'On-call',
-          cluster: EcCluster.medical,
+          cluster: EcTopic.health,
           services: ['Rural health', 'Maternal care'],
           address: 'Poblacion',
           duty: 'Rural Health Physician',
@@ -155,7 +155,7 @@ class DirectorySample {
           name: 'City Hospital / EMS',
           number: '[set by LGU]',
           hours: '24/7',
-          cluster: EcCluster.medical,
+          cluster: EcTopic.health,
           services: ['Ambulance', 'Emergency room'],
           address: 'Hospital road',
           duty: 'EMS desk',
@@ -165,14 +165,14 @@ class DirectorySample {
     DirectoryGroup(
       title: 'Fire & Rescue',
       description: 'Suppression, extraction and rescue support.',
-      cluster: EcCluster.fire,
+      cluster: EcTopic.injury,
       icon: Icons.local_fire_department_rounded,
       contacts: [
         DirectoryContact(
           name: 'BFP Cabadbaran Fire Station',
           number: '[set by LGU]',
           hours: '24/7',
-          cluster: EcCluster.fire,
+          cluster: EcTopic.injury,
           services: ['Fire suppression', 'Rescue'],
           address: 'Poblacion',
           duty: 'Fire Station Commander',
@@ -181,7 +181,7 @@ class DirectorySample {
           name: 'CDRRMO Cabadbaran',
           number: '[set by LGU]',
           hours: '24/7',
-          cluster: EcCluster.disaster,
+          cluster: EcTopic.emergency,
           services: ['Command center', 'Evacuation'],
           address: 'City Hall compound',
           duty: 'DRRM Officer',
@@ -191,14 +191,14 @@ class DirectorySample {
     DirectoryGroup(
       title: 'Peace & Order',
       description: 'Police, barangay peacekeepers and protection desks.',
-      cluster: EcCluster.peace,
+      cluster: EcTopic.safety,
       icon: Icons.shield_rounded,
       contacts: [
         DirectoryContact(
           name: 'PNP City Police Station',
           number: '[set by LGU]',
           hours: '24/7',
-          cluster: EcCluster.peace,
+          cluster: EcTopic.safety,
           services: ['Police assistance', 'Blotter'],
           address: 'Poblacion',
           duty: 'Desk officer',
@@ -207,7 +207,7 @@ class DirectorySample {
           name: 'PNP Women & Children Desk',
           number: '[set by LGU]',
           hours: '24/7',
-          cluster: EcCluster.welfare,
+          cluster: EcTopic.welfare,
           services: ['Welfare protection', 'Restricted cases'],
           address: 'PNP station',
           duty: 'WCPD officer',
@@ -217,7 +217,7 @@ class DirectorySample {
           name: 'Barangay Peacekeeping Team',
           number: '[set by LGU]',
           hours: 'Barangay duty',
-          cluster: EcCluster.peace,
+          cluster: EcTopic.safety,
           services: ['Barangay patrol', 'Mediation'],
           address: 'Sanghan barangay hall',
           duty: 'Barangay duty officer',
@@ -227,14 +227,14 @@ class DirectorySample {
     DirectoryGroup(
       title: 'Disaster, Road & Welfare',
       description: 'Weather, roads, evacuation and social welfare.',
-      cluster: EcCluster.disaster,
+      cluster: EcTopic.emergency,
       icon: Icons.thunderstorm_rounded,
       contacts: [
         DirectoryContact(
           name: 'City Engineering / Traffic',
           number: '[set by LGU]',
           hours: 'Mon–Fri · 8:00 AM–5:00 PM',
-          cluster: EcCluster.road,
+          cluster: EcTopic.road,
           services: ['Road clearing', 'Traffic'],
           address: 'City Hall compound',
           duty: 'City Engineer',
@@ -243,7 +243,7 @@ class DirectorySample {
           name: 'CSWDO Cabadbaran',
           number: '[set by LGU]',
           hours: 'Mon–Fri · 8:00 AM–5:00 PM',
-          cluster: EcCluster.welfare,
+          cluster: EcTopic.welfare,
           services: ['Welfare', 'Relief', 'Protection'],
           address: 'City Hall compound',
           duty: 'City Social Welfare Officer',
@@ -253,7 +253,7 @@ class DirectorySample {
           name: 'Barangay Sanghan · Lite',
           number: '[set by LGU]',
           hours: 'Barangay duty',
-          cluster: EcCluster.peace,
+          cluster: EcTopic.safety,
           services: ['Barangay records', 'Local response'],
           address: 'Sanghan barangay hall',
           duty: 'Punong Barangay',

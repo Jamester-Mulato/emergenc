@@ -99,13 +99,12 @@ extension AlertSourceX on AlertSource {
   };
 }
 
-enum AlertsFilter { all, official, nearby, saved }
+enum AlertsFilter { all, official, saved }
 
 extension AlertsFilterX on AlertsFilter {
   String get label => switch (this) {
     AlertsFilter.all => 'All',
     AlertsFilter.official => 'Official',
-    AlertsFilter.nearby => 'Nearby',
     AlertsFilter.saved => 'Saved',
   };
 }
@@ -146,7 +145,7 @@ class AlertItem {
   final String body;
   final AlertSource source;
   final String time;
-  final EcCluster kind;
+  final EcTopic kind;
   final AlertLevel level;
   final String location;
   final bool official;
@@ -172,7 +171,7 @@ class NearbyAlert {
     required this.y,
   });
 
-  final EcCluster cluster;
+  final EcTopic cluster;
   final String title;
   final String barangay;
   final String distance;
@@ -279,7 +278,7 @@ class AlertsSample {
           'Critical arrivals are still seen first. This is a sample advisory for design preview.',
       source: AlertSource.health,
       time: 'Today · 7:30 AM',
-      kind: EcCluster.medical,
+      kind: EcTopic.health,
       level: AlertLevel.watch,
       location: 'Poblacion 9 · district hospital',
       pinned: true,
@@ -297,7 +296,7 @@ class AlertsSample {
           'Expect a longer ETA for non-critical calls. Call 911 if the patient is in immediate danger.',
       source: AlertSource.health,
       time: 'Today · 6:10 AM',
-      kind: EcCluster.road,
+      kind: EcTopic.road,
       level: AlertLevel.information,
       location: 'Sanghan and Comagascas',
       unread: true,
@@ -314,7 +313,7 @@ class AlertsSample {
           'Official weather warnings come from PAGASA and NDRRMC.',
       source: AlertSource.pagasa,
       time: 'Yesterday · 5:40 PM',
-      kind: EcCluster.disaster,
+      kind: EcTopic.emergency,
       level: AlertLevel.information,
       location: 'Cabadbaran City',
       saved: true,
@@ -332,7 +331,7 @@ class AlertsSample {
           'This card is sample content, not a live outbreak notice.',
       source: AlertSource.health,
       time: 'Yesterday · 2:20 PM',
-      kind: EcCluster.medical,
+      kind: EcTopic.health,
       level: AlertLevel.warning,
       location: 'Sanghan · Bay-ang · Poblacion 3',
       action: 'Remove standing water',
@@ -343,7 +342,7 @@ class AlertsSample {
 
   static const nearby = <NearbyAlert>[
     NearbyAlert(
-      cluster: EcCluster.fire,
+      cluster: EcTopic.injury,
       title: 'Severe bleeding',
       barangay: 'Poblacion 2',
       distance: '1.2 km',
@@ -355,7 +354,7 @@ class AlertsSample {
       y: .34,
     ),
     NearbyAlert(
-      cluster: EcCluster.road,
+      cluster: EcTopic.road,
       title: 'Road crash',
       barangay: 'Sanghan',
       distance: '2.4 km',
@@ -367,7 +366,7 @@ class AlertsSample {
       y: .52,
     ),
     NearbyAlert(
-      cluster: EcCluster.disaster,
+      cluster: EcTopic.emergency,
       title: 'Mass casualty',
       barangay: 'Bay-ang',
       distance: '3.8 km',
@@ -379,7 +378,7 @@ class AlertsSample {
       y: .72,
     ),
     NearbyAlert(
-      cluster: EcCluster.medical,
+      cluster: EcTopic.health,
       title: 'Medical emergency',
       barangay: 'Comagascas',
       distance: '4.1 km',
@@ -391,7 +390,7 @@ class AlertsSample {
       y: .28,
     ),
     NearbyAlert(
-      cluster: EcCluster.peace,
+      cluster: EcTopic.safety,
       title: 'Mental health crisis',
       barangay: 'Del Pilar',
       distance: '5.0 km',

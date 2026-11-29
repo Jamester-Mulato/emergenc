@@ -142,10 +142,19 @@ class EcAppState extends ChangeNotifier {
   /// Facilities saved from the care finder. Shared by Care, Map and Saved so a
   /// bookmark in one place is the same bookmark everywhere. These are
   /// persisted on the device and remain readable offline.
-  final Set<String> savedFacilityIds = <String>{};
-  final Map<String, DateTime> savedFacilityAt = <String, DateTime>{};
+  final Set<String> savedFacilityIds = <String>{
+    'cabadbaran-district',
+    'duay-hospital',
+    'city-health-office',
+  };
+  final Map<String, DateTime> savedFacilityAt = <String, DateTime>{
+    'cabadbaran-district': DateTime.now(),
+    'duay-hospital': DateTime.now(),
+    'city-health-office': DateTime.now(),
+  };
   final Map<String, String> facilityAliases = <String, String>{};
   final List<EcPersonalContact> personalContacts = <EcPersonalContact>[];
+  final Set<String> pinnedGuideTitles = <String>{};
   String? primaryFacilityId;
   String? selectedFacilityId;
 
@@ -154,6 +163,7 @@ class EcAppState extends ChangeNotifier {
   static const _savedAliasesKey = 'ec.savedFacilityAliases';
   static const _primaryFacilityKey = 'ec.primaryFacilityId';
   static const _personalContactsKey = 'ec.personalContacts';
+  static const _pinnedGuidesKey = 'ec.pinnedGuideTitles';
   static const _profileKey = 'ec.emergencyProfile';
   static const _primaryContactKey = 'ec.primaryContactId';
   static const _offlinePackKey = 'ec.offlinePackSavedAt';
@@ -188,6 +198,12 @@ class EcAppState extends ChangeNotifier {
 
   void setPrimaryFacility(String? id) {
     primaryFacilityId = id;
+    unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  void toggleGuidePinned(String title) {
+    if (!pinnedGuideTitles.add(title)) pinnedGuideTitles.remove(title);
     unawaited(_persistSaved());
     notifyListeners();
   }
@@ -246,6 +262,12 @@ class EcAppState extends ChangeNotifier {
         }
       }
       primaryFacilityId = prefs.getString(_primaryFacilityKey);
+      final pinned = prefs.getStringList(_pinnedGuidesKey);
+      if (pinned != null) {
+        pinnedGuideTitles
+          ..clear()
+          ..addAll(pinned);
+      }
       final contacts = prefs.getString(_personalContactsKey);
       if (contacts != null) {
         final decoded = jsonDecode(contacts);
@@ -307,6 +329,7 @@ class EcAppState extends ChangeNotifier {
       } else {
         await prefs.setString(_primaryFacilityKey, primaryFacilityId!);
       }
+      await prefs.setStringList(_pinnedGuidesKey, pinnedGuideTitles.toList());
       await prefs.setString(
         _personalContactsKey,
         jsonEncode(

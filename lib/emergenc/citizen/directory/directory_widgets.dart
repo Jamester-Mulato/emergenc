@@ -331,8 +331,8 @@ class DirectoryFilterChips extends StatelessWidget {
     required this.onChanged,
   });
 
-  final EcCluster? selected;
-  final ValueChanged<EcCluster?> onChanged;
+  final EcTopic? selected;
+  final ValueChanged<EcTopic?> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -347,7 +347,7 @@ class DirectoryFilterChips extends StatelessWidget {
             color: EcColors.emerald700,
             onTap: () => onChanged(null),
           ),
-          for (final cluster in EcCluster.values) ...[
+          for (final cluster in EcTopic.values) ...[
             const SizedBox(width: 5),
             _FilterChip(
               label: cluster.shortLabel,

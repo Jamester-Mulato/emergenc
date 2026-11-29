@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../models/ec_models.dart';
 import '../theme/ec_colors.dart';
 import '../theme/ec_theme.dart';
 import '../utils/ec_formatters.dart';
@@ -179,14 +178,18 @@ class EcButton extends StatelessWidget {
                 Icon(icon, size: 18, color: fg),
                 const SizedBox(width: 8),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: EcTheme.buttonFamily,
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -.1,
-                  color: fg,
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: EcTheme.buttonFamily,
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.1,
+                    color: fg,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
                 ),
               ),
               if (trailingIcon != null) ...[
@@ -303,136 +306,6 @@ class EcTag extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class EcStatusChip extends StatelessWidget {
-  const EcStatusChip(this.status, {super.key, this.fontSize = 10.5});
-  final EcReportStatus status;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: status.soft,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(
-                color: status.color,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              status.label,
-              style: TextStyle(
-                fontFamily: EcTheme.buttonFamily,
-                fontSize: fontSize,
-                fontWeight: FontWeight.w600,
-                color: status.color,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class EcSeverityBadge extends StatelessWidget {
-  const EcSeverityBadge(this.severity, {super.key, this.fontSize = 10.5});
-  final EcSeverity severity;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
-      decoration: BoxDecoration(
-        color: severity.soft,
-        borderRadius: BorderRadius.circular(5),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 4,
-              height: 4,
-              decoration: BoxDecoration(
-                color: severity.color,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              severity.label,
-              style: TextStyle(
-                fontFamily: EcTheme.buttonFamily,
-                fontSize: fontSize,
-                fontWeight: FontWeight.w600,
-                color: severity.color,
-                height: 1.1,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class EcChannelTag extends StatelessWidget {
-  const EcChannelTag(this.channel, {super.key, this.fontSize = 10.5});
-  final EcChannel channel;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: channel.color.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: channel.color.withValues(alpha: .16)),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(channel.icon, size: fontSize, color: channel.color),
-            const SizedBox(width: 3),
-            Text(
-              channel.label.toUpperCase(),
-              style: TextStyle(
-                fontFamily: EcTheme.buttonFamily,
-                fontSize: fontSize,
-                fontWeight: FontWeight.w600,
-                letterSpacing: .4,
-                color: channel.color,
-                height: 1,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -622,128 +495,6 @@ class EcSectionHeader extends StatelessWidget {
           Expanded(child: Text(title, style: EcTheme.h3)),
           ?trailing,
         ],
-      ),
-    );
-  }
-}
-
-class EcClusterIcon extends StatelessWidget {
-  const EcClusterIcon(this.cluster, {super.key, this.size = 36});
-  final EcCluster cluster;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: cluster.soft,
-        borderRadius: BorderRadius.circular(size * .3),
-      ),
-      child: Icon(cluster.icon, size: size * .52, color: cluster.color),
-    );
-  }
-}
-
-class EcClusterTile extends StatelessWidget {
-  const EcClusterTile({
-    super.key,
-    required this.cluster,
-    required this.onTap,
-    this.compact = false,
-  });
-
-  final EcCluster cluster;
-  final VoidCallback onTap;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: EdgeInsets.all(compact ? 10 : 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: EcColors.line),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x080D2A1B),
-                blurRadius: 12,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  EcClusterIcon(cluster, size: compact ? 32 : 36),
-                  SizedBox(height: compact ? 7 : 9),
-                  Text(
-                    cluster.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: EcTheme.title.copyWith(
-                      fontSize: compact ? 11 : 12.5,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    cluster.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: EcTheme.bodyFamily,
-                      fontSize: 10.5,
-                      color: EcColors.muted,
-                    ),
-                  ),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cluster.isMvp
-                        ? const Color(0xFFF2F6F3)
-                        : const Color(0xFFFFF8E8),
-                    borderRadius: BorderRadius.circular(3),
-                    border: Border.all(
-                      color: cluster.isMvp
-                          ? const Color(0xFFE8EFEA)
-                          : const Color(0xFFF2E3BC),
-                    ),
-                  ),
-                  child: Text(
-                    cluster.isMvp ? 'MVP' : 'PHASE 2',
-                    style: TextStyle(
-                      fontFamily: EcTheme.buttonFamily,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: .4,
-                      color: cluster.isMvp
-                          ? const Color(0xFF839288)
-                          : const Color(0xFF8A6A20),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1694,30 +1445,6 @@ Future<String?> showReasonSheet(
       );
     },
   );
-}
-
-String ecHomeHeadline(EcReport? report) {
-  if (report == null) return 'No active reports';
-  switch (report.status) {
-    case EcReportStatus.escalated:
-      return 'Escalated to backup';
-    case EcReportStatus.resolved:
-      return 'Report resolved';
-    case EcReportStatus.acknowledged:
-    case EcReportStatus.inProgress:
-      return 'Help is being notified';
-    case EcReportStatus.sent:
-      return 'Waiting for acknowledgment';
-  }
-}
-
-String ecStatusLine(EcReport? report) {
-  if (report == null) {
-    return 'Reports you send will show their live status here.';
-  }
-  if (report.escalated) return 'Backup office: ${report.backup}';
-  if (report.acknowledged) return '${report.primary} received your report';
-  return 'Waiting for ${report.primary}';
 }
 
 String ecElapsedLabel(DateTime time) => ecRelative(time);
