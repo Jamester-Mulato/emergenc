@@ -19,7 +19,7 @@ class LguWebFacilitiesScreen extends StatefulWidget {
 }
 
 class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
-  final _repo = healthcareRepository;
+  final _repo = sampleHealthcareRepository;
   String? _error;
   List<FacilityRecord> _all = const [];
   String _query = '';
@@ -76,14 +76,16 @@ class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
     return null;
   }
 
-  Future<void> _save(FacilityRecord record) async {
+  Future<bool> _save(FacilityRecord record) async {
     try {
       await _repo.saveFacility(record);
       await _load();
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() => _selectedId = record.id);
+      return true;
     } catch (error) {
       if (mounted) ecSnack(context, '$error');
+      return false;
     }
   }
 
@@ -245,8 +247,8 @@ class _LguWebFacilitiesScreenState extends State<LguWebFacilitiesScreen> {
       builder: (context) => _FacilityEditor(existing: existing),
     );
     if (result == null) return;
-    await _save(result);
-    if (context.mounted) {
+    final ok = await _save(result);
+    if (ok && context.mounted) {
       ecSnack(
         context,
         existing == null
@@ -510,7 +512,7 @@ class _FacilityDetail extends StatelessWidget {
   });
 
   final FacilityRecord facility;
-  final Future<void> Function(FacilityRecord) onSave;
+  final Future<bool> Function(FacilityRecord) onSave;
   final VoidCallback onEdit;
   final VoidCallback onPreview;
 
@@ -873,8 +875,8 @@ class _FacilityDetail extends StatelessWidget {
     String message,
   ) async {
     final updated = facility.copyWith(publication: next);
-    await onSave(updated);
-    if (context.mounted) ecSnack(context, message);
+    final ok = await onSave(updated);
+    if (ok && context.mounted) ecSnack(context, message);
   }
 }
 

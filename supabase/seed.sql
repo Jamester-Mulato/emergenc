@@ -170,6 +170,11 @@ where f.lgu_id = (select id from public.lgus where slug = 'cabadbaran')
 on conflict (facility_id, service_code) do update
 set state = excluded.state, state_source = 'seed';
 
+-- Seed fixtures need one deliberately stale status row to exercise the "not
+-- confirmed" presentation. The operator API cannot backdate, so seeding runs
+-- with triggers disabled (superuser-only fixture path).
+set session_replication_role = replica;
+
 insert into public.facility_status (
   facility_id, er_status, er_reported_at, er_expires_at, er_source,
   ambulance_status, ambulance_reported_at, ambulance_expires_at, note
@@ -192,6 +197,8 @@ set er_status = excluded.er_status, er_reported_at = excluded.er_reported_at,
     ambulance_reported_at = excluded.ambulance_reported_at,
     ambulance_expires_at = excluded.ambulance_expires_at,
     note = excluded.note;
+
+set session_replication_role = origin;
 
 delete from public.facility_contacts
 where facility_id in (

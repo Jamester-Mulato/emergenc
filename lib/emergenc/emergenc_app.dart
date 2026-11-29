@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'citizen/citizen_shell.dart';
+import 'citizen/care/care_data.dart';
 import 'citizen/composition/app_manifest.dart';
 import 'lgu/lgu_login.dart';
 import 'lgu/web/lgu_web_shell.dart';
@@ -28,6 +29,12 @@ class _EmergenCAppState extends State<EmergenCApp> {
   void initState() {
     super.initState();
     unawaited(ManifestStore.instance.load());
+    unawaited(_loadCatalogue());
+  }
+
+  Future<void> _loadCatalogue() async {
+    final live = await CareData.loadLive();
+    if (live && mounted) setState(() {});
   }
 
   @override

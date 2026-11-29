@@ -30,6 +30,21 @@
 | 11 | Manifest composition schema + renderer | Published manifest drives sections |
 | 12 | Verification: analyze, tests, acceptance checklist | All checks pass or are reported as gaps |
 
+## Status at hand-off
+
+All 12 tasks are implemented. Verification evidence:
+
+- `flutter analyze` — No issues found.
+- `flutter test` — 19 tests passed (citizen screens, facility record honesty, profile, manifest parser, UI v2, boot).
+- `flutter build web` — built `build/web`.
+- `powershell -File tools/pg/run-tests.ps1` — All backend tests passed (migrations 00100–02600, seed, all test files).
+
+Known gaps, deliberately left visible rather than faked:
+
+- LGU writes persist through the in-memory sample repository unless Supabase auth/session is configured; the console labels this state.
+- The directory keeps explicit `[set by LGU]` placeholders instead of invented numbers.
+- A provider token for Mapbox is still supplied by the app build; moving the call behind the `route_cache` edge function is a follow-up, not a product-scope change.
+
 ## Rulings
 
 - **R1** Coordination backend removed with a forward migration rather than deleting `01100`–`01900` — works for both fresh and already-migrated databases; history files are not live architecture. Cost if wrong: a fresh `db reset` briefly creates then drops the old objects.

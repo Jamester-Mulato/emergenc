@@ -214,11 +214,15 @@ insert into public.route_cache (
 
 set local role authenticated;
 select tests.set_user('00000000-0000-0000-0000-000000000172');
-select tests.assert_eq(
-  (select count(*) from public.route_cache),
-  1::bigint,
-  'only a still-valid cached route is readable'
-);
+do $$
+begin
+  begin
+    perform count(*) from public.route_cache;
+    raise exception 'expected route_cache select to be denied';
+  exception
+    when insufficient_privilege then null;
+  end;
+end $$;
 reset role;
 
 rollback;

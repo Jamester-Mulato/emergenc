@@ -126,8 +126,12 @@ class CareFacility {
     this.openHour = 8,
     this.closeHour = 17,
     this.openDays = const {1, 2, 3, 4, 5},
-    this.verified = true,
+    this.verified = false,
     this.saved = false,
+    this.erStatus,
+    this.erUpdatedAt,
+    this.erFresh = false,
+    this.erSource = '',
   });
 
   final String id;
@@ -157,6 +161,12 @@ class CareFacility {
   final Set<int> openDays;
   final bool verified;
   final bool saved;
+
+  /// Operator-reported ER signal. Only shown as current when [erFresh].
+  final String? erStatus;
+  final DateTime? erUpdatedAt;
+  final bool erFresh;
+  final String erSource;
 
   bool get hasPhone => phone.trim().isNotEmpty;
 
@@ -201,6 +211,10 @@ class CareFacility {
     openDays: openDays,
     verified: verified,
     saved: saved ?? this.saved,
+    erStatus: erStatus,
+    erUpdatedAt: erUpdatedAt,
+    erFresh: erFresh,
+    erSource: erSource,
   );
 }
 

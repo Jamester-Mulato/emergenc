@@ -11,6 +11,7 @@ import '../widgets/ec_headers.dart';
 import '../widgets/ec_kit.dart';
 import '../widgets/ec_mapbox.dart';
 import '../widgets/ec_widgets.dart' show ecSnack, showCall911Dialog;
+import 'care/care_data.dart';
 import 'care/care_models.dart';
 import 'care/care_route_screen.dart';
 import 'care/facility_profile.dart';
@@ -230,6 +231,41 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                     ),
                   ],
                 ),
+                if (!CareData.live) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: EcColors.amberSoft,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: EcColors.amberLine),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.science_outlined,
+                          size: 16,
+                          color: EcColors.amber800,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Sample catalogue. These facilities, hours and phone '
+                            'numbers are demo data, not LGU-verified records. Do '
+                            'not rely on them for care.',
+                            style: EcTheme.tiny.copyWith(
+                              fontSize: 10,
+                              height: 1.45,
+                              color: EcColors.amber800,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _MapSection(
                   facility: facility,
@@ -302,6 +338,8 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                   profile: profile,
                   open: open,
                 ),
+                const SizedBox(height: 8),
+                _ErStatusCard(facility: facility),
                 const SizedBox(height: 18),
                 EcSectionTitle(
                   eyebrow: 'Status',
@@ -705,7 +743,9 @@ class _MapSection extends StatelessWidget {
                   top: 9,
                   child: _MapChip(
                     icon: Icons.gps_fixed_rounded,
-                    label: hasPlot ? '8 m accuracy' : 'Not verified',
+                    label: hasFix
+                        ? 'Live GPS'
+                        : (hasPlot ? 'Published pin' : 'Not verified'),
                     muted: true,
                   ),
                 ),
@@ -1714,4 +1754,74 @@ class _FacilityMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _FacilityMapPainter oldDelegate) => false;
+}
+
+
+/// The only fast-changing status the citizen sees, with its source and age.
+/// When it is not fresh it says "not confirmed" instead of showing an old value.
+class _ErStatusCard extends StatelessWidget {
+  const _ErStatusCard({required this.facility});
+
+  final CareFacility facility;
+
+  @override
+  Widget build(BuildContext context) {
+    final fresh = facility.erFresh;
+    final updated = facility.erUpdatedAt;
+    final label = fresh
+        ? 'ER ${facility.erStatus ?? 'status'}'
+        : 'ER status not confirmed';
+    final detail = fresh && updated != null
+        ? 'Reported ${_erAgo(updated)}${facility.erSource.isEmpty ? '' : ' · ${facility.erSource}'}'
+        : 'Reported by the facility operator and allowed to expire. Call the '
+              'facility before travelling.';
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: fresh ? EcColors.mint : EcColors.surface2,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: fresh ? EcColors.emerald200 : EcColors.hairline,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            fresh ? Icons.monitor_heart_rounded : Icons.help_outline_rounded,
+            size: 17,
+            color: fresh ? EcColors.emerald700 : EcColors.muted,
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: EcTheme.smallStrong.copyWith(
+                    fontSize: 11.5,
+                    color: fresh ? EcColors.emerald800 : EcColors.inkSoft,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  detail,
+                  style: EcTheme.tiny.copyWith(fontSize: 9.5, height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _erAgo(DateTime value) {
+  final diff = DateTime.now().difference(value);
+  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+  if (diff.inHours < 24) return '${diff.inHours}h ago';
+  return '${diff.inDays}d ago';
 }

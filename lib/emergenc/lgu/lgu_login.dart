@@ -32,12 +32,10 @@ class _LguLoginScreenState extends State<LguLoginScreen> {
   }
 
   Future<void> _load() async {
-    final list = await healthcareRepository.facilities();
+    final list = await sampleHealthcareRepository.facilities();
     if (!mounted) return;
     setState(() {
-      _facilities = list
-          .where((f) => f.operatorActive || f.publication != PublicationState.archived)
-          .toList();
+      _facilities = list.where((f) => f.operatorActive).toList();
       _facilityId ??= _facilities.isNotEmpty ? _facilities.first.id : null;
     });
   }

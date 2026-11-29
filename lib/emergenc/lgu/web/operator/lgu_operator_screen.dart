@@ -19,9 +19,10 @@ class LguOperatorScreen extends StatefulWidget {
 }
 
 class _LguOperatorScreenState extends State<LguOperatorScreen> {
-  final _repo = healthcareRepository;
+  final _repo = sampleHealthcareRepository;
   FacilityRecord? _facility;
   int _tab = 0;
+  bool _missing = false;
   ErStatus _er = ErStatus.unknown;
   AdmissionStatus _admission = AdmissionStatus.unknown;
   AmbulanceStatus _ambulance = AmbulanceStatus.unknown;
@@ -32,7 +33,7 @@ class _LguOperatorScreenState extends State<LguOperatorScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
   @override
@@ -44,15 +45,23 @@ class _LguOperatorScreenState extends State<LguOperatorScreen> {
   Future<void> _load() async {
     final state = EcScope.of(context);
     final list = await _repo.facilities();
-    final id = state.operatorFacilityId ?? 'cabadbaran-district';
-    final facility = list.firstWhere(
-      (f) => f.id == id,
-      orElse: () => list.first,
-    );
+    final id = state.operatorFacilityId;
+    FacilityRecord? facility;
+    for (final item in list) {
+      if (item.id == id) {
+        facility = item;
+        break;
+      }
+    }
     if (!mounted) return;
+    if (facility == null) {
+      setState(() => _missing = true);
+      return;
+    }
     setState(() {
+      _missing = false;
       _facility = facility;
-      _er = facility.erStatus;
+      _er = facility!.erStatus;
       _admission = facility.admission;
       _ambulance = facility.ambulance;
       _note.text = facility.operationalNote;
@@ -84,6 +93,30 @@ class _LguOperatorScreenState extends State<LguOperatorScreen> {
   @override
   Widget build(BuildContext context) {
     final facility = _facility;
+    if (_missing) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 30,
+                color: EcColors.muted,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'This account is not linked to an active facility. Ask the City '
+                'Health Office to assign or restore access.',
+                textAlign: TextAlign.center,
+                style: EcTheme.small,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (facility == null) {
       return const Center(child: CircularProgressIndicator());
     }

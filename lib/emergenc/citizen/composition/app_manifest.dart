@@ -100,7 +100,13 @@ class ManifestStore {
   bool fromCache = false;
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (_) {
+      // Previews and tests may run without the preferences plugin.
+      return;
+    }
     final cached = prefs.getString(_cacheKey);
     if (cached != null) {
       try {

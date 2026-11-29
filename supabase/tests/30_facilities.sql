@@ -113,11 +113,18 @@ select tests.assert_true(
   'status defaults fill ambulance timestamps'
 );
 
+-- Backdated timestamps are a fixture, not an API path: the status trigger is
+-- bypassed here so stale presentation can be tested. The public API cannot
+-- create this row (see tests/90_status_integrity.sql).
+set session_replication_role = replica;
+
 update public.facility_status
 set er_status = 'divert',
     er_reported_at = now() - interval '2 hours',
     er_expires_at = now() - interval '1 hour'
 where facility_id = (select id from public.facilities where slug = 'cabadbaran-district');
+
+set session_replication_role = origin;
 
 select tests.assert_true(
   (select er_expires_at < now() from public.facility_status),

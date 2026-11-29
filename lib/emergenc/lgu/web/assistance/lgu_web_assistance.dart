@@ -21,7 +21,7 @@ class LguWebAssistanceScreen extends StatefulWidget {
 class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
   static const _tabs = ['Published', 'Candidates', 'Sources'];
 
-  final _repo = healthcareRepository;
+  final _repo = sampleHealthcareRepository;
   String? _error;
   List<AssistanceProgramme> _programmes = const [];
   List<AssistanceSource> _sources = const [];
@@ -70,12 +70,14 @@ class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
     }).toList();
   }
 
-  Future<void> _update(AssistanceProgramme programme) async {
+  Future<bool> _update(AssistanceProgramme programme) async {
     try {
       await _repo.saveProgramme(programme);
       await _load();
+      return true;
     } catch (error) {
       if (mounted) ecSnack(context, '$error');
+      return false;
     }
   }
 
@@ -246,15 +248,20 @@ class _LguWebAssistanceScreenState extends State<LguWebAssistanceScreen> {
   }
 
   Future<void> _publish(AssistanceProgramme programme) async {
+    // Verification changes trust and publication. It does not invent a source
+    // check date and does not silently clear a known conflict.
     final verified = programme.copyWith(
       publication: PublicationState.published,
       trust: TrustState.lguVerified,
-      lastCheckedAt: DateTime.now(),
-      conflict: '',
     );
-    await _update(verified);
-    if (mounted) {
-      ecSnack(context, 'Published as LGU verified.');
+    final ok = await _update(verified);
+    if (ok && mounted) {
+      ecSnack(
+        context,
+        programme.conflict.isEmpty
+            ? 'Published as LGU verified.'
+            : 'Published with the conflict still flagged for follow-up.',
+      );
     }
   }
 

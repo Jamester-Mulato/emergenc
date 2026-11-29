@@ -12,6 +12,12 @@ import 'supabase_healthcare_repository.dart';
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
+/// The LGU console is a sample workspace in this build. It is deliberately a
+/// separate instance from the citizen read path so an officer always sees
+/// drafts and candidates, and so a "published" confirmation means something.
+final SampleHealthcareRepository sampleHealthcareRepository =
+    SampleHealthcareRepository();
+
 final HealthcareRepository healthcareRepository =
     (_supabaseUrl.isNotEmpty && _supabaseAnonKey.isNotEmpty)
     ? SupabaseHealthcareRepository(

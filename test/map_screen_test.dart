@@ -1,4 +1,3 @@
-import 'package:emergenc/emergenc/citizen/map/map_carousel.dart';
 import 'package:emergenc/emergenc/citizen/map_screen.dart';
 import 'package:emergenc/emergenc/state/ec_app_state.dart';
 import 'package:emergenc/emergenc/theme/ec_theme.dart';
@@ -23,7 +22,7 @@ void main() {
     expect(error, isNull, reason: 'Unexpected build/layout error: $error');
   }
 
-  testWidgets('care map filters, carousel and sheet build cleanly', (
+  testWidgets('care map builds and filters without claiming verification', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -35,27 +34,16 @@ void main() {
     await settle(tester);
 
     expect(find.text('Care map'), findsOneWidget);
-    expect(find.text('Verified care'), findsOneWidget);
-    expect(
-      tester.getRect(find.byType(CareMapCarousel)).bottom,
-      closeTo(844 - 92, .1),
-    );
-
-    await tester.tap(find.text('Hide'));
-    await settle(tester);
-    expect(find.textContaining('Show '), findsOneWidget);
-
-    await tester.tap(find.textContaining('Show '));
-    await settle(tester);
-    expect(find.text('Verified care'), findsOneWidget);
+    // The sample catalogue is not LGU-verified, so the map must not present a
+    // "Verified care" carousel of sample rows.
+    expect(find.text('Verified care'), findsNothing);
+    expect(find.text('No verified care matches'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.tune_rounded).first);
     await settle(tester);
     expect(find.text('Map filters'), findsOneWidget);
     expect(find.text('Verified facilities only'), findsOneWidget);
     expect(find.text('5 km'), findsWidgets);
-    await tester.tap(find.text('Hospitals'));
-    await settle(tester);
 
     await tester.drag(
       find.byType(SingleChildScrollView).last,
@@ -71,11 +59,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'gamot');
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Interpreted as pharmacy care'), findsOneWidget);
-    expect(find.text('Verified care'), findsOneWidget);
+    expect(find.text('No verified care matches'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.close_rounded).first);
     await settle(tester);
     expect(find.text('Interpreted as pharmacy care'), findsNothing);
-    expect(find.byType(CareMapCarousel), findsOneWidget);
   });
 }

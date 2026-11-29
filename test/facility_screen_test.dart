@@ -35,7 +35,12 @@ void main() {
     await settle(tester);
 
     expect(find.text('Cabadbaran District Hospital'), findsWidgets);
-    expect(find.text('Verified by the LGU'), findsOneWidget);
+    // The sample catalogue must not claim LGU verification.
+    expect(find.text('Verified by the LGU'), findsNothing);
+    expect(
+      find.textContaining('Sample catalogue'),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(
       find.text('What they can handle'),

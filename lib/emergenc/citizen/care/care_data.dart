@@ -1,4 +1,5 @@
 import '../../data/healthcare_data.dart';
+import '../../data/repository.dart';
 import '../location/puck_engine.dart' show haversineKm;
 import 'care_models.dart';
 
@@ -14,10 +15,34 @@ class CareData {
   static const centerLat = 9.1224;
   static const centerLng = 125.5347;
 
-  static final List<CareFacility> facilities = sampleFacilities
+  static List<CareFacility> _facilities = sampleFacilities
       .where((record) => record.publication != PublicationState.archived)
       .map(_toCare)
       .toList(growable: false);
+
+  /// True once the live published catalogue replaced the sample list.
+  static bool live = false;
+
+  static List<CareFacility> get facilities => _facilities;
+
+  /// Replace the sample catalogue with the live published records when the app
+  /// is configured for Supabase. A failure keeps the sample list and leaves
+  /// [live] false so every screen can label it honestly.
+  static Future<bool> loadLive() async {
+    if (healthcareRepository.isSampleData) return false;
+    try {
+      final records = await healthcareRepository.facilities();
+      if (records.isEmpty) return false;
+      _facilities = records
+          .where((record) => record.publication != PublicationState.archived)
+          .map(_toCare)
+          .toList(growable: false);
+      live = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static int countOf(FacilityKind kind) =>
       facilities.where((f) => f.kind == kind).length;
@@ -57,7 +82,13 @@ class CareData {
       openHour: _openHour(hours),
       closeHour: _closeHour(hours),
       openDays: _openDays(hours),
-      verified: record.publication == PublicationState.published,
+      verified:
+          !healthcareRepository.isSampleData &&
+          record.publication == PublicationState.published,
+      erStatus: record.erStatus.label,
+      erUpdatedAt: record.erUpdatedAt,
+      erFresh: record.operationalIsFresh,
+      erSource: record.operationalSource,
     );
   }
 
