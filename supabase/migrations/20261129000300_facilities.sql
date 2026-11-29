@@ -21,6 +21,7 @@ create table public.facilities (
   facility_level text
     check (facility_level in ('level_1', 'level_2', 'level_3')),
   barangay_id bigint references public.barangays(id) on delete set null,
+  address_line text,
   latitude double precision not null check (latitude between -90 and 90),
   longitude double precision not null check (longitude between -180 and 180),
   entrance_latitude double precision check (entrance_latitude between -90 and 90),
