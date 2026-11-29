@@ -380,7 +380,7 @@ Foreign-key columns are indexed.
 |---|---|---|
 | `lgus` | Tenant | `id`, `slug unique`, `name`, `region`, `province`, `timezone`, `status` |
 | `barangays` | Geography | `id`, `lgu_id`, `code`, `name`, `boundary geography(MultiPolygon,4326)` |
-| `offices` | Responding or publishing unit | `id`, `lgu_id`, `kind`, `name`, `parent_office_id`, `service_area`, `contact`, `status` |
+| `offices` | Responding or publishing unit | `id`, `lgu_id`, `org_type`, `external_agency`, `kind`, `name`, `parent_office_id`, `service_area`, `contact`, `status` |
 | `office_services` | What an office handles | `office_id`, `service_type` |
 | `staff_memberships` | Staff ↔ office ↔ role | `id`, `user_id uuid`, `lgu_id`, `office_id`, `role`, `status`, unique `(user_id, office_id, role)` |
 | `citizen_profiles` | Citizen basics | `user_id uuid pk`, `home_lgu_id`, `display_name`, `phone`, `locale`, `last_seen_at` |
@@ -395,10 +395,19 @@ Staff roles: `lgu_admin`, `command_dispatcher`, `office_manager`, `office_staff`
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `facilities` | Verified care location | `id`, `lgu_id`, `slug`, `name`, `kind`, `barangay_id`, `location`, `phone`, `hours jsonb`, `open_24`, `office_id`, `provenance`, `status`, `version`, `published_at`, `published_by` |
-| `facility_services` | Capability | `facility_id`, `service_code`, `state`, `note` |
-| `facility_status` | Current live state | `facility_id pk`, `status`, `er_beds_available`, `note`, `updated_by`, `updated_at` |
-| `facility_status_events` | Status history | `id`, `facility_id`, `status`, `er_beds_available`, `note`, `reported_by`, `reported_at` |
+| `facilities` | Verified care location | `id`, `lgu_id`, `slug`, `name`, `kind`, `ownership`, `operator_name`, `facility_level`, `barangay_id`, `location`, `entrance_location`, `phone`, `emergency_phone`, `open_24`, `office_id`, `verification_status`, `last_verified_at`, `next_review_at`, `verified_by`, `public_listing`, `provenance`, `status`, `version`, `published_at`, `published_by` |
+| `facility_services` | Capability | `facility_id`, `service_code`, `state`, `state_reported_at`, `state_expires_at`, `state_source`, `note` |
+| `facility_status` | Current live state | `facility_id pk`, `er_status`, `er_reported_at`, `er_expires_at`, `er_source`, `ambulance_status`, `ambulance_reported_at`, `ambulance_expires_at`, `bed_available`, `bed_reported_at`, `bed_expires_at`, `bed_visibility`, `override_status`, `override_reason`, `override_reported_by`, `override_reported_at`, `override_expires_at`, `note`, `updated_by`, `updated_at` |
+| `facility_status_events` | Status history | `id`, `facility_id`, `er_status`, `ambulance_status`, `bed_available`, `note`, `reported_by`, `reported_at` |
+| `facility_verifications` | Verification record | `id`, `facility_id`, `lgu_id`, `status`, `scope`, `source`, `evidence_path`, `verified_by`, `verified_at`, `next_review_at`, `notes` |
+| `facility_operators` | Facility-authorized updaters | `id`, `facility_id`, `user_id`, `role`, `authorized_by`, `authorized_at`, `status` |
+| `facility_hours` | Structured opening hours | `id`, `facility_id`, `day_of_week`, `opens_at`, `closes_at`, `is_24h`, `service_code`, `valid_from`, `valid_to` |
+| `facility_hour_exceptions` | Holidays/temporary hours | `id`, `facility_id`, `date`, `closed`, `opens_at`, `closes_at`, `reason` |
+| `facility_contacts` | Verified numbers | `id`, `facility_id`, `kind`, `label`, `phone`, `hours`, `is_emergency` |
+| `facility_accreditations` | Licenses/accreditation | `id`, `facility_id`, `type`, `number`, `issuer`, `valid_from`, `valid_to`, `status` |
+| `facility_public_info` | Citizen-facing notes | `id`, `facility_id`, `section`, `label`, `body`, `position`, `status` |
+| `facility_issues` | "Report outdated" queue | `id`, `facility_id`, `reporter_id`, `reason`, `note`, `status`, `resolved_by`, `resolved_at` |
+| `service_catalog` | Service definitions | `code pk`, `label`, `category`, `citizen_visible`, `sort_order` |
 | `advisories` | Hazard/event notice | `id`, `lgu_id`, `slug`, `title`, `body`, `level`, `category`, `area`, `barangay_ids`, `source`, `starts_at`, `ends_at`, `status`, `version` |
 | `guides` | Readiness content | `id`, `lgu_id`, `slug`, `title`, `category`, `status`, `version` |
 | `guide_steps` | Guide body | `guide_id`, `position`, `title`, `body` |
@@ -473,6 +482,143 @@ dependent's documents do not need a separate account.
 | `notification_outbox` | Delivery queue | `id`, `channel`, `recipient`, `template`, `payload`, `status`, `attempts`, `next_attempt_at` |
 | `audit_events` | LGU action audit | `id`, `lgu_id`, `actor_id`, `actor_role`, `action`, `entity_type`, `entity_id`, `before jsonb`, `after jsonb`, `created_at` |
 | `data_access_log` | Who read sensitive data | `id`, `actor_id`, `subject_user_id`, `entity_type`, `entity_id`, `reason`, `created_at` |
+
+### 9.6 Facility verification, freshness, and display
+
+**Principle.** Verify what changes slowly. Let the facility report what changes
+fast. Derive what can be computed. Never present stale data as live.
+
+Every facility field belongs to one of four classes:
+
+**A. Structural facts — the LGU verifies and owns.**
+
+1. Legal name, common name, slug.
+2. Ownership (`public`, `private`, `mixed`), operator/network, facility type
+   (hospital level 1–3, infirmary, birthing home, clinic, pharmacy, laboratory,
+   dialysis, diagnostic), DOH license number and expiry.
+3. Address, barangay, map pin, entrance pin, landmark.
+4. Verified contacts: main line, ER line, admin line, ambulance line.
+5. Regular and ER hours, service-specific hours, holiday exceptions.
+6. Service catalogue and capability states.
+7. Accreditations: DOH, PhilHealth, HMO, specialty.
+8. Public information: requirements, referral rules, parking, visiting,
+   accessibility, payment notes.
+9. Verification provenance: source (field survey, phone confirmation, official
+   document), evidence file, verifier, verified date, next review date.
+10. Public listing switch and which fields are citizen-visible.
+
+The LGU does **not** verify live bed counts, room availability, queue length, or
+clinical appropriateness. Those are not LGU-maintained facts.
+
+**B. Scheduled operations — the owning office or facility operator maintains.**
+
+Hours, holiday exceptions, service disruptions, temporary closures, and
+service-specific availability. These change on a schedule, not every minute.
+
+**C. Live status — the facility reports, the LGU supervises.**
+
+`er_status` (`open`, `divert`, `limited`, `closed`, `unknown`), ambulance
+availability, and — only if the facility opts in and can maintain it — a bed
+count. A facility operator updates these from a one-tap status board. The command
+center can override during a mass-casualty event, with a reason and expiry.
+
+**D. Derived — the system computes.**
+
+Open/closed from hours and exceptions; distance and ETA from routing; freshness
+from `reported_at` and `expires_at`; "last verified" from the verification record.
+Derived values are labeled as derived, never as verified facts.
+
+**Verification status.** `unverified`, `lgu_verified`,
+`lgu_verified_with_live_status`, `suspended`. Only the last three can be publicly
+listed; `unverified` is LGU-internal. A suspended facility shows a closure notice
+if it is still linked to an active case.
+
+**Who writes what.**
+
+| Field group | LGU verifier | Owning office | Facility operator | Command center | System |
+|---|---|---|---|---|---|
+| Identity, ownership, type, address, pin | W | — | — | — | — |
+| Contacts, hours, services, accreditation | W | W own | propose | — | — |
+| Public information | W | W own | propose | — | — |
+| Verification status and provenance | W | — | — | — | — |
+| ER status, ambulance, bed count | R | R | W | override | — |
+| Open/closed, distance/ETA, freshness | R | R | R | R | W |
+| Temporary closure / diversion | R | W own | W | override | — |
+
+A facility operator is authorized by the LGU (`facility_operators`). The LGU can
+revoke that authorization; the facility then falls back to LGU-only updates.
+
+**Freshness contract.** Every live field carries `reported_at`, `reported_by`,
+`source`, and `expires_at`. Views compute:
+
+- `fresh` — within the fresh window.
+- `aging` — within the TTL but past the fresh window.
+- `stale` — past `expires_at`; the field is not shown as current.
+- `unknown` — never reported or explicitly cleared.
+
+| Field | Fresh | TTL | On stale |
+|---|---|---|---|
+| ER status | 15 min | 45 min | "ER status not confirmed for X · Call to confirm" |
+| Ambulance availability | 5 min | 15 min | "Ambulance availability not confirmed" |
+| Bed count (optional) | 30 min | 60 min | Hide count; show "Call ER" |
+| Service state | 30 days | 90 days | Show last confirmed date |
+| Contacts | 90 days | 180 days | Show "May be outdated" |
+| Hours | schedule | review annually | Derived open/closed still uses posted hours |
+| Accreditation | valid_to date | expiry | Hide expired; flag for review |
+| Structural verification | — | 180 days; 90 days for high-acuity | "Verification due" in LGU queue; citizen sees last verified |
+| Advisory | active window | `ends_at` | Archive |
+
+**Display by end.**
+
+| Surface | Shows | Never shows |
+|---|---|---|
+| Citizen Care card | Name, type, ownership, verified badge, distance/ETA, derived open/closed, fresh ER status, top services | Bed counts, stale ER status as current |
+| Citizen Map | Pin by type, ER badge, status dot only when fresh, "call to confirm" when stale | Room counts, traffic-style live bed data |
+| Citizen Facility | Full verified record, provenance, hours, ER status with age, services with states, accreditation, public info, report-outdated, call/route/save/share | Clinical advice, unpublished prices |
+| Citizen Saved | Live status and freshness for saved facilities | Stale status without a timestamp |
+| Citizen SOS/Tracking | Destination ER status, divert warning, entrance, phone | Full facility content |
+| LGU directory | Verification state, last verified, next review, stale flags, coverage gaps | — |
+| LGU verification | Evidence, field diff, approve/reject, provenance, publish preview | — |
+| LGU live board | Exception queue (stale, divert, closure), overrides with reason/expiry | A per-minute polling chore |
+| Facility operator | Only its facility; one-tap ER/ambulance/bed update; "still open" confirm; stale reminder | Other facilities, citizen data |
+| Responder | Destination ER status, divert, entrance, phone | Facility marketing content |
+| PNP/partner office | Cases only | Facility content unless explicitly authorized |
+
+**Precedence.** When values conflict: command-center override > facility live
+report > schedule/derived state > last verified structural fact. The displayed
+value always carries its source and age.
+
+**The impractical part, handled.** LGU staff do not check ER rooms every minute.
+The system never asks them to:
+
+- A facility that can maintain a live status publishes it; a facility that cannot
+  shows "Not reported — call ER."
+- Status is event-driven and expires. A stale status is visibly stale, not a
+  false "open."
+- The LGU works an exception queue, not a checklist: "4 facilities have not
+  confirmed in 2 hours" and "2 facilities are on divert."
+- Bed/room counts are optional, facility-published, and hidden when stale. They
+  are never an LGU verification requirement.
+- Verification is periodic: 180 days standard, 90 days for high-acuity services,
+  with a next-review date and an overdue queue.
+
+**Read models.** Four security-barrier views centralize display rules:
+
+- `public_facility_card` — citizen list/card fields, freshness labels, no
+  sensitive fields.
+- `public_facility_detail` — citizen record with provenance, hours, services,
+  accreditation, public info.
+- `lgu_facility_admin` — all fields plus verification and stale flags.
+- `responder_facility_status` — operational fields only.
+
+Clients read these views; they do not reconstruct display rules from base tables.
+A change to a freshness threshold or a hidden field is one view migration, not a
+client release.
+
+**Notifications.** A live status change notifies only citizens who saved the
+facility or whose active case is destined for it, plus the LGU exception board.
+A stale status notifies the facility operator and the owning office. The system
+does not broadcast every hospital status change to every citizen.
 
 ---
 
@@ -566,6 +712,8 @@ Helpers:
 |---|---|---|---|---|---|---|
 | Published facilities, advisories, guides, directory | R | R | R | R | R | R |
 | Live facility status | R | R | R | R/W own | R/W | R/W |
+| Facility verification, operators, accreditation | — | — | — | verifier W own | W | W |
+| Facility issues ("report outdated") | — | W own | W own | R/W own | R/W | R/W |
 | Assistance programmes | — | — | R | R/W own | R | R/W |
 | Applications | — | — | R/W own | R/W own office | R | R |
 | Own case | R/W | R/W | R/W | — | — | — |
@@ -584,6 +732,12 @@ Additional rules:
 - A guest cannot select programmes or applications.
 - Staff can never read a citizen's verification document unless they hold the
   `verifier` role for that LGU.
+- A facility operator is not a tenant-wide staff role. The `facility_operators`
+  grant limits writes to that facility's live status, hours, hour exceptions,
+  and status notes. Structural facts, verification, and operator authorization
+  remain verifier or admin writes.
+- Citizens can create a `facility_issues` row (report outdated) for any publicly
+  listed facility; they cannot edit the facility. The owning office resolves it.
 - Anonymity is an explicit masking contract, not a no-op. When `anonymity = true`,
   `reporter_name` and `reporter_phone` are nulled in every view and update
   exposed beyond the case owner, assigned responders, and the command dispatcher
@@ -656,6 +810,10 @@ migration.
 Events that notify:
 
 - Advisory published or escalated.
+- Facility live status changed to divert, limited, or closed — only to citizens
+  who saved it or whose active case is destined for it, plus the LGU board.
+- Facility status went stale — to the facility operator and owning office.
+- Facility verification due or overdue — to the owning office.
 - Case created to the responsible office.
 - Offer created, expiring, accepted, declined.
 - Case status change to the citizen.
@@ -674,8 +832,9 @@ Events that notify:
 - **Retention:** case metadata 5 years; case events 5 years; unit positions 30
   days; medical snapshots 30 days after closure or revocation; medical access
   grants 30 days after expiry; verification documents until verification expiry
-  + 90 days; application records 5 years; in-app notifications 1 year; audit
-  events 7 years; access logs 7 years.
+  + 90 days; application records 5 years; in-app notifications 1 year; facility
+  status events 2 years; facility verification records 7 years; facility issues
+  2 years; audit events 7 years; access logs 7 years.
 - **Guest claim window:** an anonymous case can be re-parented to a verified
   account for 30 days after creation; after that it remains an anonymous case.
 - **Redaction:** after the retention window, personal fields are nulled and the
@@ -700,6 +859,10 @@ Events that notify:
   - `unit_positions (case_id, recorded_at desc)`
   - `medical_access_grants (case_id, actor_id, expires_at) where expires_at > now()`
   - `assistance_applications (citizen_id, created_at desc)`
+  - `facility_status (er_expires_at) where er_status is not null`
+  - `facility_verifications (facility_id, verified_at desc)`
+  - `facility_issues (status, created_at) where status = 'open'`
+  - `facility_hours (facility_id, day_of_week)`
 - `unit_positions` is range-partitioned by month; a retention job drops old
   partitions. `unit_current_position` is unpartitioned and small.
 - Lists use keyset pagination. The client passes `(created_at, id)`.
@@ -718,10 +881,13 @@ Events that notify:
 `medical_profiles`, `household_members`; auth hooks and guest conversion; RLS
 helpers; `pg_cron`; policy test harness (pgTAP).
 
-**Phase 1 — Information.** Facilities, services, live status, advisories, guides,
-directory, content revisions, storage, Postgres Changes on published content,
-transactional in-app notifications, outbox basics. At the end of this phase the
-citizen app can be fed by a real backend.
+**Phase 1 — Information.** Facilities, facility verification records, operators,
+hours and exceptions, contacts, accreditations, public information, services,
+live status with freshness, advisories, guides, directory, content revisions,
+facility issues, the four facility views, storage, Postgres Changes on published
+content, transactional in-app notifications, outbox basics. At the end of this
+phase the citizen app can be fed by a real backend with an honest freshness
+contract.
 
 **Phase 2 — Coordination.** Cases, offers, assignments, units, crew,
 `unit_current_position`, position history, updates, events, attachments, medical
@@ -749,6 +915,11 @@ hardening comes after the workflows are stable.
 - Push provider (FCM vs OneSignal).
 - SMS gateway and the Philippine sender ID registration; this is a procurement
   dependency, not a schema one. The adapter keeps it swappable.
+- The exact freshness windows per service type; the values in §9.6 are the
+  starting contract.
+- Which facilities may publish bed counts, and the opt-in agreement.
+- Facility onboarding and evidence collection (field survey form, document
+  upload).
 - The platform default LGU for points outside every barangay (Cabadbaran at
   launch).
 - Seed data for Cabadbaran and the demo facilities.

@@ -62,6 +62,12 @@ A **Staff** member assigned to a **Unit** and therefore allowed to see the
 **Case** and its **Medical Snapshot**.
 _Avoid_: driver, crew (crew is the collection)
 
+**Partner Office**:
+An **Office** that is not an LGU department — PNP, BFP, a hospital, or an NGO —
+but receives **Cases** or publishes **Facility** content under a service
+agreement with the **LGU**.
+_Avoid_: agency (that is the organisation, not the queue)
+
 ### Coordination
 
 **Case**:
@@ -111,6 +117,36 @@ _Avoid_: report, retrospective
 **Facility**:
 An LGU-verified place that provides care or services.
 _Avoid_: clinic, hospital (those are facility kinds), listing
+
+**Verification**:
+The **LGU**'s review of a **Facility**'s structural facts, recorded with source,
+evidence, verifier, and next review date.
+_Avoid_: approval, audit
+
+**Structural Fact**:
+A **Facility** attribute the **LGU** verifies and owns: identity, ownership,
+address, contacts, hours, services, accreditation, public information.
+_Avoid_: static data, profile
+
+**Live Status**:
+A **Facility** attribute reported by the facility and allowed to expire: ER
+status, ambulance availability, optional bed count.
+_Avoid_: realtime data, availability
+
+**Derived State**:
+A value the system computes rather than verifies: open/closed from hours,
+distance and ETA, freshness.
+_Avoid_: calculated field
+
+**Freshness**:
+The age of a **Live Status** value relative to its fresh window and TTL, shown as
+fresh, aging, stale, or unknown.
+_Avoid_: timestamp
+
+**Facility Operator**:
+A **Staff** member authorized by the **LGU** to update one **Facility**'s live
+status and hours.
+_Avoid_: hospital admin, owner
 
 **Advisory**:
 A time-bound public notice about a hazard or event.
