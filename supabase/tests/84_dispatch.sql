@@ -6,6 +6,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000000123'),
   ('00000000-0000-0000-0000-000000000124');
 
+update auth.users set phone = '+63 917 000 0121'
+where id = '00000000-0000-0000-0000-000000000121';
+
 insert into public.lgus (slug, name) values ('cabadbaran', 'Cabadbaran City');
 
 insert into public.barangays (lgu_id, code, name, boundary_geojson)

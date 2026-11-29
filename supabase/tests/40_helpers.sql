@@ -1,6 +1,6 @@
 begin;
 
-insert into auth.users (id) values ('00000000-0000-0000-0000-000000000041');
+insert into auth.users (id, phone) values ('00000000-0000-0000-0000-000000000041', '+63 917 000 0041');
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000000042');
 
 insert into public.lgus (slug, name) values ('cabadbaran', 'Cabadbaran City');

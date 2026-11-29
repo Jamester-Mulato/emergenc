@@ -123,13 +123,24 @@ supporting unit or change service type without losing its history.
 
 ### 6.2 Identity tiers
 
+Every citizen account starts with a **phone number verified by OTP**. There is no
+anonymous case creation. The phone is the callback number used for 911 referrals
+and LGU coordination. A guest is a phone-verified account without identity
+verification, not an anonymous session.
+
 | Tier | How | Sees |
 |---|---|---|
-| Guest | Supabase anonymous session | Public information; can create and track its own case; no assistance |
-| Citizen | Phone OTP | Public information; own cases; own profile |
-| Verified citizen | Phone OTP + government ID reviewed by an LGU verifier | Everything a citizen sees, plus assistance programmes and applications |
+| Anonymous session | Not signed in | Published information only; cannot create a case |
+| Guest | Phone OTP, no ID verification | Public information; 911 referrals and LGU coordination; own cases; no Assistance |
+| Verified citizen | Phone OTP + government ID approved by an LGU verifier | Everything a guest sees, plus Assistance programmes and applications |
 | LGU staff | Email/password or SSO, membership in an office | Office-scoped content, queues, cases, and reports |
 | Responder | Staff account with responder role and unit crew assignment | Assigned cases, medical snapshot, position streaming |
+
+`citizen_profiles.phone_verified_at` records the OTP confirmation;
+`account_tier` is `guest` until an approved, unexpired verification promotes it to
+`verified`. The case insert trigger requires a verified phone for citizen and
+guest cases and fills `reporter_phone` from the profile when the client did not
+supply one.
 
 Government ID types accepted at launch: PhilSys national ID, passport, driver's
 license, UMID, PhilHealth ID, voter's ID, senior citizen ID, PWD ID, and barangay
@@ -137,8 +148,8 @@ certificate. Verification is manual review with `pending → approved / rejected
 expired`. Approved verification is valid for 24 months or until the document's
 expiry, whichever is sooner.
 
-Guests keep emergency access. Losing the anonymous session loses case history
-unless the person verifies; the active case is still visible to the LGU.
+Guests keep emergency and coordination access. Losing the phone number loses the
+account; Assistance is not visible anywhere in the guest surface.
 
 ### 6.3 Multi-LGU from day one
 
@@ -393,7 +404,7 @@ Foreign-key columns are indexed.
 | `offices` | Responding or publishing unit | `id`, `lgu_id`, `org_type`, `external_agency`, `kind`, `name`, `parent_office_id`, `service_area`, `contact`, `status` |
 | `office_services` | What an office handles | `office_id`, `service_type` |
 | `staff_memberships` | Staff ↔ office ↔ role | `id`, `user_id uuid`, `lgu_id`, `office_id`, `role`, `status`, unique `(user_id, office_id, role)` |
-| `citizen_profiles` | Citizen basics | `user_id uuid pk`, `home_lgu_id`, `display_name`, `phone`, `locale`, `last_seen_at` |
+| `citizen_profiles` | Citizen basics | `user_id uuid pk`, `home_lgu_id`, `display_name`, `phone`, `phone_verified_at`, `account_tier`, `locale`, `last_seen_at` |
 | `citizen_verifications` | Assistance gate | `id`, `user_id`, `id_type`, `id_last4`, `document_path`, `status`, `reviewed_by`, `reviewed_at`, `expires_at` |
 | `medical_profiles` | Optional server Medical ID | `user_id pk`, `blood_type`, `allergies text[]`, `conditions text[]`, `medications`, `organ_donor`, `emergency_contact_name`, `emergency_contact_phone` |
 | `emergency_contacts` | Citizen ICE contacts | `id`, `user_id`, `name`, `phone`, `relationship`, `is_primary` |
@@ -470,8 +481,7 @@ constraints after the referenced tables exist.
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `assistance_programmes` | Catalogue | `id`, `lgu_id`, `slug`, `name`, `agency`, `category`, `summary`, `coverage`, `eligibility`, `office_id`, `processing_days`, `status`, `version`, `published_at` |
-| `programme_requirements` | What an application needs | `id`, `programme_id`, `label`, `kind`, `required`, `position` |
+| `assistance_programmes` | Catalogue | `id`, `lgu_id`, `slug`, `name`, `agency`, `category`, `summary`, `coverage`, `eligibility`, `office_id`, `processing_days`, `status`, `version`, `published_at` || `programme_requirements` | What an application needs | `id`, `programme_id`, `label`, `kind`, `required`, `position` |
 | `assistance_applications` | Citizen application | `id`, `public_code unique`, `lgu_id`, `citizen_id`, `programme_id`, `beneficiary_type`, `beneficiary_household_member_id`, `beneficiary_name`, `status`, `submitted_at`, `decided_at`, `decided_by`, `decision_note` |
 | `application_documents` | Uploaded evidence | `id`, `application_id`, `requirement_id`, `storage_path`, `status`, `reviewed_by`, `reviewed_at` |
 | `application_events` | Application history | `id`, `application_id`, `status`, `note`, `actor_id`, `created_at` |
@@ -743,6 +753,9 @@ Additional rules:
   `origin = 'guest'` and `citizen_id = auth.uid()`. A verified citizen uses the
   same RPC with `origin = 'citizen'`. Direct `insert` on `cases` is revoked.
 - A guest cannot select programmes or applications.
+- Guest accounts are phone-verified but read zero `assistance_programmes` rows;
+  the table is gated by `private.is_verified_citizen()`. The client must hide the
+  Assistance surface entirely for a guest, not render an empty catalogue.
 - Staff can never read a citizen's verification document unless they hold the
   `verifier` role for that LGU.
 - A facility operator is not a tenant-wide staff role. The `facility_operators`

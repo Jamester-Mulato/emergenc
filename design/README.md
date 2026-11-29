@@ -15,6 +15,14 @@ Open [`index.html`](index.html) for the overview, or go straight to:
 - The LGU workspace coordinates LGU support and referrals. Cases carry a channel (`911` or `LGU`) and a dispatch owner. LGU SLAs measure LGU acknowledgement and coordination, not 911 dispatch.
 - The tracking thread shows both: `911 referral · LGU support`.
 
+## Accounts
+
+The prototype shows the **verified citizen** state. Every account starts with a
+phone-verified mobile number. A **guest** is a phone-verified account without ID
+verification: it sees the same Care, Map, Saved, You, and coordination surfaces,
+but **Assistance is not rendered anywhere**. Verification with a government ID
+promotes the account to the verified tier, which unlocks Assistance.
+
 ## Design system
 
 - Citizen: warm paper (`#F5F7F4`), white reading cards, emerald signal (`#0A6B3D`), lime for ready/live (`#C7F26A`), red only for SOS/critical.

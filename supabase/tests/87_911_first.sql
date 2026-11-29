@@ -5,6 +5,9 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000000152'),
   ('00000000-0000-0000-0000-000000000153');
 
+update auth.users set phone = '+63 917 000 0151'
+where id = '00000000-0000-0000-0000-000000000151';
+
 insert into public.lgus (slug, name) values ('cabadbaran', 'Cabadbaran City');
 
 insert into public.offices (lgu_id, org_type, kind, name)

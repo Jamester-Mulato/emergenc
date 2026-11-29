@@ -47,9 +47,9 @@ An authenticated end user with a phone-verified account.
 _Avoid_: user, resident, member
 
 **Guest**:
-An anonymous session with public **Information** access and emergency
-**Case** creation. A guest is not a **Citizen** until the account is verified by
-phone.
+A phone-verified account without identity verification. A Guest sees
+**Information** and **Coordination** and can create a **Case**, but no
+**Assistance**.
 _Avoid_: anonymous user, visitor
 
 **Verified Citizen**:

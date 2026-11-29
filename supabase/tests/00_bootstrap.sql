@@ -8,6 +8,7 @@ create table if not exists auth.users (
   phone text,
   email text,
   is_anonymous boolean not null default false,
+  phone_confirmed_at timestamptz default now(),
   raw_user_meta_data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
