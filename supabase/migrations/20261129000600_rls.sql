@@ -81,8 +81,6 @@ grant insert, update, delete on public.facility_verifications,
   public.facility_operators
   to authenticated;
 
-grant insert on public.content_revisions to authenticated;
-
 -- Tenancy and staff.
 create policy lgus_public_read on public.lgus
   for select to anon, authenticated using (status = 'active');
@@ -618,10 +616,6 @@ create policy directory_entries_lgu_write on public.directory_entries
 create policy content_revisions_lgu_read on public.content_revisions
   for select to authenticated
   using (lgu_id in (select private.current_lgu_ids()));
-
-create policy content_revisions_staff_insert on public.content_revisions
-  for insert to authenticated
-  with check (lgu_id in (select private.current_lgu_ids()));
 
 create policy saved_guides_owner on public.saved_guides
   for all to authenticated

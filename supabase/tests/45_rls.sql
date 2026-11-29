@@ -36,7 +36,10 @@ insert into public.citizen_profiles (user_id, home_lgu_id, display_name) values
    'Citizen A'),
   ('00000000-0000-0000-0000-000000000052',
    (select id from public.lgus where slug = 'butuan'),
-   'Citizen B');
+   'Citizen B')
+on conflict (user_id) do update
+set home_lgu_id = excluded.home_lgu_id,
+    display_name = excluded.display_name;
 
 insert into public.citizen_verifications (
   user_id, lgu_id, id_type, status, reviewed_at, expires_at

@@ -2,6 +2,13 @@ begin;
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000000011');
 
+select tests.assert_eq(
+  (select count(*) from public.citizen_profiles
+   where user_id = '00000000-0000-0000-0000-000000000011'),
+  1::bigint,
+  'auth hook creates a citizen profile'
+);
+
 insert into public.lgus (slug, name) values ('cabadbaran', 'Cabadbaran City');
 
 insert into public.citizen_profiles (user_id, home_lgu_id, display_name, phone)
@@ -10,7 +17,11 @@ values (
   (select id from public.lgus where slug = 'cabadbaran'),
   'Ka-barangay',
   '+63 917 555 0142'
-);
+)
+on conflict (user_id) do update
+set home_lgu_id = excluded.home_lgu_id,
+    display_name = excluded.display_name,
+    phone = excluded.phone;
 
 select tests.assert_eq(
   (select count(*) from public.citizen_profiles),
