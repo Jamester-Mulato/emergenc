@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
 import '../models/ec_saved_models.dart';
 import '../state/ec_app_state.dart';
 import '../theme/ec_colors.dart';
@@ -15,6 +14,7 @@ import 'care/care_data.dart';
 import 'care/care_models.dart';
 import 'care/care_route_screen.dart';
 import 'care/route_service.dart';
+import 'assistance/assistance_screen.dart';
 import 'facility_screen.dart';
 import 'location/puck_engine.dart';
 import 'profile/profile_widgets.dart';
@@ -524,6 +524,8 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        const AssistanceEntryCard(),
+        const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
@@ -544,7 +546,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
                 child: Text(
                   'Saved facilities, guides and personal contacts stay on this '
                   'phone and work offline. LGU records refresh when connected; '
-                  'nothing is shared until you send a request.',
+                  'nothing is shared with the LGU automatically.',
                   style: EcTheme.tiny.copyWith(fontSize: 11, height: 1.45),
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'citizen/citizen_shell.dart';
+import 'citizen/composition/app_manifest.dart';
 import 'lgu/lgu_login.dart';
 import 'lgu/web/lgu_web_shell.dart';
 import 'state/ec_app_state.dart';
@@ -22,6 +23,12 @@ class EmergenCApp extends StatefulWidget {
 
 class _EmergenCAppState extends State<EmergenCApp> {
   late final EcAppState _state = EcAppState();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(ManifestStore.instance.load());
+  }
 
   @override
   void dispose() {

@@ -12,6 +12,8 @@ import 'care/care_directory_screen.dart';
 import 'care/care_models.dart';
 import 'care/care_route_screen.dart';
 import 'alerts_screen.dart';
+import 'assistance/assistance_screen.dart';
+import 'composition/app_manifest.dart';
 import 'facility_screen.dart';
 import 'home/home_care.dart';
 import 'home/home_map_band.dart';
@@ -200,6 +202,10 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
                             _filters = _filters.copyWith(kind: kind);
                           }),
                         ),
+                        const SizedBox(height: 14),
+                        const AssistanceEntryCard(),
+                        const SizedBox(height: 10),
+                        const ManifestExtras(screenKey: 'care'),
                       ],
                     ),
                   ),

@@ -154,6 +154,7 @@ class EcAppState extends ChangeNotifier {
   };
   final Map<String, String> facilityAliases = <String, String>{};
   final List<EcPersonalContact> personalContacts = <EcPersonalContact>[];
+  final Set<String> savedProgrammeIds = <String>{};
   final Set<String> pinnedGuideTitles = <String>{};
   String? primaryFacilityId;
   String? selectedFacilityId;
@@ -163,6 +164,7 @@ class EcAppState extends ChangeNotifier {
   static const _savedAliasesKey = 'ec.savedFacilityAliases';
   static const _primaryFacilityKey = 'ec.primaryFacilityId';
   static const _personalContactsKey = 'ec.personalContacts';
+  static const _savedProgrammesKey = 'ec.savedProgrammeIds';
   static const _pinnedGuidesKey = 'ec.pinnedGuideTitles';
   static const _profileKey = 'ec.emergencyProfile';
   static const _primaryContactKey = 'ec.primaryContactId';
@@ -198,6 +200,12 @@ class EcAppState extends ChangeNotifier {
 
   void setPrimaryFacility(String? id) {
     primaryFacilityId = id;
+    unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  void toggleProgrammeSaved(String id) {
+    if (!savedProgrammeIds.add(id)) savedProgrammeIds.remove(id);
     unawaited(_persistSaved());
     notifyListeners();
   }
@@ -262,6 +270,12 @@ class EcAppState extends ChangeNotifier {
         }
       }
       primaryFacilityId = prefs.getString(_primaryFacilityKey);
+      final programmes = prefs.getStringList(_savedProgrammesKey);
+      if (programmes != null) {
+        savedProgrammeIds
+          ..clear()
+          ..addAll(programmes);
+      }
       final pinned = prefs.getStringList(_pinnedGuidesKey);
       if (pinned != null) {
         pinnedGuideTitles
@@ -330,6 +344,10 @@ class EcAppState extends ChangeNotifier {
         await prefs.setString(_primaryFacilityKey, primaryFacilityId!);
       }
       await prefs.setStringList(_pinnedGuidesKey, pinnedGuideTitles.toList());
+      await prefs.setStringList(
+        _savedProgrammesKey,
+        savedProgrammeIds.toList(),
+      );
       await prefs.setString(
         _personalContactsKey,
         jsonEncode(
