@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — Civic Calm prototypes</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .landing { max-width: 1180px; margin: 0 auto; padding: 42px 24px 64px; }
+  .landing-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .landing-brand { display: flex; align-items: center; gap: 11px; }
+  .landing-brand img { width: 42px; height: 42px; border-radius: 12px; }
+  .landing-brand strong { display: block; font-family: var(--display); font-size: 16px; letter-spacing: -.03em; }
+  .landing-brand span { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .landing-top .pill { background: white; border: 1px solid var(--line); color: var(--ink-2); }
+  .landing-hero { margin-top: 64px; display: grid; grid-template-columns: 1.02fr .98fr; gap: 50px; align-items: center; }
+  .landing-hero h1 { font-family: var(--display); font-size: clamp(40px, 5.2vw, 68px); line-height: .98; letter-spacing: -.07em; font-weight: 800; max-width: 560px; }
+  .landing-hero p { font-size: 14px; line-height: 1.7; color: var(--ink-2); max-width: 470px; margin-top: 20px; }
+  .landing-actions { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .landing-note { font-size: 10.5px; color: var(--muted); margin-top: 18px; }
+  .preview-stack { position: relative; min-height: 430px; }
+  .preview-phone {
+    width: 236px; height: 430px; border-radius: 34px; background: var(--surface); padding: 7px;
+    box-shadow: var(--shadow-float); position: absolute; left: 12%; top: 4px; transform: rotate(-4deg);
+    border: 1px solid rgba(11,31,22,.08); overflow: hidden;
+  }
+  .preview-phone .inner { height: 100%; border-radius: 28px; background: var(--canvas); overflow: hidden; position: relative; }
+  .preview-phone .band { height: 150px; background: #DDE9E0; position: relative; }
+  .preview-phone .band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(245,247,244,.7), transparent); }
+  .preview-phone .deck { margin-top: -18px; background: white; border-radius: 22px 22px 0 0; position: relative; padding: 13px; height: 310px; }
+  .preview-phone .deck .eyebrow { font-size: 7px; }
+  .preview-phone .deck h3 { font-family: var(--display); font-size: 17px; letter-spacing: -.04em; margin-top: 2px; }
+  .preview-phone .mini-case { margin-top: 10px; background: var(--forest); border-radius: 12px; padding: 9px; color: #EAF6EE; display: flex; gap: 7px; align-items: center; }
+  .preview-phone .mini-case i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); display: block; }
+  .preview-phone .mini-case b { font-size: 8px; font-weight: 700; }
+  .preview-phone .mini-card { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 9px; }
+  .preview-phone .mini-card strong { display: block; font-size: 9px; }
+  .preview-phone .mini-card span { display: block; font-size: 7px; color: var(--muted); margin-top: 2px; }
+  .preview-phone .mini-pills { display: flex; gap: 3px; margin-top: 6px; }
+  .preview-phone .mini-pills i { height: 12px; border-radius: 99px; background: var(--emerald-soft); flex: 1; }
+  .preview-lgu {
+    width: 430px; height: 290px; border-radius: 20px; background: white; border: 1px solid var(--line);
+    box-shadow: var(--shadow-panel); position: absolute; right: 0; bottom: 12px; overflow: hidden;
+    display: grid; grid-template-columns: 74px 1fr;
+  }
+  .preview-lgu .rail { padding: 8px 6px; background: var(--forest); height: 100%; position: static; }
+  .preview-lgu .rail-brand { padding: 0; }
+  .preview-lgu .rail-brand img { width: 18px; height: 18px; border-radius: 5px; }
+  .preview-lgu .rail-nav { gap: 3px; margin-top: 10px; display: grid; }
+  .preview-lgu .rail-link { min-height: 13px; padding: 0 4px; font-size: 5px; gap: 3px; border-radius: 4px; }
+  .preview-lgu .rail-link .material-icons { font-size: 8px; }
+  .preview-lgu .main { padding: 10px; background: #EEF3EE; }
+  .preview-lgu .ribbon { background: var(--forest); border-radius: 9px; display: flex; gap: 1px; padding: 7px; }
+  .preview-lgu .ribbon div { flex: 1; }
+  .preview-lgu .ribbon b { display: block; color: white; font-family: var(--display); font-size: 9px; }
+  .preview-lgu .ribbon span { display: block; color: #8FB6A0; font-size: 4px; margin-top: 1px; }
+  .preview-lgu .panels { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px; margin-top: 6px; }
+  .preview-lgu .p { background: white; border: 1px solid var(--line); border-radius: 7px; height: 66px; padding: 6px; }
+  .preview-lgu .p .line { height: 4px; background: var(--surface-muted); border-radius: 2px; margin-top: 4px; width: 80%; }
+  .preview-lgu .p .line.short { width: 50%; }
+  .preview-lgu .p .chart { height: 28px; margin-top: 5px; border-bottom: 1px solid var(--line); position: relative; }
+  .preview-lgu .p .chart::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 18px; background: linear-gradient(135deg, transparent 45%, var(--emerald) 46%, var(--emerald) 48%, transparent 49%); opacity: .5; }
+  .landing-section { margin-top: 78px; }
+  .landing-section h2 { font-family: var(--display); font-size: 22px; letter-spacing: -.04em; }
+  .landing-section > p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .token-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+  .token { border: 1px solid var(--line); border-radius: 12px; background: white; overflow: hidden; }
+  .token .swatch { height: 46px; }
+  .token .meta { padding: 8px 9px; }
+  .token strong { display: block; font-size: 9px; }
+  .token span { display: block; font-size: 8px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .principle { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .principle .material-icons { color: var(--emerald); font-size: 20px; }
+  .principle strong { display: block; font-size: 11px; margin-top: 8px; }
+  .principle span { display: block; font-size: 9.5px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+  @media (max-width: 900px) {
+    .landing-hero { grid-template-columns: 1fr; }
+    .preview-stack { min-height: 430px; max-width: 560px; }
+    .token-grid { grid-template-columns: repeat(3, 1fr); }
+    .principle-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="landing">
+  <header class="landing-top">
+    <div class="landing-brand">
+      <img src="assets/brand/emergenc_app_icon.svg" alt="EmergenC">
+      <div>
+        <strong>EmergenC</strong>
+        <span>Civic Calm · HTML prototype</span>
+      </div>
+    </div>
+    <span class="pill pill-green"><span class="material-icons">verified</span> Civic instrument, not a dashboard</span>
+  </header>
+
+  <section class="landing-hero">
+    <div>
+      <div class="eyebrow">Two sides of one care thread</div>
+      <h1>The city's care, in the hand and on the desk.</h1>
+      <p>A calm citizen app for finding verified care and asking for help, and a command workspace for the LGU that routes, dispatches, and closes the loop. Same information, different weight.</p>
+      <div class="landing-actions">
+        <a class="btn btn-primary btn-lg" href="citizen.html">Open citizen app <span class="material-icons">arrow_forward</span></a>
+        <a class="btn btn-outline btn-lg" href="lgu.html">Open LGU workspace <span class="material-icons">open_in_new</span></a>
+      </div>
+      <div class="landing-note">Static HTML/CSS/JS. Local fonts and brand marks. No build step.</div>
+    </div>
+    <div class="preview-stack" aria-hidden="true">
+      <div class="preview-phone">
+        <div class="inner">
+          <div class="band">
+            <div style="position:absolute; left:14px; top:22px; font-size:7px; font-weight:800; color:var(--emerald); letter-spacing:.12em;">CABADBARAN CITY</div>
+            <div style="position:absolute; left:14px; top:32px; font-family:var(--display); font-size:16px; font-weight:800; letter-spacing:-.04em;">Care near you</div>
+            <div style="position:absolute; left:50%; top:52%; width:12px; height:12px; background:var(--emerald); border:3px solid white; border-radius:50%; box-shadow:0 0 0 10px rgba(10,107,61,.12);"></div>
+            <div style="position:absolute; right:50px; top:30%; width:18px; height:18px; background:var(--emerald); border:2px solid white; border-radius:50% 50% 50% 4px; transform:rotate(-45deg);"></div>
+            <div style="position:absolute; right:84px; top:58%; width:18px; height:18px; background:var(--amber); border:2px solid white; border-radius:50% 50% 50% 4px; transform:rotate(-45deg);"></div>
+          </div>
+          <div class="deck">
+            <div class="eyebrow">Find care</div>
+            <h3>Care near you</h3>
+            <div class="mini-case"><i></i><b>EMC-2026-000142 · Ambulance en route</b></div>
+            <div class="mini-card">
+              <strong>Cabadbaran District Hospital</strong>
+              <span>ER open · 1.2 km · 6 min</span>
+              <div class="mini-pills"><i></i><i></i><i></i></div>
+            </div>
+            <div class="mini-card">
+              <strong>Duay Hospital</strong>
+              <span>ER on divert · 1.4 km</span>
+            </div>
+            <div class="mini-card">
+              <strong>City Health Office</strong>
+              <span>Open until 5:00 PM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="preview-lgu">
+        <div class="rail">
+          <div class="rail-brand"><img src="assets/brand/emergenc_app_icon.svg" alt=""></div>
+          <div class="rail-nav">
+            <div class="rail-link is-active"><span class="material-icons">grid_view</span>Command</div>
+            <div class="rail-link"><span class="material-icons">inbox</span>Reports</div>
+            <div class="rail-link"><span class="material-icons">crisis_alert</span>Crisis</div>
+            <div class="rail-link"><span class="material-icons">account_tree</span>Offices</div>
+            <div class="rail-link"><span class="material-icons">insights</span>Analytics</div>
+            <div class="rail-link"><span class="material-icons">history_edu</span>After-action</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="ribbon">
+            <div><b>14</b><span>Open cases</span></div>
+            <div><b>3</b><span>Unacknowledged</span></div>
+            <div><b>6</b><span>Units ready</span></div>
+            <div><b>2</b><span>SLA at risk</span></div>
+          </div>
+          <div class="panels">
+            <div class="p"><div class="line"></div><div class="line short"></div><div class="chart"></div></div>
+            <div class="p"><div class="line"></div><div class="line short"></div><div class="line"></div><div class="line short"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <h2>The system</h2>
+    <p>Paper for the citizen. Forest for the command desk. Emerald is the verified signal; red is never decoration.</p>
+    <div class="token-grid">
+      <div class="token"><div class="swatch" style="background:#F5F7F4"></div><div class="meta"><strong>Canvas</strong><span>#F5F7F4</span></div></div>
+      <div class="token"><div class="swatch" style="background:#FFFFFF; border-bottom:1px solid #E1E9E3"></div><div class="meta"><strong>Surface</strong><span>#FFFFFF</span></div></div>
+      <div class="token"><div class="swatch" style="background:#0B1F16"></div><div class="meta"><strong>Ink</strong><span>#0B1F16</span></div></div>
+      <div class="token"><div class="swatch" style="background:#0A6B3D"></div><div class="meta"><strong>Emerald</strong><span>#0A6B3D</span></div></div>
+      <div class="token"><div class="swatch" style="background:#C7F26A"></div><div class="meta"><strong>Lime</strong><span>#C7F26A</span></div></div>
+      <div class="token"><div class="swatch" style="background:#08251A"></div><div class="meta"><strong>Forest</strong><span>#08251A</span></div></div>
+    </div>
+  </section>
+
+  <section class="landing-section">
+    <h2>What carries the design</h2>
+    <p>One motif, one hierarchy, and a strict rule for what red and lime may mean.</p>
+    <div class="principle-grid">
+      <div class="principle"><span class="material-icons">timeline</span><strong>The care thread</strong><span>A single hairline and node grammar connects a citizen's tracked request, the LGU queue, and the after-action timeline.</span></div>
+      <div class="principle"><span class="material-icons">layers</span><strong>Two material weights</strong><span>Citizens read on opaque paper; the LGU works on a dense light board with a deep forest rail. Chrome only blurs when it floats.</span></div>
+      <div class="principle"><span class="material-icons">verified</span><strong>Verified, or not shown</strong><span>Emerald and the word "verified" always travel together. Stale live status becomes "call to confirm", never a false "open".</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

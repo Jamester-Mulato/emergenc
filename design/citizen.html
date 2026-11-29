@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — Citizen app</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="citizen-page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="map-base" viewBox="0 0 390 360">
+    <rect width="390" height="360" fill="#DCE9E0"/>
+    <path fill="#D1E5D5" d="M0 0h150l-18 76-52 18L38 148 0 138Z"/>
+    <path fill="#D7E8DB" d="M190 0h200v96l-66 20-36-44-58 8-18-36Z"/>
+    <path fill="#D3E7D7" d="M0 206l62-12 64 46-14 58-56 20L0 328Z"/>
+    <path fill="#D6E8DA" d="M214 230l58-18 68 26 50-14v136H206l-16-62Z"/>
+    <path fill="#CBE3F0" d="M-20 118c68 8 92 36 146 34 58-2 74-42 136-40 58 2 80 34 148 28v34c-72 6-104-28-150-26-46 2-70 38-134 40C70 190 46 158-20 152Z"/>
+    <path fill="#F8FBF8" d="M0 276h390v84H0Z" opacity=".45"/>
+    <g stroke="#F9FCF9" fill="none" stroke-linecap="round">
+      <path d="M-18 78c72 4 94 52 156 54 58 2 72-50 130-48 50 2 70 30 140 26" stroke-width="17"/>
+      <path d="M44-16c8 62 38 92 36 154-2 54-28 82-24 142 2 42 18 66 22 96" stroke-width="13"/>
+      <path d="M276-10c-8 52-44 76-40 126 4 54 44 82 36 150-4 32-16 56-18 94" stroke-width="12"/>
+      <path d="M-10 208c58-4 94 24 146 18 64-8 82-40 142-34 44 4 72 24 124 18" stroke-width="10"/>
+    </g>
+    <g stroke="#BDD8C5" stroke-width="1" opacity=".7">
+      <path d="M-10 78c72 4 94 52 156 54 58 2 72-50 130-48 50 2 70 30 140 26" fill="none"/>
+      <path d="M44-16c8 62 38 92 36 154-2 54-28 82-24 142 2 42 18 66 22 96" fill="none"/>
+      <path d="M276-10c-8 52-44 76-40 126 4 54 44 82 36 150-4 32-16 56-18 94" fill="none"/>
+    </g>
+    <g fill="#EDF5EF">
+      <rect x="74" y="102" width="46" height="30" rx="4"/>
+      <rect x="132" y="104" width="36" height="28" rx="4"/>
+      <rect x="80" y="142" width="38" height="30" rx="4"/>
+      <rect x="132" y="146" width="44" height="24" rx="4"/>
+      <rect x="210" y="112" width="40" height="28" rx="4"/>
+      <rect x="258" y="120" width="34" height="24" rx="4"/>
+      <rect x="206" y="150" width="38" height="26" rx="4"/>
+      <rect x="252" y="156" width="42" height="30" rx="4"/>
+      <rect x="300" y="110" width="34" height="26" rx="4"/>
+      <rect x="96" y="244" width="42" height="30" rx="4"/>
+      <rect x="150" y="252" width="36" height="26" rx="4"/>
+      <rect x="220" y="248" width="44" height="30" rx="4"/>
+      <rect x="274" y="244" width="36" height="26" rx="4"/>
+    </g>
+    <g fill="#B9D7C1" opacity=".75">
+      <circle cx="62" cy="226" r="18"/>
+      <circle cx="322" cy="222" r="22"/>
+      <circle cx="172" cy="70" r="14"/>
+    </g>
+    <g fill="#8FB6A0" opacity=".5">
+      <rect x="110" y="118" width="10" height="4" rx="2"/>
+      <rect x="226" y="126" width="12" height="4" rx="2"/>
+      <rect x="164" y="264" width="10" height="4" rx="2"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="prototype-bar">
+  <div class="proto-brand">
+    <img src="assets/brand/emergenc_app_icon.svg" alt="EmergenC">
+    <div>
+      <strong>EmergenC citizen</strong>
+      <span>Care · Map · Saved · You</span>
+    </div>
+  </div>
+  <div class="screen-picker" role="tablist" aria-label="Prototype screens">
+    <button class="screen-chip is-active" data-go="care">Care</button>
+    <button class="screen-chip" data-go="map">Map</button>
+    <button class="screen-chip" data-go="saved">Saved</button>
+    <button class="screen-chip" data-go="you">You</button>
+    <button class="screen-chip" data-go="sos">SOS</button>
+    <button class="screen-chip" data-go="track">Track</button>
+    <button class="screen-chip" data-go="report">Report</button>
+    <button class="screen-chip" data-go="alerts">Alerts</button>
+    <button class="screen-chip" data-go="facility">Facility</button>
+  </div>
+</header>
+
+<main class="phone-stage">
+  <div class="phone">
+    <div class="phone-screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="status-icons">
+          <span class="material-icons">signal_cellular_alt</span>
+          <span class="material-icons">wifi</span>
+          <span class="material-icons">battery_full</span>
+        </span>
+      </div>
+
+      <!-- CARE -->
+      <section class="screen is-active with-nav" data-screen="care" data-nav="true">
+        <div class="map-band">
+          <svg class="map-art" viewBox="0 0 390 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-base"/></svg>
+          <div class="map-scrim-top"></div>
+          <div class="map-scrim-bottom"></div>
+          <div class="home-top">
+            <button class="avatar" data-go="you" aria-label="Open your profile">KC</button>
+            <div class="who">
+              <div class="eyebrow">Cabadbaran City</div>
+              <h1>Good morning, Ka-barangay</h1>
+              <p>Verified care near you</p>
+            </div>
+            <button class="icon-btn is-bordered bell" data-go="alerts" aria-label="Advisories">
+              <span class="material-icons">notifications</span>
+              <span class="dot"></span>
+            </button>
+          </div>
+          <div class="home-search">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Search hospital, ER or EMS" aria-label="Search care">
+            <button class="search-filter" data-go="map" aria-label="Open map filters"><span class="material-icons">tune</span></button>
+          </div>
+          <div class="map-pin" style="left:62%; top:38%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">District</span></div>
+          <div class="map-pin is-amber" style="left:76%; top:52%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">Duay · divert</span></div>
+          <div class="map-pin" style="left:44%; top:60%"><div class="pin-body"><span class="material-icons">local_pharmacy</span></div><span class="pin-label">Mercury</span></div>
+          <div class="puck" aria-hidden="true"></div>
+          <div class="map-pills"><span class="pill">8 facilities</span><span class="pill">3 open 24/7</span></div>
+        </div>
+
+        <div class="care-deck">
+          <div class="drag-handle"></div>
+          <div class="deck-head">
+            <div>
+              <div class="eyebrow">Find care</div>
+              <h2>Care near you</h2>
+              <p>Verified by the City Health Office</p>
+            </div>
+            <div class="deck-actions">
+              <button class="icon-btn" data-go="map" aria-label="Filters"><span class="material-icons">tune</span></button>
+              <button class="icon-btn" data-toast="Hotlines ready: 911, City Health, EMS." aria-label="Hotlines"><span class="material-icons">support_agent</span></button>
+            </div>
+          </div>
+
+          <button class="active-case" data-go="track" style="width:100%; text-align:left">
+            <span class="thread-dot"></span>
+            <span class="case-main">
+              <strong>EMC-2026-000142 · 911 referral · LGU support</strong>
+              <span>CHO EMS · AMB-01 · en route to Poblacion 2</span>
+            </span>
+            <span class="eta"><strong>6 min</strong><span>Track</span></span>
+          </button>
+
+          <div class="best-card">
+            <div class="best-visual">
+              <svg viewBox="0 0 340 104" preserveAspectRatio="none" aria-hidden="true">
+                <rect width="340" height="104" fill="#E8F2EA"/>
+                <path d="M-10 78c54-4 82-30 128-30 50 0 64 26 116 22 42-4 66-20 116-16" stroke="#fff" stroke-width="9" fill="none"/>
+                <path d="M-10 40c42 2 66 18 104 18 44 0 62-24 108-22 38 2 58 18 92 16" stroke="#D2E6D8" stroke-width="2" fill="none"/>
+                <circle cx="248" cy="42" r="30" fill="#D6EADB" opacity=".8"/>
+                <circle cx="88" cy="74" r="18" fill="#D6EADB" opacity=".6"/>
+              </svg>
+              <div class="best-badges"><span class="pill pill-lime">Nearest</span><span class="pill pill-green">ER open</span></div>
+              <div class="best-open"><span class="pill pill-green"><span class="material-icons">check_circle</span> Verified</span></div>
+            </div>
+            <div class="best-body">
+              <div class="best-title-row">
+                <h3>Cabadbaran District Hospital</h3>
+                <span class="verified"><span class="material-icons">verified</span>LGU</span>
+              </div>
+              <div class="best-meta"><span class="material-icons">near_me</span>1.2 km · 6 min · Public · Level 2</div>
+              <div class="service-row">
+                <span class="pill pill-neutral">Emergency</span>
+                <span class="pill pill-neutral">X-Ray</span>
+                <span class="pill pill-neutral">Maternity</span>
+              </div>
+              <div class="best-actions">
+                <button class="btn btn-soft" data-toast="Calling the District Hospital ER (sample)."><span class="material-icons">call</span>Call</button>
+                <button class="btn btn-soft" data-toast="Route preview opened."><span class="material-icons">directions</span>Route</button>
+                <button class="btn btn-primary" data-go="facility"><span class="material-icons">arrow_forward</span>Open</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="need-chips">
+            <button class="need-chip is-active">Best match</button>
+            <button class="need-chip">ER now</button>
+            <button class="need-chip">Chest pain</button>
+            <button class="need-chip">Maternity</button>
+            <button class="need-chip">Pharmacy</button>
+            <button class="need-chip">Lab</button>
+          </div>
+
+          <div class="section-row"><h3>Near you</h3><button data-go="map">See all 8</button></div>
+          <div class="mini-list">
+            <button class="mini-card" data-go="facility" style="text-align:left">
+              <span class="mini-icon amber"><span class="material-icons">local_hospital</span></span>
+              <span class="mini-main"><strong>Duay Hospital</strong><span>ER on divert · 1.4 km · 5 min</span></span>
+              <span class="mini-side"><strong>Divert</strong><span>Open 24h</span></span>
+            </button>
+            <button class="mini-card" data-go="facility" style="text-align:left">
+              <span class="mini-icon"><span class="material-icons">medical_services</span></span>
+              <span class="mini-main"><strong>City Health Office</strong><span>Primary care · 1.8 km · 8 min</span></span>
+              <span class="mini-side"><strong>Open</strong><span>until 5 PM</span></span>
+            </button>
+          </div>
+
+          <div class="section-row"><h3>Browse by type</h3></div>
+          <div class="type-grid">
+            <button class="type-tile" data-go="map"><span class="material-icons">local_hospital</span><strong>Hospitals</strong><span>2 verified</span></button>
+            <button class="type-tile" data-go="map"><span class="material-icons">medical_services</span><strong>Clinics</strong><span>3 verified</span></button>
+            <button class="type-tile" data-go="map"><span class="material-icons">local_pharmacy</span><strong>Pharmacies</strong><span>2 open now</span></button>
+            <button class="type-tile" data-go="map"><span class="material-icons">science</span><strong>Laboratories</strong><span>1 verified</span></button>
+          </div>
+          <p class="deck-note">EmergenC supports 911. Call 911 first for a life-threatening emergency. Sample listings for design review.</p>
+        </div>
+      </section>
+
+      <!-- MAP -->
+      <section class="screen map-screen with-nav" data-screen="map" data-nav="true">
+        <div class="full-map">
+          <svg class="map-art" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="390" height="844" fill="#DCE9E0"/>
+            <path fill="#D1E5D5" d="M0 0h190l-20 130-76 36L0 210Z"/>
+            <path fill="#D6E8DA" d="M230 40h160v190l-90 24-42-58-38 12Z"/>
+            <path fill="#CBE3F0" d="M-20 520c80 10 110 46 178 44 72-2 94-50 168-46 50 2 74 26 96 24v48c-40 2-66-22-104-22-70 2-90 48-166 50-80 2-110-38-172-44Z"/>
+            <g stroke="#F9FCF9" fill="none" stroke-linecap="round">
+              <path d="M-10 250c94 6 118 76 206 78 86 2 96-70 206-64" stroke-width="20"/>
+              <path d="M90-20c12 110 56 164 52 274-4 108-46 156-40 270 4 94 38 158 40 340" stroke-width="16"/>
+              <path d="M320-20c-10 92-60 150-54 246 6 104 66 150 58 268-6 92-40 152-44 350" stroke-width="14"/>
+              <path d="M-10 610c86-8 126 34 202 26 90-10 112-54 198-46" stroke-width="12"/>
+            </g>
+            <g fill="#EDF5EF">
+              <rect x="62" y="290" width="58" height="40" rx="5"/>
+              <rect x="132" y="294" width="44" height="34" rx="5"/>
+              <rect x="66" y="344" width="48" height="36" rx="5"/>
+              <rect x="132" y="342" width="56" height="30" rx="5"/>
+              <rect x="240" y="300" width="50" height="36" rx="5"/>
+              <rect x="302" y="310" width="40" height="30" rx="5"/>
+              <rect x="244" y="352" width="46" height="32" rx="5"/>
+              <rect x="98" y="440" width="52" height="38" rx="5"/>
+              <rect x="164" y="446" width="44" height="32" rx="5"/>
+              <rect x="236" y="442" width="54" height="38" rx="5"/>
+              <rect x="298" y="452" width="42" height="30" rx="5"/>
+              <rect x="110" y="660" width="54" height="38" rx="5"/>
+              <rect x="178" y="666" width="44" height="32" rx="5"/>
+              <rect x="244" y="660" width="54" height="38" rx="5"/>
+            </g>
+            <g fill="#B9D7C1" opacity=".7">
+              <circle cx="52" cy="420" r="22"/>
+              <circle cx="340" cy="420" r="26"/>
+              <circle cx="192" cy="210" r="16"/>
+            </g>
+          </svg>
+        </div>
+        <div class="map-top">
+          <div class="home-search"><span class="material-icons">search</span><input type="text" placeholder="Search ER, gamot, x-ray" aria-label="Search map"></div>
+          <button class="icon-btn is-bordered" data-toast="Map filters opened." aria-label="Filters"><span class="material-icons">tune</span></button>
+          <button class="icon-btn is-bordered" data-toast="Calling 911 (sample)." aria-label="Call 911" style="color:var(--red)"><span class="material-icons">call</span></button>
+        </div>
+        <div class="map-title-card">
+          <h1>Care map</h1>
+          <p>8 facilities shown · <span class="live-dot">Live</span></p>
+        </div>
+        <div class="map-controls">
+          <button class="icon-btn" data-toast="Zoom in." aria-label="Zoom in"><span class="material-icons">add</span></button>
+          <button class="icon-btn" data-toast="Zoom out." aria-label="Zoom out"><span class="material-icons">remove</span></button>
+          <button class="icon-btn" data-toast="Following your location." aria-label="Recenter"><span class="material-icons">my_location</span></button>
+        </div>
+        <div class="map-pin" style="left:58%; top:38%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">District · ER open</span></div>
+        <div class="map-pin is-amber" style="left:72%; top:50%"><div class="pin-body"><span class="material-icons">local_hospital</span></div><span class="pin-label">Duay · divert</span></div>
+        <div class="map-pin" style="left:38%; top:56%"><div class="pin-body"><span class="material-icons">local_pharmacy</span></div><span class="pin-label">Mercury</span></div>
+        <div class="map-pin" style="left:46%; top:68%"><div class="pin-body"><span class="material-icons">science</span></div><span class="pin-label">Diagnostic</span></div>
+        <div class="puck" style="top:62%" aria-hidden="true"></div>
+        <div class="map-sheet">
+          <div class="drag-handle"></div>
+          <div class="sheet-title"><h2>Duay Hospital</h2><span class="pill pill-amber">Divert</span></div>
+          <div class="sheet-meta"><span>1.4 km · 5 min</span><span>Private · Level 1</span><span>Open 24h</span></div>
+          <div class="sheet-actions">
+            <button class="btn btn-soft" data-toast="Calling Duay Hospital (sample)."><span class="material-icons">call</span>Call</button>
+            <button class="btn btn-primary" data-go="facility"><span class="material-icons">arrow_forward</span>Open</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAVED -->
+      <section class="screen with-nav" data-screen="saved" data-nav="true">
+        <div class="screen-head">
+          <div><h1>Saved</h1><p>Care, guides & contacts.</p></div>
+          <div class="head-actions"><button class="icon-btn is-bordered" data-toast="Offline pack is ready." aria-label="Offline pack"><span class="material-icons">download_done</span></button></div>
+        </div>
+        <div class="screen-body">
+          <div class="hero-saved">
+            <div class="hero-top">
+              <div><div class="eyebrow">Your short list</div><h2>8</h2><div class="hero-sub">care, guides & people</div></div>
+              <div class="ready-ring"><span>100%</span></div>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat"><strong>3</strong><span>Facilities</span></div>
+              <div class="hero-stat"><strong>3</strong><span>Guides</span></div>
+              <div class="hero-stat"><strong>3</strong><span>Contacts</span></div>
+            </div>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Saved sections">
+            <button class="segment is-active" data-segment="facilities">Facilities</button>
+            <button class="segment" data-segment="guides">Guides</button>
+            <button class="segment" data-segment="contacts">Contacts</button>
+          </div>
+
+          <div class="saved-pane" data-pane="facilities">
+            <div class="saved-filter">
+              <span class="pill is-active">All</span><span class="pill">Open now</span><span class="pill">24/7</span><span class="pill">ER</span>
+            </div>
+            <div class="saved-card">
+              <span class="mini-icon"><span class="material-icons">local_hospital</span></span>
+              <div class="saved-main">
+                <strong>Cabadbaran District Hospital <span class="material-icons" style="font-size:12px;color:var(--amber);vertical-align:-2px">star</span></strong>
+                <div class="sub">“Lola’s ER” · Public · 1.2 km · ER open</div>
+                <div class="saved-actions">
+                  <button class="btn btn-soft" data-toast="Calling the District Hospital (sample).">Call</button>
+                  <button class="btn btn-outline" data-toast="Route preview opened.">Route</button>
+                  <button class="btn btn-outline" data-go="facility">Open</button>
+                </div>
+              </div>
+            </div>
+            <div class="saved-card">
+              <span class="mini-icon amber"><span class="material-icons">local_hospital</span></span>
+              <div class="saved-main">
+                <strong>Duay Hospital</strong>
+                <div class="sub">Private · 1.4 km · <span style="color:var(--amber);font-weight:700">ER on divert</span></div>
+                <div class="saved-actions"><button class="btn btn-soft" data-toast="Calling Duay Hospital (sample).">Call</button><button class="btn btn-outline" data-go="facility">Open</button></div>
+              </div>
+            </div>
+            <div class="saved-card">
+              <span class="mini-icon"><span class="material-icons">medical_services</span></span>
+              <div class="saved-main">
+                <strong>City Health Office</strong>
+                <div class="sub">Public · 1.8 km · Open until 5 PM</div>
+                <div class="saved-actions"><button class="btn btn-soft" data-toast="Calling City Health (sample).">Call</button><button class="btn btn-outline" data-go="facility">Open</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="saved-pane" data-pane="guides" hidden>
+            <div class="guide-card">
+              <div class="guide-head"><span class="mini-icon"><span class="material-icons">favorite</span></span><div style="flex:1"><strong>Hands-only CPR</strong><span>3 steps · pinned</span></div><span class="material-icons" style="color:var(--emerald);font-size:18px">push_pin</span></div>
+              <div class="guide-steps">
+                <div class="guide-step"><b>01</b>Check response. Tap the shoulders and shout.</div>
+                <div class="guide-step"><b>02</b>Call 911. Ask someone to get an AED.</div>
+                <div class="guide-step"><b>03</b>Push hard, 100–120 times a minute.</div>
+              </div>
+            </div>
+            <div class="guide-card"><div class="guide-head"><span class="mini-icon"><span class="material-icons">water_drop</span></span><div style="flex:1"><strong>Stop severe bleeding</strong><span>3 steps</span></div><span class="material-icons" style="color:#9BAAA1;font-size:18px">expand_more</span></div></div>
+            <div class="guide-card"><div class="guide-head"><span class="mini-icon"><span class="material-icons">directions_run</span></span><div style="flex:1"><strong>Evacuate safely</strong><span>3 steps</span></div><span class="material-icons" style="color:#9BAAA1;font-size:18px">expand_more</span></div></div>
+          </div>
+
+          <div class="saved-pane" data-pane="contacts" hidden>
+            <div class="saved-card">
+              <span class="mini-icon red"><span class="material-icons">call</span></span>
+              <div class="saved-main"><strong>911 · National emergency</strong><div class="sub">24/7 · call first for a life-threatening emergency</div></div>
+              <button class="icon-btn" data-toast="Calling 911 (sample)." aria-label="Call 911" style="color:var(--red)"><span class="material-icons">phone</span></button>
+            </div>
+            <div class="saved-card">
+              <span class="mini-icon"><span class="material-icons">support_agent</span></span>
+              <div class="saved-main"><strong>City Health Office / EMS</strong><div class="sub">+63 85 343 1122 · 24/7</div></div>
+              <button class="icon-btn" data-toast="Calling City Health (sample)." aria-label="Call City Health"><span class="material-icons">phone</span></button>
+            </div>
+            <div class="saved-card">
+              <span class="mini-icon blue"><span class="material-icons">person</span></span>
+              <div class="saved-main"><strong>Ana Cruz · Sister</strong><div class="sub">+63 917 555 0204 · ICE contact</div></div>
+              <button class="icon-btn" data-toast="Calling Ana Cruz (sample)." aria-label="Call Ana Cruz"><span class="material-icons">phone</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YOU -->
+      <section class="screen with-nav" data-screen="you" data-nav="true">
+        <div class="screen-head">
+          <div><h1>You</h1><p>Emergency identity</p></div>
+          <div class="head-actions">
+            <button class="icon-btn is-bordered" data-toast="Share card opened." aria-label="Share card"><span class="material-icons">ios_share</span></button>
+            <button class="icon-btn is-bordered" data-toast="Quick settings opened." aria-label="Settings"><span class="material-icons">settings</span></button>
+          </div>
+        </div>
+        <div class="screen-body">
+          <div class="identity-hero">
+            <div class="identity-row">
+              <div class="avatar">KC</div>
+              <div style="flex:1;min-width:0">
+                <h2>Ka-barangay</h2>
+                <p>+63 917 555 0142</p>
+                <div class="pills"><span class="pill pill-green"><span class="material-icons">verified</span>Verified</span><span class="pill pill-neutral">Cabadbaran</span></div>
+              </div>
+              <div class="completeness"><div class="ring"><span>92%</span></div><small>Ready</small></div>
+            </div>
+            <div class="ready-grid">
+              <button class="ready-tile" data-toast="Medical ID opened." style="text-align:left"><span class="material-icons">badge</span><strong>Medical ID</strong><span>For EMS</span></button>
+              <button class="ready-tile" data-toast="ICE contacts opened." style="text-align:left"><span class="material-icons">diversity_3</span><strong>ICE contacts</strong><span>3 people</span></button>
+              <button class="ready-tile" data-toast="Offline pack saved." style="text-align:left"><span class="material-icons">download_done</span><strong>Offline pack</strong><span>Ready</span></button>
+              <button class="ready-tile" data-toast="Share card opened." style="text-align:left"><span class="material-icons">ios_share</span><strong>Share card</strong><span>Send to family</span></button>
+            </div>
+          </div>
+
+          <div class="med-card">
+            <div class="med-head"><h3>Medical ID</h3><span class="pill pill-green">O+</span></div>
+            <div class="med-grid">
+              <div class="med-item"><span>Conditions</span><strong>Asthma</strong></div>
+              <div class="med-item"><span>Allergies</span><strong>Penicillin, shellfish</strong></div>
+              <div class="med-item"><span>Medication</span><strong>Salbutamol inhaler</strong></div>
+              <div class="med-item"><span>Organ donor</span><strong>Yes</strong></div>
+            </div>
+          </div>
+
+          <div class="med-card">
+            <div class="med-head"><h3>Coverage & aid</h3><span class="pill pill-neutral">PhilHealth</span></div>
+            <div class="row-link"><span class="material-icons">health_and_safety</span><div class="row-main"><strong>PhilHealth</strong><span>12-345678901-2 · Member</span></div><span class="material-icons chev">chevron_right</span></div>
+            <div class="row-link"><span class="material-icons">volunteer_activism</span><div class="row-main"><strong>CSWDO assistance</strong><span>No application yet</span></div><span class="material-icons chev">chevron_right</span></div>
+          </div>
+
+          <div class="med-card">
+            <div class="med-head"><h3>Hotlines</h3><span class="pill pill-neutral">Offline</span></div>
+            <div class="row-link"><span class="material-icons" style="color:var(--red)">call</span><div class="row-main"><strong>911</strong><span>National emergency</span></div><button class="btn btn-soft btn-sm" data-toast="Calling 911 (sample).">Call</button></div>
+            <div class="row-link"><span class="material-icons">support_agent</span><div class="row-main"><strong>City Health / EMS</strong><span>+63 85 343 1122</span></div><button class="btn btn-soft btn-sm" data-toast="Calling City Health (sample).">Call</button></div>
+          </div>
+
+          <div class="med-card">
+            <div class="med-head"><h3>Safety & privacy</h3></div>
+            <div class="row-link"><span class="material-icons">visibility_off</span><div class="row-main"><strong>Anonymous by default</strong><span>Hide your name on public updates</span></div><button class="switch" data-toggle aria-label="Anonymous by default"></button></div>
+            <div class="row-link"><span class="material-icons">my_location</span><div class="row-main"><strong>Share live location</strong><span>Only while a case is active</span></div><button class="switch off" data-toggle aria-label="Share live location"></button></div>
+            <div class="row-link"><span class="material-icons">lock</span><div class="row-main"><strong>What EMS can see</strong><span>Medical snapshot, ICE contact</span></div><span class="material-icons chev">chevron_right</span></div>
+          </div>
+
+          <div class="emergency-card">
+            <span class="material-icons">emergency</span>
+            <div><strong>Emergency? Call 911.</strong><span>911 stays the first action.</span></div>
+            <button class="btn" data-toast="Calling 911 (sample).">Call 911</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOS -->
+      <section class="screen sos-screen is-dark" data-screen="sos" data-nav="false">
+        <button class="icon-btn sos-close" data-go="care" aria-label="Close SOS"><span class="material-icons">close</span></button>
+        <div class="sos-content">
+          <div class="sos-kicker">Emergency help</div>
+          <h1 class="sos-title">Call 911 first. The LGU can support.</h1>
+          <p class="sos-sub">911 owns the emergency dispatch. Your location and Medical ID are ready for the LGU coordination desk if you also ask for local support.</p>
+          <div class="radar">
+            <div class="radar-sweep"></div>
+            <button class="sos-button-big" data-toast="Calling 911 (sample)." aria-label="Call 911"><span class="material-icons">call</span></button>
+          </div>
+          <div class="sos-button-label">Call 911</div>
+          <div class="sos-location">Poblacion 9 · 8 m accuracy · sample</div>
+          <div class="sos-actions">
+            <button class="sos-action primary" data-go="track"><span class="material-icons">support_agent</span><span class="sos-action-main"><strong>Ask the LGU for help</strong><span>Non-emergency transport, barangay rescue, welfare</span></span><span class="material-icons">arrow_forward</span></button>
+            <button class="sos-action" data-go="facility"><span class="material-icons">local_hospital</span><span class="sos-action-main"><strong>Nearest ER</strong><span>Cabadbaran District Hospital · 1.2 km</span></span><span class="material-icons">chevron_right</span></button>
+            <button class="sos-action" data-go="saved" data-pane-target="contacts"><span class="material-icons">contact_phone</span><span class="sos-action-main"><strong>Emergency contacts</strong><span>Ana Cruz · City Health / EMS</span></span><span class="material-icons">chevron_right</span></button>
+          </div>
+          <p class="sos-foot">Sample design. EmergenC does not dispatch anyone in this prototype. 911 remains the primary emergency channel.</p>
+        </div>
+      </section>
+
+      <!-- TRACK -->
+      <section class="screen" data-screen="track" data-nav="false">
+        <div class="screen-head">
+          <button class="icon-btn" data-go="care" aria-label="Back"><span class="material-icons">arrow_back</span></button>
+          <div style="flex:1"><h1 style="font-size:17px;letter-spacing:-.03em">EMC-2026-000142</h1><p>Care thread</p></div>
+          <button class="icon-btn is-bordered" data-toast="Share sheet opened." aria-label="Share"><span class="material-icons">ios_share</span></button>
+        </div>
+        <div class="screen-body">
+          <div class="track-hero">
+            <div class="eyebrow" style="color:#9CC9AC">911 referral · LGU support</div>
+            <h2>LGU support is on the way.</h2>
+            <p>911 owns the emergency response. CHO EMS is coordinating local support.</p>
+            <div class="track-status"><span class="pill pill-lime">LGU assigned 14:21</span><span class="pill pill-dark">AMB-01 · ETA 6 min</span></div>
+          </div>
+          <div class="thread">
+            <div class="thread-step done"><span class="thread-dot"></span><div><strong>911 referral received</strong><span>14:18 · LGU coordination desk notified</span></div></div>
+            <div class="thread-step done"><span class="thread-dot"></span><div><strong>LGU support assigned</strong><span>14:21 · CHO EMS · AMB-01 accepted</span></div></div>
+            <div class="thread-step current"><span class="thread-dot"></span><div><strong>LGU unit en route</strong><span>14:24 · 2.1 km away, ETA 6 min</span></div></div>
+            <div class="thread-step"><span class="thread-dot"></span><div><strong>Handover</strong><span>Destination: District Hospital ER</span></div></div>
+          </div>
+          <div class="track-map">
+            <svg viewBox="0 0 340 150" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="340" height="150" fill="#DCE9E0"/>
+              <path d="M-10 100c48-4 68-36 118-34 46 2 56 40 104 36 40-4 60-26 128-22" stroke="#fff" stroke-width="9" fill="none"/>
+              <path d="M-10 52c40 2 62 18 96 16 40-2 54-26 100-24 38 2 58 18 158 14" stroke="#D2E6D8" stroke-width="2" fill="none"/>
+              <path d="M70 130c10-34 34-58 70-76" stroke="#0A6B3D" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
+              <circle cx="150" cy="54" r="6" fill="#D92D20" stroke="#fff" stroke-width="3"/>
+              <circle cx="140" cy="70" r="8" fill="#0A6B3D" stroke="#fff" stroke-width="3"/>
+            </svg>
+          </div>
+          <div class="responding">
+            <div class="responding-head"><span class="mini-icon"><span class="material-icons">ambulance</span></span><div style="flex:1"><strong>LGU support unit AMB-01</strong><span>CHO EMS · 2 crew · 911 owns the emergency response</span></div><span class="live-dot">Live</span></div>
+            <div class="eta-row"><span>Distance</span><strong>2.1 km</strong></div>
+            <div class="eta-row"><span>ETA</span><strong>6 min</strong></div>
+            <div class="eta-row"><span>Destination</span><strong>District Hospital ER</strong></div>
+          </div>
+          <div class="section-row"><h3>Updates</h3><button data-toast="Add update opened.">Add</button></div>
+          <div class="mini-list">
+            <div class="mini-card"><span class="mini-icon blue"><span class="material-icons">directions_car</span></span><span class="mini-main"><strong>Ambulance dispatched</strong><span>14:21 · CHO EMS</span></span></div>
+            <div class="mini-card"><span class="mini-icon"><span class="material-icons">schedule</span></span><span class="mini-main"><strong>ETA 6 minutes</strong><span>14:24 · live route</span></span></div>
+          </div>
+          <div class="track-actions">
+            <button class="btn btn-soft" data-toast="Update composer opened."><span class="material-icons">add_comment</span>Add update</button>
+            <button class="btn btn-outline" data-toast="Calling CHO EMS (sample)."><span class="material-icons">call</span>Call desk</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORT -->
+      <section class="screen" data-screen="report" data-nav="false">
+        <div class="screen-head">
+          <button class="icon-btn" data-go="care" aria-label="Close report"><span class="material-icons">close</span></button>
+          <div style="flex:1"><h1 style="font-size:17px;letter-spacing:-.03em">Report an emergency</h1><p>Step 1 of 4 · what is happening</p></div>
+        </div>
+        <div class="screen-body" style="padding-bottom:120px">
+          <div class="report-progress"><span class="done"></span><span></span><span></span><span></span></div>
+          <h2 class="report-q">What is happening?</h2>
+          <div class="cluster-grid">
+            <button class="cluster-tile is-active" data-select><span class="material-icons">medical_services</span><strong>Medical</strong><span>Illness, injury, transport</span></button>
+            <button class="cluster-tile" data-select><span class="material-icons">local_fire_department</span><strong>Fire</strong><span>Fire, smoke, rescue</span></button>
+            <button class="cluster-tile" data-select><span class="material-icons">flood</span><strong>Disaster</strong><span>Flood, landslide, storm</span></button>
+            <button class="cluster-tile" data-select><span class="material-icons">local_police</span><strong>Safety</strong><span>Crime, violence, police</span></button>
+          </div>
+          <div class="section-row"><h3>What do you need?</h3></div>
+          <div class="symptom-row">
+            <button class="symptom-chip is-active" data-select>Ambulance</button>
+            <button class="symptom-chip" data-select>Chest pain</button>
+            <button class="symptom-chip" data-select>Breathing</button>
+            <button class="symptom-chip" data-select>Injury</button>
+            <button class="symptom-chip" data-select>Pregnant</button>
+            <button class="symptom-chip" data-select>Other</button>
+          </div>
+          <div class="routing-note"><span class="material-icons">call</span><span>For a life-threatening emergency, <strong>call 911 first</strong>. This request also goes to the LGU coordination desk (City Health Office / EMS) for local support.</span></div>
+          <div class="routing-note" style="background:var(--emerald-soft)"><span class="material-icons">verified_user</span><span>Your Medical ID is shared only if you consent on the review step. You can revoke it before the unit arrives.</span></div>
+        </div>
+        <div class="report-foot">
+          <button class="btn btn-outline" data-go="care">Cancel</button>
+          <button class="btn btn-primary" data-go="track">Continue <span class="material-icons">arrow_forward</span></button>
+        </div>
+      </section>
+
+      <!-- ALERTS -->
+      <section class="screen" data-screen="alerts" data-nav="false">
+        <div class="screen-head">
+          <button class="icon-btn" data-go="care" aria-label="Back"><span class="material-icons">arrow_back</span></button>
+          <div style="flex:1"><h1 style="font-size:24px">Advisories</h1><p>Official city watch</p></div>
+          <button class="icon-btn is-bordered" data-toast="Notification settings opened." aria-label="Notification settings"><span class="material-icons">tune</span></button>
+        </div>
+        <div class="screen-body">
+          <div class="alert-hero">
+            <div class="eyebrow">City watch · 2 hours ago</div>
+            <h2>Flood watch along the Cabadbaran River</h2>
+            <p>River levels are rising. Avoid the riverbank and low-lying areas.</p>
+            <div class="alert-actions"><span class="pill pill-amber">Watch</span><span class="pill pill-dark">CDRRMO</span></div>
+          </div>
+          <div class="filter-chips">
+            <button class="filter-chip is-active">All</button><button class="filter-chip">Official</button><button class="filter-chip">Nearby</button><button class="filter-chip">Saved</button>
+          </div>
+          <div class="advisory-card">
+            <div class="advisory-top"><span class="pill pill-amber">Watch</span><span class="pill pill-neutral">Official</span><span class="pill pill-neutral">Map</span></div>
+            <h3>Flood watch along the Cabadbaran River</h3>
+            <p>River levels are rising after sustained rain. Avoid the riverbank and low-lying areas.</p>
+            <div class="advisory-meta"><span>CDRRMO</span><span>2 hours ago</span><span>Poblacion 1, 2, 3</span></div>
+          </div>
+          <div class="advisory-card">
+            <div class="advisory-top"><span class="pill pill-red">Critical</span><span class="pill pill-neutral">Official</span></div>
+            <h3>Road closed: A. Dagani Street</h3>
+            <p>Flooding near the district hospital entrance. Use the S. Curato access road.</p>
+            <div class="advisory-meta"><span>City Engineering</span><span>38 min ago</span><span>Poblacion 11</span></div>
+          </div>
+          <div class="nearby-map">
+            <svg viewBox="0 0 340 160" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="340" height="160" fill="#DCE9E0"/>
+              <path d="M-10 112c50-6 70-40 122-38 48 2 60 42 110 38 42-4 62-30 128-24" stroke="#fff" stroke-width="9" fill="none"/>
+              <path d="M-10 54c40 2 62 18 98 16 40-2 54-28 100-26 38 2 58 18 158 14" stroke="#D2E6D8" stroke-width="2" fill="none"/>
+              <circle cx="92" cy="92" r="16" fill="#FFF4E5" stroke="#B45309" stroke-width="2"/>
+              <circle cx="176" cy="62" r="19" fill="#FDECEA" stroke="#D92D20" stroke-width="2"/>
+              <circle cx="258" cy="104" r="14" fill="#FFF4E5" stroke="#B45309" stroke-width="2"/>
+              <text x="86" y="96" font-family="Inter" font-size="9" font-weight="700" fill="#B45309">1</text>
+              <text x="170" y="66" font-family="Inter" font-size="9" font-weight="700" fill="#D92D20">2</text>
+              <text x="252" y="108" font-family="Inter" font-size="9" font-weight="700" fill="#B45309">3</text>
+            </svg>
+          </div>
+          <div class="location-card">
+            <span class="material-icons">my_location</span>
+            <div class="row-main"><strong>Share live location for nearby alerts</strong><span>Only while the app is open</span></div>
+            <button class="switch" data-toggle aria-label="Share live location"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FACILITY -->
+      <section class="screen" data-screen="facility" data-nav="false">
+        <div class="facility-hero">
+          <svg viewBox="0 0 390 230" preserveAspectRatio="none" aria-hidden="true">
+            <rect width="390" height="230" fill="#E6F2E9"/>
+            <path d="M-10 170c60-6 86-46 150-44 58 2 72 44 130 40 44-4 66-32 130-26" stroke="#fff" stroke-width="12" fill="none"/>
+            <path d="M-10 92c50 2 76 22 120 20 48-2 64-32 116-30 44 2 68 22 164 16" stroke="#D2E6D8" stroke-width="2" fill="none"/>
+            <circle cx="270" cy="82" r="38" fill="#D6EADB" opacity=".8"/>
+            <circle cx="82" cy="166" r="24" fill="#D6EADB" opacity=".6"/>
+          </svg>
+          <button class="icon-btn is-bordered facility-back" data-go="care" aria-label="Back"><span class="material-icons">arrow_back</span></button>
+          <div class="facility-hero-content">
+            <span class="pill pill-green"><span class="material-icons">verified</span>LGU verified</span>
+            <h1>Cabadbaran District Hospital</h1>
+            <p>A. Dagani Street, Poblacion 11 · Public · Level 2</p>
+          </div>
+        </div>
+        <div class="facility-body">
+          <div class="facility-action-dock">
+            <button class="dock-action primary" data-toast="Calling the ER (sample)."><span class="material-icons">call</span>Call</button>
+            <button class="dock-action" data-toast="Route preview opened."><span class="material-icons">directions</span>Route</button>
+            <button class="dock-action" data-toast="Saved to your short list."><span class="material-icons">bookmark</span>Save</button>
+            <button class="dock-action" data-toast="Share sheet opened."><span class="material-icons">ios_share</span>Share</button>
+          </div>
+          <div class="facility-card">
+            <div class="er-status"><span class="pulse"></span><div><strong>ER open · confirmed 5 min ago</strong><span>Ambulance available · call to confirm</span></div><span class="pill pill-green" style="margin-left:auto">Fresh</span></div>
+          </div>
+          <div class="facility-card">
+            <h3>Services</h3>
+            <div class="service-grid">
+              <span class="service-item"><span class="material-icons">check_circle</span>Emergency</span>
+              <span class="service-item"><span class="material-icons">check_circle</span>X-Ray</span>
+              <span class="service-item"><span class="material-icons">check_circle</span>Maternity</span>
+              <span class="service-item limited"><span class="material-icons">error</span>CT scan · limited</span>
+            </div>
+          </div>
+          <div class="facility-card">
+            <h3>Public information</h3>
+            <p><strong style="color:var(--ink)">Visiting hours</strong><br>8:00 AM to 8:00 PM. Use the A. Dagani Street entrance.</p>
+            <p style="margin-top:8px"><strong style="color:var(--ink)">What to bring</strong><br>Valid ID, PhilHealth number, and a list of current medicines.</p>
+          </div>
+          <div class="provenance"><span class="material-icons">verified_user</span><div><strong>Verified by the City Health Office</strong><span>Field survey · 12 Nov 2026 · next review May 2027. See something outdated? Report it.</span></div></div>
+        </div>
+      </section>
+
+      <nav class="tabbar" aria-label="Main navigation" data-tabbar>
+        <button class="tab is-active" data-go="care"><span class="tab-icon-wrap"><span class="material-icons">home</span></span><span>Care</span></button>
+        <button class="tab" data-go="map"><span class="tab-icon-wrap"><span class="material-icons">map</span></span><span>Map</span></button>
+        <div class="tab sos-tab" aria-label="SOS"><button class="sos-button" data-go="sos" aria-label="SOS"><span class="material-icons">call</span></button><span class="sos-label">SOS</span></div>
+        <button class="tab" data-go="saved"><span class="tab-icon-wrap"><span class="material-icons">favorite</span></span><span>Saved</span><span class="tab-badge">3</span></button>
+        <button class="tab" data-go="you"><span class="tab-icon-wrap"><span class="material-icons">person</span></span><span>You</span></button>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<div class="toast" data-toast-el role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

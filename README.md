@@ -46,3 +46,9 @@ without Docker:
 powershell -File tools/pg/local.ps1 -Action init
 powershell -File tools/pg/run-tests.ps1
 ```
+
+## Screen designs
+
+The HTML design prototypes are in [`design/`](design/README.md). Open
+`design/index.html` for the overview, `design/citizen.html` for the phone, and
+`design/lgu.html` for the desktop workspace. All assets are local; no build step.

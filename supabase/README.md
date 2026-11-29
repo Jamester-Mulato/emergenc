@@ -50,6 +50,13 @@ The production project must provide `auth.users`, `auth.uid()`, `auth.jwt()`,
 
 ## Coordination (Phase 2)
 
+**911 owns emergency dispatch.** EmergenC is the verified-information and
+LGU-coordination layer, not a second PSAP. Cases carry `dispatch_owner` (`911`,
+`lgu`, `partner`), `handoff_channel`, and `external_ref`; `set_case_dispatch`
+records a 911 referral or reassigns coordination ownership. The LGU command center
+coordinates its own units and support, and its SLAs measure LGU acknowledgement
+and coordination, not 911 dispatch.
+
 A **Case** is created with `public.create_case(...)`. It resolves the LGU and
 barangay from the point, picks the primary office, applies SLA deadlines, writes
 the initial citizen update and event, and attaches a consented medical snapshot.
@@ -124,3 +131,4 @@ Realtime is enabled for cases, offers, assignments, updates, and
 | `84_dispatch.sql` | offer/accept/decline/expiry/override/transition/cancel/SLA |
 | `85_positions_updates.sql` | position writes, updates, break-glass, revocation |
 | `86_coordination_views.sql` | citizen thread, queue, responder view, case map |
+| `87_911_first.sql` | 911 dispatch ownership, referral reference, owner/command RPC |

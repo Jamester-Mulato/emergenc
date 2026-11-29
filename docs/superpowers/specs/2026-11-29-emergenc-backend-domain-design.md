@@ -170,6 +170,12 @@ emergency cases because people travel.
 
 ### 6.4 Dispatch: central queue plus partner queues
 
+**911 owns emergency dispatch.** EmergenC does not replace 911. The command
+center coordinates LGU support and referrals; it can record a 911 referral and
+assign LGU units only where the LGU owns the service. `cases.dispatch_owner` is
+`911`, `lgu`, or `partner`; `handoff_channel` and `external_ref` record the
+bridge. LGU SLAs measure acknowledgement and coordination, not 911 dispatch.
+
 A case is first triaged by the command center. The command center can:
 
 - assign a unit directly, or
@@ -428,7 +434,7 @@ Content status: `draft`, `published`, `archived`. Advisory status adds
 
 | Table | Purpose | Key columns |
 |---|---|---|
-| `cases` | Central request | `id`, `public_code unique`, `lgu_id`, `citizen_id`, `origin`, `service_type`, `incident_type`, `severity`, `status`, `anonymity`, `reporter_name`, `reporter_phone`, `barangay_id`, `latitude`, `longitude`, `location_accuracy_m`, `service_area_mismatch`, `landmark`, `description`, `requested_helpers text[]`, `primary_office_id`, `current_offer_id`, `current_assignment_id`, `escalation_level`, `ack_due_at`, `dispatch_due_at`, `resolve_due_at`, `submitted_at`, `acknowledged_at`, `dispatched_at`, `arrived_at`, `closed_at`, `close_reason` |
+| `cases` | Central request | `id`, `public_code unique`, `lgu_id`, `citizen_id`, `origin`, `service_type`, `incident_type`, `severity`, `status`, `anonymity`, `reporter_name`, `reporter_phone`, `barangay_id`, `latitude`, `longitude`, `location_accuracy_m`, `service_area_mismatch`, `landmark`, `description`, `requested_helpers text[]`, `primary_office_id`, `dispatch_owner`, `handoff_channel`, `external_ref`, `current_offer_id`, `current_assignment_id`, `escalation_level`, `ack_due_at`, `dispatch_due_at`, `resolve_due_at`, `submitted_at`, `acknowledged_at`, `dispatched_at`, `arrived_at`, `closed_at`, `close_reason` |
 | `case_offers` | Time-boxed invitation | `id`, `case_id`, `office_id`, `unit_id`, `offered_by`, `offered_at`, `expires_at`, `status`, `responded_at`, `responded_by`, `decline_reason` |
 | `case_assignments` | Accepted responsibility | `id`, `case_id`, `office_id`, `unit_id`, `primary`, `assigned_by`, `assigned_at`, `accepted_at`, `ended_at`, `end_reason` |
 | `units` | Vehicle/team | `id`, `lgu_id`, `office_id`, `call_sign`, `kind`, `plate`, `status`, `current_case_id`, `last_position_at`, `active` |
