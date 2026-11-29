@@ -257,8 +257,8 @@ class _CitizenHomeScreenState extends State<CitizenHomeScreen> {
   }
 
   void _callFacility(BuildContext context, CareFacility facility) {
-    if (facility.kind == FacilityKind.hospital) {
-      showCall911Dialog(context);
+    if (!facility.hasPhone) {
+      ecSnack(context, 'No verified number is published for this facility.');
       return;
     }
     ecSnack(context, 'Calling ${facility.name} · ${facility.phone} (sample).');

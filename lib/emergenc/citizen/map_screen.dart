@@ -448,11 +448,14 @@ class _CitizenMapScreenState extends State<CitizenMapScreen> {
   }
 
   void _callFacility(CareMapItem item) {
-    if (item.facility.kind == FacilityKind.hospital) {
-      showCall911Dialog(context);
+    if (!item.facility.hasPhone) {
+      ecSnack(context, 'No verified number is published for this facility.');
       return;
     }
-    ecSnack(context, 'Calling ${item.facility.name} (sample).');
+    ecSnack(
+      context,
+      'Calling ${item.facility.name} · ${item.facility.phone} (sample).',
+    );
   }
 
   void _saveFacility(CareMapItem item) {

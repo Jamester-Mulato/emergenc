@@ -10,11 +10,16 @@ class CareRoutePath {
     required this.points,
     required this.distanceKm,
     required this.minutes,
+    this.steps = const [],
   });
 
   final List<EcGeoPoint> points;
   final double distanceKm;
   final int minutes;
+
+  /// Instructions exactly as the routing provider returned them. Empty when the
+  /// provider did not supply any; the UI must say so rather than invent steps.
+  final List<String> steps;
 }
 
 /// Mapbox Directions, used by the navigation tab. It never invents a route:
@@ -33,7 +38,7 @@ class CareRouteService {
     final url = Uri.parse(
       'https://api.mapbox.com/directions/v5/mapbox/driving/'
       '$fromLng,$fromLat;$toLng,$toLat'
-      '?geometries=geojson&overview=full&access_token=$token',
+      '?geometries=geojson&overview=full&steps=true&access_token=$token',
     );
     try {
       final response = await http.get(url).timeout(const Duration(seconds: 12));
@@ -58,10 +63,24 @@ class CareRouteService {
       if (points.length < 2) return null;
       final distance = (route['distance'] as num?)?.toDouble() ?? 0;
       final duration = (route['duration'] as num?)?.toDouble() ?? 0;
+      final steps = <String>[];
+      final legs = route['legs'] as List<dynamic>? ?? const [];
+      for (final leg in legs) {
+        final rawSteps = (leg as Map<String, dynamic>)['steps'] as List<dynamic>?;
+        for (final raw in rawSteps ?? const []) {
+          final step = raw as Map<String, dynamic>;
+          final maneuver = step['maneuver'] as Map<String, dynamic>?;
+          final instruction = maneuver?['instruction'] as String?;
+          if (instruction != null && instruction.trim().isNotEmpty) {
+            steps.add(instruction.trim());
+          }
+        }
+      }
       return CareRoutePath(
         points: points,
         distanceKm: distance / 1000,
         minutes: (duration / 60).round().clamp(1, 999),
+        steps: steps,
       );
     } catch (_) {
       return null;

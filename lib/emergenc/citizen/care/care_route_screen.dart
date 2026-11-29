@@ -10,8 +10,8 @@ import '../../widgets/ec_widgets.dart' show ecSnack;
 import 'care_models.dart';
 import 'route_service.dart';
 
-/// Route preview in the EmergenC design: the facility, the map, the drive
-/// summary and the sample steps a responder would follow.
+/// Route preview in the EmergenC design: the facility, the road route, the
+/// provider's distance and drive time, and its instructions when supplied.
 ///
 /// When the map screen already resolved a live Mapbox route it is passed in, so
 /// the hero distance, drive time and polyline are the real ones. Without a
@@ -33,11 +33,7 @@ class CareRouteScreen extends StatelessWidget {
 
   String get _driveLabel => _minutes == null ? '—' : '$_minutes min';
 
-  static const _steps = <(String, String, String)>[
-    ('01', 'Head north', 'Exit toward A. Dagani Street and keep left.'),
-    ('02', 'Turn right', 'Continue past the covered court for 600 m.'),
-    ('03', 'Arrive', 'Emergency entrance is on the right, beside the ER sign.'),
-  ];
+  List<String> get _steps => route?.steps ?? const [];
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +61,7 @@ class CareRouteScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     EcPill(
-                      label: route == null ? 'SAMPLE' : 'LIVE ROUTE',
+                      label: route == null ? 'NO ROUTE' : 'ROAD ROUTE',
                       color: route == null
                           ? EcColors.amber800
                           : EcColors.emerald700,
@@ -140,7 +136,7 @@ class CareRouteScreen extends StatelessWidget {
                 SizedBox(
                   height: 260,
                   child: EcMapboxView(
-                    center: EcMapLatLng(facility.lat, facility.lng),
+                    center: EcMapLatLng(facility.routeLat, facility.routeLng),
                     zoom: 14.2,
                     markerLabel: facility.name,
                     markerColor: facility.kind.color,
@@ -151,8 +147,16 @@ class CareRouteScreen extends StatelessWidget {
                         facility.lng,
                         facility.kind.color,
                         icon: facility.kind.icon,
-                        selected: true,
+                        selected: !facility.hasEntrance,
                       ),
+                      if (facility.hasEntrance)
+                        EcGeoPoint(
+                          facility.routeLat,
+                          facility.routeLng,
+                          EcColors.emerald700,
+                          icon: Icons.login_rounded,
+                          selected: true,
+                        ),
                     ],
                     route: route?.points ?? const [],
                     fitRoute: true,
@@ -164,31 +168,65 @@ class CareRouteScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                Text('Steps', style: EcTheme.h3.copyWith(fontSize: 16)),
+                Text('Directions', style: EcTheme.h3.copyWith(fontSize: 16)),
                 const SizedBox(height: 8),
-                for (var i = 0; i < _steps.length; i++)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      bottom: i == _steps.length - 1 ? 0 : 8,
+                if (_steps.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: EcColors.surface2,
+                      borderRadius: BorderRadius.circular(EcRadius.md),
+                      border: Border.all(color: EcColors.hairline),
                     ),
-                    child: _StepCard(
-                      index: _steps[i].$1,
-                      title: _steps[i].$2,
-                      detail: _steps[i].$3,
-                      last: i == _steps.length - 1,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: EcColors.muted,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            route == null
+                                ? 'The road route is unavailable right now. '
+                                      'Distance and drive time are not estimated. '
+                                      'Try again with GPS and a network connection, '
+                                      'or call the facility for directions.'
+                                : 'The routing service returned a road route but '
+                                      'no turn-by-turn instructions. Follow the '
+                                      'route line and the entrance pin, or call the '
+                                      'facility desk.',
+                            style: EcTheme.tiny.copyWith(
+                              fontSize: 10.5,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  )
+                else
+                  for (var i = 0; i < _steps.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: i == _steps.length - 1 ? 0 : 8,
+                      ),
+                      child: _StepCard(
+                        index: '${i + 1}'.padLeft(2, '0'),
+                        title: 'Step ${i + 1}',
+                        detail: _steps[i],
+                        last: i == _steps.length - 1,
+                      ),
+                    ),
                 const SizedBox(height: 14),
                 EcSheenButton(
-                  label: 'Start route (sample)',
-                  icon: Icons.navigation_rounded,
+                  label: 'Back to map',
+                  icon: Icons.map_rounded,
                   height: 48,
                   onPressed: () {
                     state.selectFacility(facility.id);
-                    ecSnack(
-                      context,
-                      'Sample route to ${facility.name} started.',
-                    );
                     Navigator.of(context).pop();
                     state.setCitizenTab(1);
                   },
@@ -223,11 +261,13 @@ class CareRouteScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   route == null
-                      ? 'No live route yet — distance and drive time stay as '
-                            'a dash until GPS and Mapbox resolve. No turn-by-turn '
-                            'navigation is started.'
-                      : 'Live Mapbox route from your device to the facility. '
-                            'No turn-by-turn navigation is started in this preview.',
+                      ? 'No road route is available. Distance and drive time '
+                            'stay as a dash; no straight-line estimate is shown '
+                            'as road data.'
+                      : 'Route, distance, drive time and instructions come from '
+                            'Mapbox for this trip. The destination is the '
+                            '${facility.hasEntrance ? 'published entrance pin' : 'building pin, because no entrance is published'}. '
+                            'EmergenC does not track you or anyone else.',
                   style: EcTheme.tiny.copyWith(fontSize: 10.5, height: 1.45),
                 ),
               ],
