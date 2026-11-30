@@ -5,10 +5,7 @@ create schema if not exists auth;
 
 create table if not exists auth.users (
   id uuid primary key,
-  phone text,
   email text,
-  is_anonymous boolean not null default false,
-  phone_confirmed_at timestamptz default now(),
   raw_user_meta_data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
@@ -76,7 +73,21 @@ begin
 end;
 $$;
 
-create or replace function tests.set_user(p_user uuid, p_anonymous boolean default false)
+create or replace function tests.assert_raises(p_sql text, p_message text)
+returns void
+language plpgsql
+as $$
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    return;
+  end;
+  raise exception 'ASSERT FAILED: expected error: %', p_message;
+end;
+$$;
+
+create or replace function tests.set_user(p_user uuid)
 returns void
 language plpgsql
 as $$
@@ -84,7 +95,7 @@ begin
   perform set_config('request.jwt.claim.sub', p_user::text, true);
   perform set_config(
     'request.jwt.claims',
-    jsonb_build_object('sub', p_user, 'role', 'authenticated', 'is_anonymous', p_anonymous)::text,
+    jsonb_build_object('sub', p_user, 'role', 'authenticated')::text,
     true
   );
 end;

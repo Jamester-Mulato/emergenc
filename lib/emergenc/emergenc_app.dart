@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 import 'citizen/citizen_shell.dart';
 import 'citizen/care/care_data.dart';
 import 'citizen/composition/app_manifest.dart';
-import 'lgu/lgu_login.dart';
-import 'lgu/web/lgu_web_shell.dart';
 import 'state/ec_app_state.dart';
 import 'theme/ec_colors.dart';
 import 'theme/ec_theme.dart';
@@ -182,13 +180,26 @@ class _EcRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The installed app is the medical EmergenC design. The LGU side stays a
-    // website and only renders in the web build.
+    // The installed app is the medical EmergenC design. The LGU side is a
+    // web-only workspace and is being rebuilt in Stage 2.
     if (!kIsWeb) return const CitizenShell();
+    return const _LguRebuildPlaceholder();
+  }
+}
 
-    final state = EcScope.of(context);
-    final surface = state.forcedSurface ?? EcSurface.lgu;
-    if (surface == EcSurface.citizen) return const CitizenShell();
-    return state.lguSignedIn ? const LguWebsiteShell() : const LguLoginScreen();
+class _LguRebuildPlaceholder extends StatelessWidget {
+  const _LguRebuildPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: EcColors.bg,
+      body: const Center(
+        child: Text(
+          'LGU verification dashboard is being rebuilt.',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
   }
 }
