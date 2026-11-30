@@ -15,6 +15,7 @@ declare
   v_status text;
   v_duplicate uuid;
   v_state text;
+  v_requires boolean;
 begin
   insert into auth.users (id, email)
   values (v_admin, 'dedupe-admin@emergenc.local');
@@ -136,6 +137,35 @@ begin
     '23505', 'a duplicate published identity is blocked'
   );
   reset role;
+
+  -- Direct material edits demote the working row but keep the snapshot public.
+  update public.facilities
+  set official_name = 'Same Hospital Updated'
+  where facility_id = v_same1;
+
+  select verification_status, requires_reverification
+  into v_state, v_requires
+  from public.facilities where facility_id = v_same1;
+  perform tests.assert_eq(v_state, 'pending_verification',
+    'direct material edit demotes verification');
+  perform tests.assert_eq(v_requires, true,
+    'direct material edit requires re-verification');
+  perform tests.assert_eq(
+    (select count(*) from public.public_facilities where facility_id = v_same1),
+    1::bigint, 'the last approved snapshot stays public'
+  );
+
+  update public.facilities
+  set publication_status = 'withdrawn'
+  where facility_id = v_same1;
+
+  perform tests.assert_sqlstate(
+    format(
+      'update public.facilities set publication_status = ''published'' where facility_id = %L',
+      v_same1
+    ),
+    '23514', 'direct republish without re-verification is blocked'
+  );
 
   -- Assistance duplicate finder and merge.
   insert into public.assistance

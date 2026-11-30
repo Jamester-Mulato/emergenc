@@ -20,16 +20,19 @@ begin
 
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
-     verification_status, verified_by, verified_at, publication_status,
-     published_by, published_at, published_version, published_snapshot)
+     latitude, longitude, verification_status, verified_by, verified_at,
+     publication_status, published_by, published_at, published_version,
+     published_snapshot)
   values
     (v_assigned, 'Published Test Hospital', 'hospital', 'city_government',
-     'Published Address', 'verified', v_admin, now(), 'published', v_admin,
-     now(), 1, jsonb_build_object(
+     'Published Address', 9.11, 125.51, 'verified', v_admin, now(), 'published',
+     v_admin, now(), 1, jsonb_build_object(
        'official_name', 'Published Test Hospital',
        'facility_type', 'hospital',
        'ownership', 'city_government',
        'address', 'Published Address',
+       'latitude', 9.11,
+       'longitude', 125.51,
        'available_services', '[]'::jsonb
      ));
 

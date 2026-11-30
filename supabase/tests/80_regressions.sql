@@ -27,31 +27,37 @@ begin
 
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
-     verification_status, verified_by, verified_at, publication_status,
-     published_by, published_at, published_version, published_snapshot)
+     latitude, longitude, verification_status, verified_by, verified_at,
+     publication_status, published_by, published_at, published_version,
+     published_snapshot)
   values
     (v_facility, 'Regression Published Hospital', 'hospital', 'city_government',
-     'Regression Address', 'verified', v_admin, now(), 'published', v_admin,
-     now(), 1, jsonb_build_object(
+     'Regression Address', 9.121, 125.521, 'verified', v_admin, now(),
+     'published', v_admin, now(), 1, jsonb_build_object(
        'official_name', 'Regression Published Hospital',
        'facility_type', 'hospital',
        'ownership', 'city_government',
        'address', 'Regression Address',
+       'latitude', 9.121,
+       'longitude', 125.521,
        'available_services', '[]'::jsonb
      ));
 
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
-     verification_status, verified_by, verified_at, publication_status,
-     published_by, published_at, published_version, published_snapshot)
+     latitude, longitude, verification_status, verified_by, verified_at,
+     publication_status, published_by, published_at, published_version,
+     published_snapshot)
   values
     (v_other, 'Regression Other Hospital', 'hospital', 'private',
-     'Other Address', 'verified', v_admin, now(), 'published', v_admin,
-     now(), 1, jsonb_build_object(
+     'Other Address', 9.131, 125.531, 'verified', v_admin, now(), 'published',
+     v_admin, now(), 1, jsonb_build_object(
        'official_name', 'Regression Other Hospital',
        'facility_type', 'hospital',
        'ownership', 'private',
        'address', 'Other Address',
+       'latitude', 9.131,
+       'longitude', 125.531,
        'available_services', '[]'::jsonb
      ));
 

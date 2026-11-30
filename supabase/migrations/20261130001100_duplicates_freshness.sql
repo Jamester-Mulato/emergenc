@@ -14,6 +14,31 @@ alter table public.assistance
     default '[]'::jsonb
     check (jsonb_typeof(discovery_missing_fields) = 'array');
 
+alter table public.facilities
+  add constraint facilities_published_public_fields check (
+    publication_status <> 'published'
+    or (
+      nullif(btrim(official_name), '') is not null
+      and nullif(btrim(address), '') is not null
+      and latitude is not null
+      and longitude is not null
+    )
+  );
+
+alter table public.assistance
+  add constraint assistance_published_public_fields check (
+    publication_status <> 'published'
+    or (
+      nullif(btrim(program_name), '') is not null
+      and nullif(btrim(issuing_agency), '') is not null
+      and nullif(btrim(description), '') is not null
+      and nullif(btrim(eligible_beneficiaries), '') is not null
+      and nullif(btrim(application_procedure), '') is not null
+      and nullif(btrim(geographic_coverage), '') is not null
+      and nullif(btrim(official_contact), '') is not null
+    )
+  );
+
 create or replace view public.lgu_facilities
 with (security_barrier = true)
 as
@@ -23,6 +48,108 @@ create or replace view public.lgu_assistance
 with (security_barrier = true)
 as
 select a.* from public.assistance a where (select private.is_admin());
+
+-- Direct material edits demote the working row and require re-verification.
+-- The published snapshot stays public until the officer re-verifies and
+-- republishes.
+create or replace function private.demote_facility_on_edit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.official_name is distinct from old.official_name
+     or new.common_name is distinct from old.common_name
+     or new.facility_type is distinct from old.facility_type
+     or new.ownership is distinct from old.ownership
+     or new.address is distinct from old.address
+     or new.latitude is distinct from old.latitude
+     or new.longitude is distinct from old.longitude
+     or new.entrance_latitude is distinct from old.entrance_latitude
+     or new.entrance_longitude is distinct from old.entrance_longitude
+     or new.entrance_access_note is distinct from old.entrance_access_note
+     or new.hours_summary is distinct from old.hours_summary
+     or new.main_contact_number is distinct from old.main_contact_number
+     or new.facility_description is distinct from old.facility_description
+     or new.facility_image is distinct from old.facility_image
+     or new.available_services is distinct from old.available_services
+     or new.emergency_availability is distinct from old.emergency_availability
+  then
+    if new.verification_status is not distinct from old.verification_status
+       and new.verification_status in ('verified', 'pending_verification') then
+      new.verification_status := 'pending_verification';
+    end if;
+    new.requires_reverification := true;
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function private.demote_assistance_on_edit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.program_name is distinct from old.program_name
+     or new.issuing_agency is distinct from old.issuing_agency
+     or new.assistance_category is distinct from old.assistance_category
+     or new.description is distinct from old.description
+     or new.eligible_beneficiaries is distinct from old.eligible_beneficiaries
+     or new.eligibility_conditions is distinct from old.eligibility_conditions
+     or new.required_documents is distinct from old.required_documents
+     or new.application_procedure is distinct from old.application_procedure
+     or new.benefit_coverage is distinct from old.benefit_coverage
+     or new.benefit_amount is distinct from old.benefit_amount
+     or new.geographic_coverage is distinct from old.geographic_coverage
+     or new.application_deadline is distinct from old.application_deadline
+     or new.official_contact is distinct from old.official_contact
+  then
+    if new.verification_status is not distinct from old.verification_status
+       and new.verification_status in ('verified', 'pending_verification') then
+      new.verification_status := 'pending_verification';
+    end if;
+    new.requires_reverification := true;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger facilities_demote_on_edit
+  before update on public.facilities
+  for each row execute function private.demote_facility_on_edit();
+
+create trigger assistance_demote_on_edit
+  before update on public.assistance
+  for each row execute function private.demote_assistance_on_edit();
+
+create or replace function private.block_republish_without_reverification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.publication_status = 'published'
+     and new.requires_reverification
+     and (tg_op = 'INSERT' or old.publication_status is distinct from 'published')
+  then
+    raise exception 'Re-verify this record before publishing it again.'
+      using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger facilities_block_republish
+  before insert or update on public.facilities
+  for each row execute function private.block_republish_without_reverification();
+
+create trigger assistance_block_republish
+  before insert or update on public.assistance
+  for each row execute function private.block_republish_without_reverification();
 
 create or replace function private.distance_km(
   p_lat1 double precision,
