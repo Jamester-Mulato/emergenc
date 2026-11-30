@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/ec_colors.dart';
 import '../theme/ec_theme.dart';
@@ -1334,7 +1335,8 @@ Future<void> showCall911Dialog(BuildContext context) {
         ),
         title: const Text('Call 911?'),
         content: const Text(
-          'EmergenC supports 911 but does not replace it. In this preview, this button would open your phone dialer. No call is placed.',
+          'This opens your phone dialer for 911. If the dialer does not open, '
+          'dial 911 manually. EmergenC does not place or receive the call.',
         ),
         actions: [
           TextButton(
@@ -1346,11 +1348,25 @@ Future<void> showCall911Dialog(BuildContext context) {
               backgroundColor: EcColors.red,
               minimumSize: const Size(120, 46),
             ),
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(dialogContext);
-              ecSnack(pageContext, 'Demo only — your phone dialer would open.');
+              var opened = false;
+              try {
+                opened = await launchUrl(
+                  Uri.parse('tel:911'),
+                  mode: LaunchMode.externalApplication,
+                );
+              } catch (_) {
+                opened = false;
+              }
+              if (!opened && pageContext.mounted) {
+                ecSnack(
+                  pageContext,
+                  'Could not open the dialer. Dial 911 manually.',
+                );
+              }
             },
-            child: const Text('Open dialer'),
+            child: const Text('Call 911'),
           ),
         ],
       );

@@ -1,3 +1,4 @@
+import 'package:emergenc/emergenc/citizen/care/care_data.dart';
 import 'package:emergenc/emergenc/citizen/sos_screen.dart';
 import 'package:emergenc/emergenc/state/ec_app_state.dart';
 import 'package:emergenc/emergenc/theme/ec_theme.dart';
@@ -34,6 +35,25 @@ void main() {
 
     expect(find.text('CALL 911'), findsOneWidget);
     expect(find.text('Breathing'), findsOneWidget);
+    for (final label in [
+      'Unresponsive',
+      'Not breathing',
+      'Bleeding',
+      'Choking',
+      'Seizure',
+      'Chest pain',
+      'Stroke',
+      'Burns',
+      'Poisoning',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        220,
+        scrollable: find.byType(Scrollable).first,
+        maxScrolls: 20,
+      );
+      expect(find.text(label), findsOneWidget);
+    }
     await tester.scrollUntilVisible(
       find.text('CPR — adult, child and infant'),
       300,
@@ -48,6 +68,39 @@ void main() {
       maxScrolls: 20,
     );
     expect(find.text('No approved offline video published yet'), findsOneWidget);
+  });
+
+  test('emergency facilities are emergency-capable and nearest first', () {
+    final list = CareData.emergencyFacilities;
+    expect(list, isNotEmpty);
+    for (var index = 0; index < list.length; index++) {
+      expect(
+        list[index].services.any(
+          (service) => service.toLowerCase().contains('emergency'),
+        ),
+        isTrue,
+      );
+      if (index > 0) {
+        expect(
+          list[index - 1].distanceKm <= list[index].distanceKm,
+          isTrue,
+        );
+      }
+    }
+  });
+
+  testWidgets('the SOS call action opens the emergency call flow', (
+    tester,
+  ) async {
+    await pumpSos(tester);
+    await tester.tap(find.text('CALL 911'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Call 911?'), findsOneWidget);
+    await tester.tap(find.text('Call 911'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Call 911?'), findsNothing);
   });
 
   testWidgets('CPR guidance opens with all required sections', (tester) async {

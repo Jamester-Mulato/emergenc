@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/ec_colors.dart';
@@ -34,7 +35,15 @@ class EmergencyGuidance {
     this.isCpr = false,
     this.reviewStatus = EmergencyReviewStatus.pendingMedicalReview,
     this.reviewDate,
+    this.reviewer,
     this.version = '1.0-draft',
+    this.locationPrompt =
+        'Your exact location, landmark, floor or room, and how to reach you.',
+    this.cprAdult = const [],
+    this.cprChild = const [],
+    this.cprInfant = const [],
+    this.cprUntrained = const [],
+    this.cprTrained = const [],
   });
 
   final String id;
@@ -53,7 +62,14 @@ class EmergencyGuidance {
   final bool isCpr;
   final EmergencyReviewStatus reviewStatus;
   final DateTime? reviewDate;
+  final String? reviewer;
   final String version;
+  final String locationPrompt;
+  final List<String> cprAdult;
+  final List<String> cprChild;
+  final List<String> cprInfant;
+  final List<String> cprUntrained;
+  final List<String> cprTrained;
 
   bool get isApproved => reviewStatus == EmergencyReviewStatus.approved;
 }
@@ -503,9 +519,43 @@ class EmergencyGuidanceLibrary {
     soft: EcColors.sosSoft,
     sources: [_prc, _doh, _ilcor, _redCrossCpr],
     isCpr: true,
+    cprAdult: [
+      'Check responsiveness by shouting and tapping the shoulders.',
+      'Place the heel of one hand in the centre of the chest, the other hand on top.',
+      'Push at least 5–6 cm deep at 100–120 per minute.',
+      'Trained: 30 compressions then 2 rescue breaths.',
+    ],
+    cprChild: [
+      'Check responsiveness by shouting and tapping the shoulders.',
+      'Use one or two hands in the centre of the chest.',
+      'Push about one third of the chest depth at 100–120 per minute.',
+      'Trained: 30 compressions then 2 breaths (15:2 with two rescuers).',
+    ],
+    cprInfant: [
+      'Check responsiveness by tapping the sole of the foot.',
+      'Use two fingers or the two-thumb technique in the centre of the chest.',
+      'Push about 4 cm deep at 100–120 per minute.',
+      'Trained: 30 compressions then 2 gentle breaths.',
+    ],
+    cprUntrained: [
+      'Hands-only CPR: push hard and fast in the centre of the chest.',
+      'Do not check for a pulse.',
+      'Do not stop until help or an AED arrives.',
+    ],
+    cprTrained: [
+      '30 compressions followed by 2 rescue breaths.',
+      'Use the AED as soon as it arrives and follow its prompts.',
+      'Continue until help takes over or the person recovers.',
+    ],
   );
 
   static List<EmergencyGuidance> get all => [...categories, cpr];
+
+  /// Release builds exclude content that has not passed clinical review.
+  static List<EmergencyGuidance> visible({bool? release}) {
+    final isRelease = release ?? kReleaseMode;
+    return isRelease ? all.where((item) => item.isApproved).toList() : all;
+  }
 
   static EmergencyGuidance? byId(String id) {
     for (final item in all) {

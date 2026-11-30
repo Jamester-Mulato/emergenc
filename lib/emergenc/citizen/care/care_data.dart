@@ -34,6 +34,20 @@ class CareData {
 
   static List<CareFacility> get facilities => _facilities;
 
+  /// Published facilities with an emergency service, nearest first. There is no
+  /// arbitrary fallback: if none qualify, the caller must show a no-result state.
+  static List<CareFacility> get emergencyFacilities {
+    final list = _facilities
+        .where(
+          (facility) => facility.services.any(
+            (service) => service.toLowerCase().contains('emergency'),
+          ),
+        )
+        .toList();
+    list.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    return list;
+  }
+
   static String get dataLabel {
     if (healthcareRepository.isSampleData) return 'Sample catalogue';
     if (!live) return 'No published records loaded';
@@ -145,7 +159,8 @@ class CareData {
       verified:
           !healthcareRepository.isSampleData &&
           record.publication == PublicationState.published,
-      lastVerifiedAt: record.verifiedAt,
+      lastVerifiedAt:
+          healthcareRepository.isSampleData ? null : record.verifiedAt,
       provenance: record.provenance,
       erStatus: record.erStatus.label,
       erUpdatedAt: record.erUpdatedAt,

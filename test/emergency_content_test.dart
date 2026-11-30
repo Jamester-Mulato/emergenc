@@ -20,10 +20,16 @@ void main() {
       expect(guidance.doSteps, isNotEmpty, reason: guidance.id);
       expect(guidance.doNot, isNotEmpty, reason: guidance.id);
       expect(guidance.tellResponders, isNotEmpty, reason: guidance.id);
+      expect(guidance.locationPrompt, isNotEmpty, reason: guidance.id);
       expect(guidance.visualHint, isNotEmpty, reason: guidance.id);
       expect(guidance.sources, isNotEmpty, reason: guidance.id);
       expect(guidance.sources.every((s) => s.url.startsWith('https://')), isTrue);
     }
+  });
+
+  test('release builds exclude pending medical guidance', () {
+    expect(EmergencyGuidanceLibrary.visible(release: true), isEmpty);
+    expect(EmergencyGuidanceLibrary.visible(release: false), isNotEmpty);
   });
 
   test('CPR distinguishes adult, child, infant and AED guidance', () {
@@ -37,6 +43,20 @@ void main() {
     expect(text, contains('infant'));
     expect(text, contains('aed'));
     expect(text, contains('pulse'));
+
+    expect(EmergencyGuidanceLibrary.cpr.cprAdult, isNotEmpty);
+    expect(EmergencyGuidanceLibrary.cpr.cprChild, isNotEmpty);
+    expect(EmergencyGuidanceLibrary.cpr.cprInfant, isNotEmpty);
+    expect(EmergencyGuidanceLibrary.cpr.cprUntrained, isNotEmpty);
+    expect(EmergencyGuidanceLibrary.cpr.cprTrained, isNotEmpty);
+    expect(
+      EmergencyGuidanceLibrary.cpr.cprUntrained.join(' ').toLowerCase(),
+      contains('do not check for a pulse'),
+    );
+    expect(
+      EmergencyGuidanceLibrary.cpr.cprInfant.join(' ').toLowerCase(),
+      contains('sole of the foot'),
+    );
   });
 
   test('guidance is explicitly pending clinical review', () {
@@ -59,5 +79,44 @@ void main() {
     final status = await EmergencyMediaStore.status(media);
     expect(status.available, isFalse);
     expect(status.downloaded, isFalse);
+  });
+
+  test('media must be a complete video before it is playable', () {
+    const complete = EmergencyMedia(
+      id: 'm2',
+      title: 'Test video',
+      category: 'cpr',
+      organization: 'Test org',
+      sourceUrl: 'https://example.org',
+      fileUrl: 'https://example.org/video.mp4',
+    );
+    const illustration = EmergencyMedia(
+      id: 'm3',
+      title: 'Diagram',
+      category: 'cpr',
+      organization: 'Test org',
+      sourceUrl: 'https://example.org',
+      fileUrl: 'https://example.org/diagram.png',
+      mediaType: 'illustration',
+    );
+    expect(complete.isPlayableVideo, isTrue);
+    expect(illustration.isPlayableVideo, isFalse);
+  });
+
+  test('offline download requires a valid checksum', () async {
+    const media = EmergencyMedia(
+      id: 'm4',
+      title: 'Test video',
+      category: 'cpr',
+      organization: 'Test org',
+      sourceUrl: 'https://example.org',
+      fileUrl: 'https://example.org/video.mp4',
+      offlineAllowed: true,
+      sha256: 'not-a-sha',
+    );
+    await expectLater(
+      EmergencyMediaStore.download(media),
+      throwsA(isA<StateError>()),
+    );
   });
 }

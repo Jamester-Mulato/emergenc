@@ -7,6 +7,8 @@ class EmergencyMediaStorage {
 
   static final EmergencyMediaStorage instance = EmergencyMediaStorage._();
 
+  bool get supportsOfflineDownload => false;
+
   Future<String?> download({
     required String id,
     required String fileUrl,
@@ -15,5 +17,6 @@ class EmergencyMediaStorage {
 
   Future<bool> exists(String path) async => false;
 
-  Future<VideoPlayerController?> controller(String path) async => null;
+  Future<VideoPlayerController?> controller(String path, String sha256) async =>
+      null;
 }

@@ -12,6 +12,8 @@ class EmergencyMediaStorage {
 
   static final EmergencyMediaStorage instance = EmergencyMediaStorage._();
 
+  bool get supportsOfflineDownload => true;
+
   Future<String?> download({
     required String id,
     required String fileUrl,
@@ -41,9 +43,15 @@ class EmergencyMediaStorage {
 
   Future<bool> exists(String path) => File(path).exists();
 
-  Future<VideoPlayerController?> controller(String path) async {
+  Future<VideoPlayerController?> controller(String path, String sha256) async {
     final file = File(path);
     if (!await file.exists()) return null;
+    if (sha256.trim().isNotEmpty) {
+      final digest = crypto.sha256.convert(await file.readAsBytes()).toString();
+      if (digest.toLowerCase() != sha256.trim().toLowerCase()) {
+        return null;
+      }
+    }
     final controller = VideoPlayerController.file(file);
     await controller.initialize();
     return controller;

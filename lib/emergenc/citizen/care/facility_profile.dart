@@ -179,12 +179,13 @@ class CareFacilityProfile {
           value: facility.ownership.label,
           icon: Icons.account_balance_outlined,
         ),
-        if (facility.lastVerifiedAt != null)
-          CareInfoTile(
-            label: 'Last verified',
-            value: _dateLabel(facility.lastVerifiedAt!),
-            icon: Icons.verified_outlined,
-          ),
+        CareInfoTile(
+          label: 'Last verified',
+          value: facility.lastVerifiedAt == null
+              ? 'Not published'
+              : _dateLabel(facility.lastVerifiedAt!),
+          icon: Icons.verified_outlined,
+        ),
       ],
       sources: [
         CareSourceInfo(

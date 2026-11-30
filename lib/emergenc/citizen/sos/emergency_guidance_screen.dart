@@ -107,11 +107,27 @@ class EmergencyGuidanceScreen extends StatelessWidget {
                       ),
                       _section(
                         'D. What to tell emergency responders',
-                        guidance.tellResponders.map(_bullet).toList(),
+                        [
+                          _bullet(guidance.locationPrompt),
+                          ...guidance.tellResponders.map(_bullet),
+                        ],
                       ),
                       _section(
                         'E. Visual demonstration',
                         [
+                          Text(
+                            guidance.isCpr
+                                ? 'No approved demonstration video is published yet. '
+                                      'This is a text cue, not a substitute for practical training.'
+                                : 'No approved illustration or video is published yet. '
+                                      'This is a text cue, not a demonstration.',
+                            style: EcTheme.tiny.copyWith(
+                              fontSize: 9.5,
+                              height: 1.4,
+                              color: EcColors.amber800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
                           EmergencyVisual(
                             icon: guidance.icon,
                             color: guidance.color,
@@ -121,6 +137,19 @@ class EmergencyGuidanceScreen extends StatelessWidget {
                           if (guidance.isCpr) ...[
                             const SizedBox(height: 10),
                             _cprAges(),
+                            const SizedBox(height: 10),
+                            _cprBranch('Adult CPR', guidance.cprAdult),
+                            _cprBranch('Child CPR', guidance.cprChild),
+                            _cprBranch('Infant CPR', guidance.cprInfant),
+                            _cprBranch(
+                              'Untrained rescuer (hands-only)',
+                              guidance.cprUntrained,
+                              danger: true,
+                            ),
+                            _cprBranch(
+                              'Trained rescuer (30:2)',
+                              guidance.cprTrained,
+                            ),
                           ],
                         ],
                       ),
@@ -236,6 +265,43 @@ class EmergencyGuidanceScreen extends StatelessWidget {
     );
   }
 
+  Widget _cprBranch(
+    String title,
+    List<String> steps, {
+    bool danger = false,
+  }) {
+    if (steps.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: danger ? EcColors.amberSoft : EcColors.surface2,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: EcTheme.smallStrong.copyWith(
+                fontSize: 11,
+                color: danger ? EcColors.amber800 : EcColors.ink2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            for (final step in steps)
+              _bullet(
+                step,
+                color: danger ? EcColors.amber800 : EcColors.emerald700,
+                icon: Icons.circle,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _cprAges() {
     return Row(
       children: [
@@ -308,7 +374,7 @@ class EmergencyGuidanceScreen extends StatelessWidget {
             ),
           Text(
             'Version ${guidance.version} · '
-            '${guidance.isApproved ? 'Reviewed ${_date(guidance.reviewDate)}' : 'Pending clinical review'}',
+            '${guidance.isApproved ? 'Reviewed by ${guidance.reviewer ?? 'the City Health Office'} on ${_date(guidance.reviewDate)}' : 'Pending clinical review'}',
             style: EcTheme.tiny.copyWith(fontSize: 9.5),
           ),
         ],

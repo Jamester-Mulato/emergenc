@@ -211,17 +211,20 @@ class _EmergencyVideoPlayerState extends State<EmergencyVideoPlayer> {
                           EcPill(
                             label: _status?.downloaded == true
                                 ? 'Available offline'
-                                : media.offlineAllowed
+                                : media.offlineAllowed &&
+                                        EmergencyMediaStore.supportsOfflineDownload
                                     ? 'Offline download available'
                                     : 'Online only',
                             color: _status?.downloaded == true
                                 ? EcColors.emerald700
-                                : media.offlineAllowed
+                                : media.offlineAllowed &&
+                                        EmergencyMediaStore.supportsOfflineDownload
                                     ? EcColors.blue800
                                     : EcColors.amber800,
                             soft: _status?.downloaded == true
                                 ? EcColors.mint
-                                : media.offlineAllowed
+                                : media.offlineAllowed &&
+                                        EmergencyMediaStore.supportsOfflineDownload
                                     ? EcColors.blueSoft
                                     : EcColors.amberSoft,
                           ),
@@ -235,6 +238,7 @@ class _EmergencyVideoPlayerState extends State<EmergencyVideoPlayer> {
                         ),
                       ],
                       if (media.offlineAllowed &&
+                          EmergencyMediaStore.supportsOfflineDownload &&
                           _status?.downloaded != true) ...[
                         const SizedBox(height: 10),
                         EcButton(

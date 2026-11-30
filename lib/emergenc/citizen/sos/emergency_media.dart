@@ -23,6 +23,7 @@ class EmergencyMedia {
     this.sha256 = '',
     this.offlineAllowed = false,
     this.reviewedAt,
+    this.mediaType = 'video',
   });
 
   final String id;
@@ -38,6 +39,47 @@ class EmergencyMedia {
   final String sha256;
   final bool offlineAllowed;
   final DateTime? reviewedAt;
+  final String mediaType;
+
+  bool get isPlayableVideo =>
+      mediaType == 'video' &&
+      fileUrl.trim().isNotEmpty &&
+      sourceUrl.trim().isNotEmpty &&
+      organization.trim().isNotEmpty;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'category': category,
+    'organization': organization,
+    'sourceUrl': sourceUrl,
+    'fileUrl': fileUrl,
+    'description': description,
+    'language': language,
+    'duration': duration,
+    'licensingPermission': licensingPermission,
+    'sha256': sha256,
+    'offlineAllowed': offlineAllowed,
+    'reviewedAt': reviewedAt?.toIso8601String(),
+    'mediaType': mediaType,
+  };
+
+  factory EmergencyMedia.fromJson(Map<String, dynamic> json) => EmergencyMedia(
+    id: '${json['id'] ?? ''}',
+    title: '${json['title'] ?? ''}',
+    category: '${json['category'] ?? ''}',
+    organization: '${json['organization'] ?? ''}',
+    sourceUrl: '${json['sourceUrl'] ?? ''}',
+    fileUrl: '${json['fileUrl'] ?? ''}',
+    description: '${json['description'] ?? ''}',
+    language: '${json['language'] ?? 'en'}',
+    duration: '${json['duration'] ?? ''}',
+    licensingPermission: '${json['licensingPermission'] ?? ''}',
+    sha256: '${json['sha256'] ?? ''}',
+    offlineAllowed: json['offlineAllowed'] == true,
+    reviewedAt: DateTime.tryParse('${json['reviewedAt'] ?? ''}'),
+    mediaType: '${json['mediaType'] ?? 'video'}',
+  );
 }
 
 class EmergencyMediaRepository {
@@ -45,8 +87,10 @@ class EmergencyMediaRepository {
 
   static const _baseUrl = String.fromEnvironment('SUPABASE_URL');
   static const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static bool lastFailed = false;
 
   static Future<List<EmergencyMedia>> load() async {
+    lastFailed = false;
     if (_baseUrl.isEmpty || _anonKey.isEmpty) return const [];
     try {
       final response = await http
@@ -61,9 +105,15 @@ class EmergencyMediaRepository {
             },
           )
           .timeout(const Duration(seconds: 12));
-      if (response.statusCode != 200) return const [];
+      if (response.statusCode != 200) {
+        lastFailed = true;
+        return const [];
+      }
       final rows = jsonDecode(response.body);
-      if (rows is! List) return const [];
+      if (rows is! List) {
+        lastFailed = true;
+        return const [];
+      }
       return [
         for (final row in rows)
           if (row is Map)
@@ -81,9 +131,11 @@ class EmergencyMediaRepository {
               sha256: '${row['sha256'] ?? ''}',
               offlineAllowed: row['offline_allowed'] == true,
               reviewedAt: DateTime.tryParse('${row['reviewed_at'] ?? ''}'),
+              mediaType: '${row['media_type'] ?? 'video'}',
             ),
-      ];
+      ].where((media) => media.isPlayableVideo).toList(growable: false);
     } catch (_) {
+      lastFailed = true;
       return const [];
     }
   }
@@ -105,9 +157,13 @@ class EmergencyMediaStore {
   EmergencyMediaStore._();
 
   static const _prefix = 'emergenc.emergency.media.path.';
+  static final _shaPattern = RegExp(r'^[0-9a-f]{64}$');
+
+  static bool get supportsOfflineDownload =>
+      EmergencyMediaStorage.instance.supportsOfflineDownload;
 
   static Future<MediaDownloadStatus> status(EmergencyMedia media) async {
-    if (!media.offlineAllowed) {
+    if (!media.offlineAllowed || !supportsOfflineDownload) {
       return const MediaDownloadStatus(downloaded: false, available: false);
     }
     final prefs = await SharedPreferences.getInstance();
@@ -123,13 +179,21 @@ class EmergencyMediaStore {
     if (!media.offlineAllowed || media.fileUrl.trim().isEmpty) {
       throw StateError('This media is not cleared for offline download.');
     }
+    if (!supportsOfflineDownload) {
+      throw StateError('Offline download is not available on this platform.');
+    }
+    if (!_shaPattern.hasMatch(media.sha256)) {
+      throw StateError('This media has no valid integrity checksum.');
+    }
     final path = await EmergencyMediaStorage.instance.download(
       id: media.id,
       fileUrl: media.fileUrl,
       sha256: media.sha256,
     );
     if (path == null) {
-      throw StateError('Offline storage is not available on this platform.');
+      throw StateError(
+        'The download failed or did not match its integrity checksum.',
+      );
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('$_prefix${media.id}', path);
@@ -146,7 +210,7 @@ class EmergencyMediaStore {
   ) async {
     final path = await localPath(media);
     if (path != null) {
-      return EmergencyMediaStorage.instance.controller(path);
+      return EmergencyMediaStorage.instance.controller(path, media.sha256);
     }
     if (media.fileUrl.trim().isEmpty) return null;
     final uri = Uri.tryParse(media.fileUrl);
@@ -161,14 +225,42 @@ class EmergencyMediaStore {
 class EmergencyMediaLibrary {
   EmergencyMediaLibrary._();
 
+  static const _cacheKey = 'emergenc.emergency.media.catalog.v1';
   static List<EmergencyMedia> _items = const [];
   static bool _loaded = false;
+  static bool catalogueUnavailable = false;
 
   static List<EmergencyMedia> get items => _items;
   static bool get loaded => _loaded;
 
   static Future<void> load() async {
-    _items = await EmergencyMediaRepository.load();
+    final prefs = await SharedPreferences.getInstance();
+    final cached = prefs.getString(_cacheKey);
+    if (cached != null && cached.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(cached);
+        if (decoded is List) {
+          _items = [
+            for (final item in decoded)
+              if (item is Map)
+                EmergencyMedia.fromJson(item.cast<String, dynamic>()),
+          ];
+        }
+      } catch (_) {
+        // Ignore a malformed cache and replace it from the network.
+      }
+    }
+    final fresh = await EmergencyMediaRepository.load();
+    if (fresh.isNotEmpty) {
+      _items = fresh;
+      catalogueUnavailable = false;
+      await prefs.setString(
+        _cacheKey,
+        jsonEncode(_items.map((item) => item.toJson()).toList()),
+      );
+    } else if (_items.isEmpty) {
+      catalogueUnavailable = EmergencyMediaRepository.lastFailed;
+    }
     _loaded = true;
   }
 }

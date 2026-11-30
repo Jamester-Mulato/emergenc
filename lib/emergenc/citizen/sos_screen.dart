@@ -36,14 +36,13 @@ class _SosScreenState extends State<SosScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final facilities = CareData.facilities;
-    final er = facilities.isEmpty
-        ? null
-        : facilities.firstWhere(
-            (facility) => facility.services
-                .any((service) => service.toLowerCase().contains('emergency')),
-            orElse: () => facilities.first,
-          );
+    final facilities = CareData.emergencyFacilities;
+    final er = facilities.isEmpty ? null : facilities.first;
+    final visibleGuidance = EmergencyGuidanceLibrary.visible();
+    final categories = visibleGuidance
+        .where((item) => !item.isCpr)
+        .toList(growable: false);
+    final cpr = visibleGuidance.where((item) => item.isCpr).firstOrNull;
     return Scaffold(
       backgroundColor: EcColors.bg,
       body: Stack(
@@ -94,6 +93,16 @@ class _SosScreenState extends State<SosScreen> {
                 if (er != null) ...[
                   const SizedBox(height: 14),
                   _NearestErCard(facility: er),
+                ] else ...[
+                  const SizedBox(height: 14),
+                  EcCard(
+                    padding: const EdgeInsets.all(13),
+                    child: Text(
+                      'No published emergency facility is available right now. '
+                      'Call 911 and follow the dispatcher. ${CareData.dataLabel}.',
+                      style: EcTheme.small.copyWith(height: 1.45),
+                    ),
+                  ),
                 ],
                 EcSectionTitle(
                   eyebrow: 'Emergency guidance',
@@ -110,20 +119,21 @@ class _SosScreenState extends State<SosScreen> {
                   crossAxisSpacing: 8,
                   childAspectRatio: 2.25,
                   children: [
-                    for (final guidance in EmergencyGuidanceLibrary.categories)
+                    for (final guidance in categories)
                       _GuidanceTile(
                         guidance: guidance,
                         onTap: () => _openGuidance(context, guidance),
                       ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                _CprTile(
-                  onTap: () => _openGuidance(
-                    context,
-                    EmergencyGuidanceLibrary.cpr,
+                if (categories.isEmpty)
+                  _GuidancePendingState(),
+                if (cpr != null) ...[
+                  const SizedBox(height: 10),
+                  _CprTile(
+                    onTap: () => _openGuidance(context, cpr),
                   ),
-                ),
+                ],
                 EcSectionTitle(
                   eyebrow: 'CPR and first aid videos',
                   title: 'Watch before you need it',
@@ -139,7 +149,9 @@ class _SosScreenState extends State<SosScreen> {
                     ),
                   )
                 else if (EmergencyMediaLibrary.items.isEmpty)
-                  _VideoEmptyState()
+                  _VideoEmptyState(
+                    unavailable: EmergencyMediaLibrary.catalogueUnavailable,
+                  )
                 else
                   for (final media in EmergencyMediaLibrary.items)
                     Padding(
@@ -227,7 +239,7 @@ class _CallHero extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'One tap opens your phone dialer',
+                'One tap opens your phone dialer after confirmation',
                 style: EcTheme.tiny.copyWith(
                   color: Colors.white70,
                   fontSize: 10.5,
@@ -283,6 +295,19 @@ class _NearestErCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EcTheme.tiny.copyWith(fontSize: 9.5),
+                ),
+                Text(
+                  [
+                    CareData.dataLabel,
+                    facility.verified ? 'LGU verified' : 'Not verified',
+                    if (facility.lastVerifiedAt != null)
+                      'last verified ${_date(facility.lastVerifiedAt!)}'
+                    else
+                      'last verified not published',
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EcTheme.tiny.copyWith(fontSize: 8.5),
                 ),
               ],
             ),
@@ -418,7 +443,25 @@ class _CprTile extends StatelessWidget {
   }
 }
 
+class _GuidancePendingState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return EcCard(
+      padding: const EdgeInsets.all(14),
+      child: Text(
+        'Emergency guidance is awaiting clinical approval in this release. '
+        'Call 911 and follow the dispatcher. Do not rely on unreviewed draft text.',
+        style: EcTheme.small.copyWith(height: 1.45, color: EcColors.amber800),
+      ),
+    );
+  }
+}
+
 class _VideoEmptyState extends StatelessWidget {
+  const _VideoEmptyState({this.unavailable = false});
+
+  final bool unavailable;
+
   @override
   Widget build(BuildContext context) {
     return EcCard(
@@ -427,20 +470,31 @@ class _VideoEmptyState extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No approved offline video published yet',
+            unavailable
+                ? 'Video catalogue unavailable offline'
+                : 'No approved offline video published yet',
             style: EcTheme.smallStrong.copyWith(fontSize: 12),
           ),
           const SizedBox(height: 3),
           Text(
-            'The written guidance on this screen is bundled and works offline. '
-            'An instructional video appears here only after the City Health '
-            'Office approves its source, accuracy, and offline licence.',
+            unavailable
+                ? 'Written guidance on this screen is bundled and works offline. '
+                      'Reconnect to refresh the approved video catalogue.'
+                : 'The written guidance on this screen is bundled and works offline. '
+                      'An instructional video appears here only after the City Health '
+                      'Office approves its source, accuracy, and offline licence.',
             style: EcTheme.small.copyWith(height: 1.45),
           ),
         ],
       ),
     );
   }
+}
+
+String _date(DateTime value) {
+  final local = value.toLocal();
+  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+      '${local.day.toString().padLeft(2, '0')}';
 }
 
 class _VideoTile extends StatelessWidget {
