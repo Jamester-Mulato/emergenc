@@ -988,8 +988,7 @@ class SupabaseLguBackend implements LguBackend {
       final message = decoded is Map
           ? '${decoded['message'] ?? decoded['details'] ?? body}'
           : body;
-      if (message.toLowerCase().contains('duplicate key value') ||
-          message.toLowerCase().contains('unique constraint')) {
+      if (message.toLowerCase().contains('published_identity_idx')) {
         throw const LguException(
           'A published record with the same identity already exists. '
           'Open the existing record and update or merge it instead.',

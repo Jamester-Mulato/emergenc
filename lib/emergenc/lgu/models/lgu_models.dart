@@ -76,7 +76,9 @@ extension PublicationStatusX on PublicationStatus {
   };
 }
 
-enum ReviewAction { submit, approve, needsReview, reject, reverify }extension ReviewActionX on ReviewAction {
+enum ReviewAction { submit, approve, needsReview, reject, reverify }
+
+extension ReviewActionX on ReviewAction {
   String get code => switch (this) {
     ReviewAction.submit => 'submit',
     ReviewAction.approve => 'approve',
@@ -373,6 +375,7 @@ class LguFacility {
   }
 
   Freshness get freshness {
+    if (nextReviewAt == null && verifiedAt == null) return Freshness.unknown;
     final interval = const Duration(days: 180);
     final reviewDue = nextReviewAt ?? verifiedAt?.add(interval);
     final sourceDue = lastSourceRetrievedAt?.add(interval);
@@ -672,11 +675,17 @@ class LguProgramme {
   }
 
   Freshness get freshness {
+    if (nextReviewAt == null && verifiedAt == null) return Freshness.unknown;
     final interval = const Duration(days: 90);
     final reviewDue = nextReviewAt ?? verifiedAt?.add(interval);
     final sourceDue = lastSourceRetrievedAt?.add(interval);
     return _freshness(_earliest(reviewDue, sourceDue));
   }
+
+  bool get displayExpired =>
+      publicationStatus == PublicationStatus.published
+          ? publishedIsExpired
+          : isExpired;
 
   DateTime? get publishedDeadline {
     final value = publishedSnapshot?['application_deadline'];

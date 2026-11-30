@@ -52,11 +52,35 @@ as $$
   with base as (
     select
       f.facility_id,
-      f.facility_type,
       f.verification_status,
       f.publication_status,
-      f.latitude,
-      f.longitude,
+      coalesce(
+        case
+          when f.publication_status = 'published'
+               and f.published_snapshot is not null
+          then f.published_snapshot ->> 'facility_type'
+          else null
+        end,
+        f.facility_type
+      ) as effective_type,
+      coalesce(
+        case
+          when f.publication_status = 'published'
+               and f.published_snapshot is not null
+          then private.safe_numeric(f.published_snapshot ->> 'latitude')
+          else null
+        end,
+        f.latitude
+      ) as effective_latitude,
+      coalesce(
+        case
+          when f.publication_status = 'published'
+               and f.published_snapshot is not null
+          then private.safe_numeric(f.published_snapshot ->> 'longitude')
+          else null
+        end,
+        f.longitude
+      ) as effective_longitude,
       coalesce(
         case
           when f.publication_status = 'published'
@@ -93,13 +117,15 @@ as $$
       ) as address_match,
       (
         p_facility_type is not null
-        and b.facility_type = p_facility_type
+        and b.effective_type = p_facility_type
       ) as type_match,
       case
         when p_latitude is not null and p_longitude is not null
-             and b.latitude is not null and b.longitude is not null
+             and b.effective_latitude is not null
+             and b.effective_longitude is not null
         then private.distance_km(
-          p_latitude, p_longitude, b.latitude, b.longitude
+          p_latitude, p_longitude,
+          b.effective_latitude, b.effective_longitude
         )
         else null
       end as distance_km

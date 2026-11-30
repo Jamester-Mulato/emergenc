@@ -369,7 +369,7 @@ class _AssistanceRow extends StatelessWidget {
                         verificationPill(programme.verificationStatus),
                         publicationPill(programme.publicationStatus),
                         freshnessPill(programme.freshness),
-                        if (programme.isExpired)
+                        if (programme.displayExpired)
                           const EcPill(
                             label: 'Expired deadline',
                             color: EcColors.sos,
@@ -458,7 +458,7 @@ class _AssistanceOverlay extends StatelessWidget {
                                 color: EcColors.amber800,
                                 soft: EcColors.amberSoft,
                               ),
-                            if (programme.isExpired)
+                            if (programme.displayExpired)
                               const EcPill(
                                 label: 'Expired deadline',
                                 color: EcColors.sos,
@@ -821,7 +821,7 @@ class _AssistanceOverlay extends StatelessWidget {
               height: 40,
               expanded: false,
               fontSize: 11.5,
-              onPressed: controller.busy || programme.isExpired
+              onPressed: controller.busy || programme.displayExpired
                   ? null
                   : () async {
                       try {
@@ -1029,6 +1029,7 @@ class _AssistanceOverlay extends StatelessWidget {
           context,
           recordLabel: 'assistance programme',
           matches: matches,
+          editMode: true,
         );
         if (choice == null || choice.decision == DuplicateDecision.cancel) {
           return;

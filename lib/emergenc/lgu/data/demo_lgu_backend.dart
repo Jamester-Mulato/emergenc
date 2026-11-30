@@ -340,22 +340,25 @@ class DemoLguBackend implements LguBackend {
       }
       final candidateName = _effectiveFacilityName(candidate);
       final candidateAddress = _effectiveFacilityAddress(candidate);
+      final candidateType = _effectiveFacilityType(candidate);
+      final candidateLat = _effectiveFacilityLatitude(candidate);
+      final candidateLng = _effectiveFacilityLongitude(candidate);
       var score = _similarity(name, _normalize(candidateName));
       final addressMatch =
           address.isNotEmpty && address == _normalizeAddress(candidateAddress);
-      final typeMatch = candidate.facilityType == facility.facilityType;
+      final typeMatch = candidateType == facility.facilityType;
       if (addressMatch && typeMatch) {
         score = max(score, 0.85);
       }
       if (facility.latitude != null &&
           facility.longitude != null &&
-          candidate.latitude != null &&
-          candidate.longitude != null &&
+          candidateLat != null &&
+          candidateLng != null &&
           _distanceKm(
                 facility.latitude!,
                 facility.longitude!,
-                candidate.latitude!,
-                candidate.longitude!,
+                candidateLat,
+                candidateLng,
               ) <=
               0.15) {
         score = max(score, 0.90);
@@ -497,6 +500,8 @@ class DemoLguBackend implements LguBackend {
         ),
       ],
       lastUpdatedAt: DateTime.now(),
+      lastSourceRetrievedAt:
+          _latestSourceDate(sources) ?? target.lastSourceRetrievedAt,
     );
     final targetChanged = _facilityMaterialSignature(target) !=
         _facilityMaterialSignature(mergedTarget);
@@ -607,6 +612,8 @@ class DemoLguBackend implements LguBackend {
         ),
       ],
       lastUpdatedAt: DateTime.now(),
+      lastSourceRetrievedAt:
+          _latestSourceDate(sources) ?? target.lastSourceRetrievedAt,
     );
     final targetChanged = _programmeMaterialSignature(target) !=
         _programmeMaterialSignature(mergedTarget);
@@ -1796,6 +1803,31 @@ class DemoLguBackend implements LguBackend {
       facility.publicationStatus == PublicationStatus.published
           ? '${facility.publishedSnapshot?['address'] ?? facility.address}'
           : facility.address;
+
+  String _effectiveFacilityType(LguFacility facility) =>
+      facility.publicationStatus == PublicationStatus.published
+          ? '${facility.publishedSnapshot?['facility_type'] ?? facility.facilityType}'
+          : facility.facilityType;
+
+  double? _effectiveFacilityLatitude(LguFacility facility) {
+    if (facility.publicationStatus != PublicationStatus.published) {
+      return facility.latitude;
+    }
+    final value = facility.publishedSnapshot?['latitude'];
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return facility.latitude;
+  }
+
+  double? _effectiveFacilityLongitude(LguFacility facility) {
+    if (facility.publicationStatus != PublicationStatus.published) {
+      return facility.longitude;
+    }
+    final value = facility.publishedSnapshot?['longitude'];
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return facility.longitude;
+  }
 
   String _effectiveProgrammeName(LguProgramme programme) =>
       programme.publicationStatus == PublicationStatus.published

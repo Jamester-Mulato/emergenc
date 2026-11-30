@@ -377,6 +377,21 @@ void main() {
     expect(overdue.freshness, Freshness.overdue);
     expect(oldSources.freshness, Freshness.overdue);
 
+    final discovered = LguFacility(
+      id: 'd',
+      officialName: 'Discovered',
+      lastSourceRetrievedAt: DateTime.now(),
+    );
+    final discoveredOld = LguFacility(
+      id: 'd2',
+      officialName: 'Discovered old',
+      lastSourceRetrievedAt: DateTime.now().subtract(
+        const Duration(days: 400),
+      ),
+    );
+    expect(discovered.freshness, Freshness.unknown);
+    expect(discoveredOld.freshness, Freshness.unknown);
+
     final expired = LguProgramme(
       id: 'p',
       programName: 'Expired snapshot',

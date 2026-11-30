@@ -20,9 +20,11 @@ Future<DuplicateChoice?> showDuplicateDialog(
   BuildContext context, {
   required String recordLabel,
   required List<DuplicateMatch> matches,
+  bool editMode = false,
 }) {
   return showDialog<DuplicateChoice>(
     context: context,
+    barrierDismissible: false,
     builder: (context) => AlertDialog(
       title: Text('Possible duplicate $recordLabel'),
       content: SizedBox(
@@ -86,14 +88,15 @@ Future<DuplicateChoice?> showDuplicateDialog(
                             label: const Text('Open existing'),
                           ),
                           const SizedBox(width: 6),
-                          TextButton.icon(
-                            onPressed: () => Navigator.pop(
-                              context,
-                              DuplicateChoice(DuplicateDecision.merge, match),
+                          if (!editMode)
+                            TextButton.icon(
+                              onPressed: () => Navigator.pop(
+                                context,
+                                DuplicateChoice(DuplicateDecision.merge, match),
+                              ),
+                              icon: const Icon(Icons.merge_rounded, size: 15),
+                              label: const Text('Save and merge'),
                             ),
-                            icon: const Icon(Icons.merge_rounded, size: 15),
-                            label: const Text('Save and merge'),
-                          ),
                         ],
                       ),
                     ],
@@ -102,9 +105,12 @@ Future<DuplicateChoice?> showDuplicateDialog(
               ),
             const SizedBox(height: 4),
             Text(
-              '“Save and merge” saves the new artifact first, then copies its '
-              'non-empty fields and sources into the existing record. The source '
-              'record is withdrawn, not deleted.',
+              editMode
+                  ? 'You are editing an existing record. Open the other record, '
+                        'or save these changes to the record you are editing.'
+                  : '“Save and merge” saves the new artifact first, then copies its '
+                        'non-empty fields and sources into the existing record. The '
+                        'source record is withdrawn, not deleted.',
               style: EcTheme.tiny.copyWith(fontSize: 9.5, height: 1.4),
             ),
           ],
@@ -123,7 +129,9 @@ Future<DuplicateChoice?> showDuplicateDialog(
             context,
             const DuplicateChoice(DuplicateDecision.saveAnyway),
           ),
-          child: const Text('Save as separate record'),
+          child: Text(
+            editMode ? 'Save changes to this record' : 'Save as separate record',
+          ),
         ),
       ],
     ),
@@ -147,20 +155,6 @@ int sourceReliabilityRank(String type) => switch (type) {
   'credible_third_party' => 5,
   _ => 6,
 };
-
-Color sourceReliabilityColor(String type) =>
-    sourceReliabilityRank(type) <= 2
-        ? EcColors.emerald700
-        : sourceReliabilityRank(type) <= 4
-            ? EcColors.blue800
-            : EcColors.amber800;
-
-Color sourceReliabilitySoft(String type) =>
-    sourceReliabilityRank(type) <= 2
-        ? EcColors.mint
-        : sourceReliabilityRank(type) <= 4
-            ? EcColors.blueSoft
-            : EcColors.amberSoft;
 
 Widget freshnessPill(Freshness freshness) => EcPill(
   label: freshness.label,

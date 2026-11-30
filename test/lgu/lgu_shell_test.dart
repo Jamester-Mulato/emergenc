@@ -108,11 +108,15 @@ void main() {
     await tester.tap(find.text('Edit & save').last);
     await tester.pumpAndSettle();
     expect(find.text('Save facility'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    await tester.ensureVisible(find.text('Save facility'));
+    await tester.tap(find.text('Save facility'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Close').first);
-    await tester.pumpAndSettle();
+    expect(
+      controller.facilities.any((facility) => facility.sourceConflicts.isNotEmpty),
+      isTrue,
+      reason: 'Edit & save keeps discovery conflicts',
+    );
   });
 
   testWidgets('Assistance overlay shows sources and review actions', (

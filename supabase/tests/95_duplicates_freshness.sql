@@ -14,12 +14,15 @@ declare
   v_public_future uuid := '9000000b-0000-4000-8000-00000000000b';
   v_public_past uuid := '9000000c-0000-4000-8000-00000000000c';
   v_operator uuid := '9000000d-0000-4000-8000-00000000000d';
+  v_merge_target uuid := '9000000e-0000-4000-8000-00000000000e';
+  v_merge_source uuid := '9000000f-0000-4000-8000-00000000000f';
   v_count integer;
   v_score double precision;
   v_status text;
   v_duplicate uuid;
   v_state text;
   v_requires boolean;
+  v_source_date date;
 begin
   insert into auth.users (id, email)
   values (v_admin, 'dedupe-admin@emergenc.local');
@@ -33,25 +36,6 @@ begin
       private.normalize_address('Street'),
     'address normalization keeps domain words'
   );
-
-  perform tests.set_user(v_operator);
-  set local role authenticated;
-  select count(*) into v_count
-  from public.find_facility_duplicates(
-    'Cabadbaran Health Centre', 'Dedupe Street, Cabadbaran City',
-    9.1201, 125.5301, null, 'city_health_office'
-  );
-  reset role;
-  perform tests.assert_eq(v_count, 0, 'operator cannot list duplicate candidates');
-  perform tests.assert_true(
-    not has_function_privilege(
-      'anon',
-      'public.find_facility_duplicates(text,text,double precision,double precision,uuid,text)',
-      'EXECUTE'
-    ),
-    'anon cannot execute the duplicate finder'
-  );
-  perform tests.set_user(v_admin);
 
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
@@ -71,6 +55,25 @@ begin
   values
     (v_operator, 'Dedupe Operator', 'dedupe-operator@emergenc.local',
      'facility_operator', v_a);
+
+  perform tests.set_user(v_operator);
+  set local role authenticated;
+  select count(*) into v_count
+  from public.find_facility_duplicates(
+    'Cabadbaran Health Centre', 'Dedupe Street, Cabadbaran City',
+    9.1201, 125.5301, null, 'city_health_office'
+  );
+  reset role;
+  perform tests.assert_eq(v_count, 0, 'operator cannot list duplicate candidates');
+  perform tests.assert_true(
+    not has_function_privilege(
+      'anon',
+      'public.find_facility_duplicates(text,text,double precision,double precision,uuid,text)',
+      'EXECUTE'
+    ),
+    'anon cannot execute the duplicate finder'
+  );
+  perform tests.set_user(v_admin);
 
   select count(*) into v_count
   from public.find_facility_duplicates(
@@ -147,6 +150,29 @@ begin
   where record_id = v_a and record_type = 'facility'
     and remarks = 'Merged duplicate facility.';
   perform tests.assert_eq(v_count, 1, 'merge writes target history');
+
+  -- last_source_retrieved_at follows the newest source.
+  insert into public.sources
+    (related_record_id, record_type, source_title, source_url,
+     source_type, retrieval_date)
+  values
+    (v_c, 'facility', 'Old source', 'https://example.org/old',
+     'government_agency_website', date '2020-01-01'),
+    (v_c, 'facility', 'New source', 'https://example.org/new',
+     'government_agency_website', date '2024-01-01');
+
+  select last_source_retrieved_at::date into v_source_date
+  from public.facilities where facility_id = v_c;
+  perform tests.assert_eq(v_source_date, date '2024-01-01',
+    'newest source drives last retrieval');
+
+  delete from public.sources
+  where related_record_id = v_c and source_title = 'New source';
+
+  select last_source_retrieved_at::date into v_source_date
+  from public.facilities where facility_id = v_c;
+  perform tests.assert_eq(v_source_date, date '2020-01-01',
+    'deleting the newest source recomputes last retrieval');
 
   -- Exact published identity is blocked by a unique index.
   insert into public.facilities
@@ -262,6 +288,52 @@ begin
   from public.sources
   where related_record_id = v_prog_a and record_type = 'assistance';
   perform tests.assert_eq(v_count, 2, 'programme merge copies sources');
+
+  perform tests.set_user(v_operator);
+  set local role authenticated;
+  select count(*) into v_count
+  from public.find_programme_duplicates('Medical Help Programme', 'DSWD', null);
+  reset role;
+  perform tests.assert_eq(
+    v_count, 0, 'operator cannot list programme duplicate candidates'
+  );
+  perform tests.set_user(v_admin);
+
+  -- Merging a material field into a published target demotes the target.
+  insert into public.facilities
+    (facility_id, official_name, facility_type, ownership, address,
+     latitude, longitude, facility_description)
+  values
+    (v_merge_target, 'Merge Target Hospital', 'hospital', 'city_government',
+     'Merge Target Address', 9.6, 126.0, ''),
+    (v_merge_source, 'Merge Source Hospital', 'hospital', 'city_government',
+     'Merge Source Address', 9.6001, 126.0001, 'Merged description.');
+
+  insert into public.sources
+    (related_record_id, record_type, source_title, source_url, source_type)
+  values
+    (v_merge_target, 'facility', 'Merge target source',
+     'https://example.org/merge-target', 'government_agency_website'),
+    (v_merge_source, 'facility', 'Merge source source',
+     'https://example.org/merge-source', 'government_agency_website');
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.review_facility(v_merge_target, 'submit');
+  perform public.review_facility(v_merge_target, 'approve');
+  perform public.publish_facility(v_merge_target);
+  perform public.merge_facility(v_merge_source, v_merge_target);
+  reset role;
+
+  select facility_description, verification_status, requires_reverification
+  into v_state, v_status, v_requires
+  from public.facilities where facility_id = v_merge_target;
+  perform tests.assert_eq(v_state, 'Merged description.',
+    'merge copies the empty target field');
+  perform tests.assert_eq(v_status, 'pending_verification',
+    'merge demotes a published target');
+  perform tests.assert_eq(v_requires, true,
+    'merge requires target re-verification');
 
   -- Freshness buckets.
   perform tests.assert_eq(

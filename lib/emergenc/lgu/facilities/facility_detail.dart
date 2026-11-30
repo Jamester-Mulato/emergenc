@@ -638,6 +638,7 @@ class FacilityDetailPanel extends StatelessWidget {
           context,
           recordLabel: 'facility',
           matches: matches,
+          editMode: true,
         );
         if (choice == null || choice.decision == DuplicateDecision.cancel) {
           return;
