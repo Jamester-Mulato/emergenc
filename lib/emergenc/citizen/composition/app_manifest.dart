@@ -8,6 +8,7 @@ import '../../data/repository.dart';
 import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
 import '../../widgets/ec_kit.dart';
+import '../../widgets/ec_widgets.dart' show showCall911Dialog;
 
 /// A typed, versioned composition document authored by the LGU.
 ///
@@ -248,7 +249,7 @@ class ManifestExtras extends StatelessWidget {
         );
       case 'call_911':
         return EcPressable(
-          onTap: () => showCall911(context),
+          onTap: () => showCall911Dialog(context),
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -277,30 +278,5 @@ class ManifestExtras extends StatelessWidget {
         // already present on this screen; rendering them here would duplicate.
         return null;
     }
-  }
-
-  void showCall911(BuildContext context) {
-    // The manifest may add a call shortcut, never a request form.
-    EcHaptics.tap();
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Call 911?'),
-        content: const Text(
-          'This opens your phone dialer. EmergenC does not receive the call, '
-          'dispatch a responder, or track a response.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Open dialer'),
-          ),
-        ],
-      ),
-    );
   }
 }
