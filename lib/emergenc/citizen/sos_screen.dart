@@ -1,22 +1,21 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
-import '../state/ec_app_state.dart';
 import '../theme/ec_colors.dart';
 import '../theme/ec_theme.dart';
 import '../theme/ec_tokens.dart';
 import '../widgets/ec_kit.dart';
-import '../widgets/ec_widgets.dart' show ecSnack, showCall911Dialog;
+import '../widgets/ec_section_title.dart';
+import '../widgets/ec_widgets.dart' show showCall911Dialog, EcCard;
 import 'care/care_data.dart';
 import 'care/care_models.dart';
 import 'care/care_route_screen.dart';
-import 'directory_screen.dart';
-import 'facility_screen.dart';
+import 'sos/emergency_content.dart';
+import 'sos/emergency_guidance_screen.dart';
+import 'sos/emergency_media.dart';
+import 'sos/emergency_video_player.dart';
 
-/// The dedicated emergency surface: one-tap 911, the nearest published ER and
-/// verified contacts. It is a set of contact shortcuts, not a request form.
-/// EmergenC does not receive the call, dispatch anyone, or track a response.
+/// SOS 911: a direct emergency-call action plus offline safety guidance.
+/// It is not a report form, dispatch channel, or case tracker.
 class SosScreen extends StatefulWidget {
   const SosScreen({super.key});
 
@@ -24,34 +23,27 @@ class SosScreen extends StatefulWidget {
   State<SosScreen> createState() => _SosScreenState();
 }
 
-class _SosScreenState extends State<SosScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 4),
-  );
-
+class _SosScreenState extends State<SosScreen> {
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _sweep.stop();
-      _sweep.value = .2;
-    } else if (!_sweep.isAnimating) {
-      _sweep.repeat();
+  void initState() {
+    super.initState();
+    if (!EmergencyMediaLibrary.loaded) {
+      EmergencyMediaLibrary.load().then((_) {
+        if (mounted) setState(() {});
+      });
     }
   }
 
   @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final state = EcScope.of(context);
-    final er = CareData.facilities.first;
+    final facilities = CareData.facilities;
+    final er = facilities.isEmpty
+        ? null
+        : facilities.firstWhere(
+            (facility) => facility.services
+                .any((service) => service.toLowerCase().contains('emergency')),
+            orElse: () => facilities.first,
+          );
     return Scaffold(
       backgroundColor: EcColors.bg,
       body: Stack(
@@ -60,7 +52,7 @@ class _SosScreenState extends State<SosScreen>
           SafeArea(
             child: ListView(
               primary: false,
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 34),
               children: [
                 Row(
                   children: [
@@ -70,200 +62,99 @@ class _SosScreenState extends State<SosScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Emergency SOS',
+                      'SOS 911',
                       style: EcTheme.h3.copyWith(fontSize: 16),
                     ),
                     const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: EcColors.sosSoft,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        'SAMPLE',
-                        style: EcTheme.tiny.copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w800,
-                          color: EcColors.sos,
-                        ),
-                      ),
+                    EcPill(
+                      label: 'OFFLINE GUIDANCE',
+                      color: EcColors.emerald700,
+                      soft: EcColors.mint,
+                      fontSize: 9.5,
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                _CallHero(onTap: () => showCall911Dialog(context)),
                 const SizedBox(height: 14),
                 Container(
-                  height: 250,
-                  clipBehavior: Clip.antiAlias,
+                  padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF2A0705), Color(0xFF6B1410)],
-                    ),
-                    borderRadius: BorderRadius.circular(EcRadius.xl),
-                    boxShadow: EcShadows.sosGlow,
+                    color: EcColors.mint,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: EcColors.border),
                   ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      AnimatedBuilder(
-                        animation: _sweep,
-                        builder: (context, _) => CustomPaint(
-                          painter: _SosRadarPainter(sweep: _sweep.value),
-                          child: const SizedBox.expand(),
-                        ),
-                      ),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _PulseButton(onTap: () => showCall911Dialog(context)),
-                          const SizedBox(height: 12),
-                          Text(
-                            'CALL 911',
-                            style: EcTheme.h3.copyWith(
-                              fontSize: 18,
-                              color: Colors.white,
-                              letterSpacing: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Connects you to emergency dispatch',
-                            style: EcTheme.tiny.copyWith(
-                              fontSize: 10.5,
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Positioned(
-                        left: 12,
-                        top: 12,
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.my_location_rounded,
-                              size: 12,
-                              color: EcColors.lime,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'POBLACION 9 · SAMPLE',
-                              style: EcTheme.tiny.copyWith(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                color: EcColors.lime,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'Call 911 first. EmergenC does not receive the call, dispatch '
+                    'anyone, or track a response. Written guidance below works '
+                    'without internet.',
+                    style: EcTheme.tiny.copyWith(fontSize: 10, height: 1.45),
                   ),
                 ),
+                if (er != null) ...[
+                  const SizedBox(height: 14),
+                  _NearestErCard(facility: er),
+                ],
+                EcSectionTitle(
+                  eyebrow: 'Emergency guidance',
+                  title: 'What to do while help is coming',
+                  subtitle:
+                      'Ten emergencies and CPR. Each page has warning signs, '
+                      'actions, what not to do, and what to tell responders.',
+                ),
+                GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 2.25,
+                  children: [
+                    for (final guidance in EmergencyGuidanceLibrary.categories)
+                      _GuidanceTile(
+                        guidance: guidance,
+                        onTap: () => _openGuidance(context, guidance),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _CprTile(
+                  onTap: () => _openGuidance(
+                    context,
+                    EmergencyGuidanceLibrary.cpr,
+                  ),
+                ),
+                EcSectionTitle(
+                  eyebrow: 'CPR and first aid videos',
+                  title: 'Watch before you need it',
+                  subtitle:
+                      'Only verified, licensed videos are shown. Approved videos '
+                      'can be kept on the device for offline playback.',
+                ),
+                if (!EmergencyMediaLibrary.loaded)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                else if (EmergencyMediaLibrary.items.isEmpty)
+                  _VideoEmptyState()
+                else
+                  for (final media in EmergencyMediaLibrary.items)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _VideoTile(media: media),
+                    ),
                 const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: EcSheenButton(
-                    label: 'Call 911',
-                    icon: Icons.call_rounded,
-                    height: 48,
-                    onPressed: () => showCall911Dialog(context),
+                EcCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Text(
+                    'Educational only. Video and written guidance do not replace '
+                    'practical first-aid training. Follow the instructions of '
+                    'emergency responders.',
+                    style: EcTheme.tiny.copyWith(fontSize: 9.5, height: 1.45),
                   ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: EcSheenButton(
-                    label: 'Open all verified contacts',
-                    icon: Icons.contact_phone_rounded,
-                    tone: EcButtonTone.ghost,
-                    height: 46,
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const DirectoryScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Nearest published ER',
-                  style: EcTheme.h3.copyWith(fontSize: 16),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Distance and ETA appear once a road route is calculated.',
-                  style: EcTheme.tiny.copyWith(fontSize: 10),
-                ),
-                const SizedBox(height: 8),
-                _NearestErCard(
-                  facility: er,
-                  onOpen: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => CareFacilityScreen(facility: er),
-                    ),
-                  ),
-                  onRoute: () {
-                    state.selectFacility(er.id);
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CareRouteScreen(facility: er),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Emergency contacts',
-                  style: EcTheme.h3.copyWith(fontSize: 16),
-                ),
-                const SizedBox(height: 8),
-                _ContactRow(
-                  label: '911',
-                  detail: 'National emergency line',
-                  color: EcColors.sos,
-                  soft: EcColors.sosSoft,
-                  icon: Icons.emergency_rounded,
-                  onTap: () => showCall911Dialog(context),
-                ),
-                const SizedBox(height: 8),
-                _ContactRow(
-                  label: 'City Health Office / EMS',
-                  detail: 'Ambulance desk · sample',
-                  color: EcColors.emerald700,
-                  soft: EcColors.mint,
-                  icon: Icons.emergency_share_rounded,
-                  onTap: () => ecSnack(context, 'Calling EMS desk (sample).'),
-                ),
-                const SizedBox(height: 8),
-                _ContactRow(
-                  label: 'Ana Cruz',
-                  detail: 'Trusted contact · sample',
-                  color: EcColors.blue800,
-                  soft: EcColors.blueSoft,
-                  icon: Icons.person_rounded,
-                  onTap: () => ecSnack(context, 'Calling Ana Cruz (sample).'),
-                ),
-                const SizedBox(height: 12),
-                TextButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const DirectoryScreen(),
-                    ),
-                  ),
-                  icon: const Icon(Icons.local_hospital_rounded, size: 16),
-                  label: const Text('Open all hospitals and hotlines'),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '911 is the first line. This screen is a design sample and does '
-                  'not dispatch anyone.',
-                  style: EcTheme.tiny.copyWith(fontSize: 10.5),
                 ),
               ],
             ),
@@ -272,179 +163,137 @@ class _SosScreenState extends State<SosScreen>
       ),
     );
   }
+
+  void _openGuidance(BuildContext context, EmergencyGuidance guidance) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EmergencyGuidanceScreen(guidance: guidance),
+      ),
+    );
+  }
 }
 
-class _PulseButton extends StatefulWidget {
-  const _PulseButton({required this.onTap});
+class _CallHero extends StatelessWidget {
+  const _CallHero({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  State<_PulseButton> createState() => _PulseButtonState();
-}
-
-class _PulseButtonState extends State<_PulseButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pulse.stop();
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return EcPressable(
-      onTap: widget.onTap,
-      child: AnimatedBuilder(
-        animation: _pulse,
-        builder: (context, _) {
-          final t = Curves.easeInOut.transform(_pulse.value);
-          return Container(
-            width: 92,
-            height: 92,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: .10 + .06 * t),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: .35),
-                width: 2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: EcColors.sos.withValues(alpha: .35 + .2 * t),
-                  blurRadius: 30 + 10 * t,
-                  spreadRadius: 4 * t,
-                ),
-              ],
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(EcRadius.xl),
+        child: Container(
+          height: 188,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF2A0705), Color(0xFF6B1410)],
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.call_rounded, size: 30, color: Colors.white),
-                const SizedBox(height: 3),
-                Text(
-                  'SOS',
-                  style: EcTheme.tiny.copyWith(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 1.2,
+            borderRadius: BorderRadius.circular(EcRadius.xl),
+            boxShadow: EcShadows.sosGlow,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 86,
+                height: 86,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .10),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .22),
+                    width: 1.5,
                   ),
                 ),
-              ],
-            ),
-          );
-        },
+                child: const Icon(
+                  Icons.phone_in_talk_rounded,
+                  size: 38,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'CALL 911',
+                style: EcTheme.h2.copyWith(
+                  color: Colors.white,
+                  fontSize: 24,
+                  letterSpacing: 1.6,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'One tap opens your phone dialer',
+                style: EcTheme.tiny.copyWith(
+                  color: Colors.white70,
+                  fontSize: 10.5,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
 class _NearestErCard extends StatelessWidget {
-  const _NearestErCard({
-    required this.facility,
-    required this.onOpen,
-    required this.onRoute,
-  });
+  const _NearestErCard({required this.facility});
 
   final CareFacility facility;
-  final VoidCallback onOpen;
-  final VoidCallback onRoute;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(EcRadius.md),
-        border: Border.all(color: EcColors.hairline),
-        boxShadow: EcShadows.soft,
-      ),
-      child: Column(
+    return EcCard(
+      padding: const EdgeInsets.all(13),
+      child: Row(
         children: [
-          EcPressable(
-            onTap: onOpen,
-            child: Row(
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: EcColors.sosSoft,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.local_hospital_rounded,
+              size: 19,
+              color: EcColors.sos,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: EcColors.mint,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: const Icon(
-                    Icons.local_hospital_rounded,
-                    size: 18,
-                    color: EcColors.emerald700,
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        facility.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: EcTheme.smallStrong.copyWith(fontSize: 10.5),
-                      ),
-                      Text(
-                        '${facility.address} · ${facility.distanceLabel}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: EcTheme.tiny.copyWith(fontSize: 10.5),
-                      ),
-                    ],
-                  ),
+                Text(
+                  'Nearest published emergency facility',
+                  style: EcTheme.tiny.copyWith(fontSize: 9),
                 ),
                 Text(
-                  facility.distanceLabel,
-                  style: EcTheme.number.copyWith(
-                    fontSize: 11,
-                    color: EcColors.emerald700,
-                  ),
+                  facility.name,
+                  style: EcTheme.smallStrong.copyWith(fontSize: 12),
+                ),
+                Text(
+                  '${facility.address} · ${facility.distanceLabel}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EcTheme.tiny.copyWith(fontSize: 9.5),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 9),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniAction(
-                  label: 'Call ER',
-                  icon: Icons.call_rounded,
-                  onTap: () => showCall911Dialog(context),
-                ),
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CareRouteScreen(facility: facility),
               ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: _MiniAction(
-                  label: 'Route',
-                  icon: Icons.alt_route_rounded,
-                  primary: true,
-                  onTap: onRoute,
-                ),
-              ),
-            ],
+            ),
+            child: const Text('Route'),
           ),
         ],
       ),
@@ -452,169 +301,200 @@ class _NearestErCard extends StatelessWidget {
   }
 }
 
-class _ContactRow extends StatelessWidget {
-  const _ContactRow({
-    required this.label,
-    required this.detail,
-    required this.color,
-    required this.soft,
-    required this.icon,
-    required this.onTap,
-  });
+class _GuidanceTile extends StatelessWidget {
+  const _GuidanceTile({required this.guidance, required this.onTap});
 
-  final String label;
-  final String detail;
-  final Color color;
-  final Color soft;
-  final IconData icon;
+  final EmergencyGuidance guidance;
   final VoidCallback onTap;
-
-  @override
-  Widget build(context) {
-    return EcPressable(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: EcColors.hairline),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: soft,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(icon, size: 15, color: color),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: EcTheme.smallStrong.copyWith(fontSize: 10.5),
-                  ),
-                  Text(detail, style: EcTheme.tiny.copyWith(fontSize: 10.5)),
-                ],
-              ),
-            ),
-            Icon(Icons.call_rounded, size: 15, color: color),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniAction extends StatelessWidget {
-  const _MiniAction({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-    this.primary = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool primary;
 
   @override
   Widget build(BuildContext context) {
-    return EcPressable(
-      onTap: onTap,
-      child: Container(
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: primary ? EcColors.emerald700 : EcColors.bg,
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(
-            color: primary ? EcColors.emerald700 : EcColors.border,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          padding: const EdgeInsets.all(11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: EcColors.hairline),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 13,
-              color: primary ? Colors.white : EcColors.inkSoft,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: EcTheme.tiny.copyWith(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: primary ? Colors.white : EcColors.inkSoft,
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: guidance.soft,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(guidance.icon, size: 17, color: guidance.color),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  guidance.shortTitle,
+                  maxLines: 2,
+                  style: EcTheme.smallStrong.copyWith(fontSize: 11),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 15,
+                color: EcColors.mutedSoft,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _SosRadarPainter extends CustomPainter {
-  const _SosRadarPainter({required this.sweep});
+class _CprTile extends StatelessWidget {
+  const _CprTile({required this.onTap});
 
-  final double sweep;
+  final VoidCallback onTap;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = math.min(size.width, size.height) * .44;
-    for (var i = 1; i <= 4; i++) {
-      canvas.drawCircle(
-        center,
-        radius * i / 4,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = Colors.white.withValues(alpha: .10),
-      );
-    }
-    canvas.drawLine(
-      Offset(center.dx - radius, center.dy),
-      Offset(center.dx + radius, center.dy),
-      Paint()
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: .07),
-    );
-    canvas.drawLine(
-      Offset(center.dx, center.dy - radius),
-      Offset(center.dx, center.dy + radius),
-      Paint()
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: .07),
-    );
-    final angle = sweep * math.pi * 2;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      angle - .55,
-      1.1,
-      true,
-      Paint()
-        ..shader = SweepGradient(
-          startAngle: angle - .55,
-          endAngle: angle + .55,
-          colors: [
-            Colors.white.withValues(alpha: 0),
-            Colors.white.withValues(alpha: .16),
-          ],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFF2A0705),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(
+                  Icons.favorite_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'CPR — adult, child and infant',
+                      style: EcTheme.smallStrong.copyWith(
+                        fontSize: 13,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'Compressions, breaths, AED, and when to continue',
+                      style: EcTheme.tiny.copyWith(
+                        fontSize: 9.5,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+                color: Colors.white70,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
+}
+
+class _VideoEmptyState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return EcCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'No approved offline video published yet',
+            style: EcTheme.smallStrong.copyWith(fontSize: 12),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'The written guidance on this screen is bundled and works offline. '
+            'An instructional video appears here only after the City Health '
+            'Office approves its source, accuracy, and offline licence.',
+            style: EcTheme.small.copyWith(height: 1.45),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoTile extends StatelessWidget {
+  const _VideoTile({required this.media});
+
+  final EmergencyMedia media;
 
   @override
-  bool shouldRepaint(covariant _SosRadarPainter oldDelegate) =>
-      oldDelegate.sweep != sweep;
+  Widget build(BuildContext context) {
+    return EcCard(
+      padding: const EdgeInsets.all(12),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EmergencyVideoPlayer(media: media),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: EcColors.blueSoft,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(
+              Icons.play_circle_outline_rounded,
+              color: EcColors.blue800,
+              size: 21,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  media.title,
+                  style: EcTheme.smallStrong.copyWith(fontSize: 12),
+                ),
+                Text(
+                  '${media.organization} · ${media.duration}',
+                  style: EcTheme.tiny.copyWith(fontSize: 9.5),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 17,
+            color: EcColors.mutedSoft,
+          ),
+        ],
+      ),
+    );
+  }
 }

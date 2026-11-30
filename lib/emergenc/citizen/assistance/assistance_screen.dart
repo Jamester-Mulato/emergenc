@@ -637,7 +637,8 @@ class _ProgrammeSheet extends StatelessWidget {
                 ),
                 child: Text(
                   'Apply through the agency using its own process. EmergenC does '
-                  'not submit the application and cannot see its status. '
+                  'not submit the application and cannot see its status. A '
+                  'published programme does not guarantee approval. '
                   '${programme.isStale ? 'This record is old; confirm details with the agency first.' : ''}',
                   style: EcTheme.tiny.copyWith(fontSize: 9.5, height: 1.45),
                 ),

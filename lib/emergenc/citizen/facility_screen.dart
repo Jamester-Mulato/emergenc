@@ -538,6 +538,16 @@ class _VerificationCard extends StatelessWidget {
                       : 'This listing has no verified map pin yet.',
                   style: EcTheme.tiny.copyWith(fontSize: 11, height: 1.4),
                 ),
+                const SizedBox(height: 3),
+                Text(
+                  'Published information does not guarantee admission, treatment, '
+                  'or service availability. Call the facility before travelling.',
+                  style: EcTheme.tiny.copyWith(
+                    fontSize: 9.5,
+                    height: 1.4,
+                    color: EcColors.amber800,
+                  ),
+                ),
               ],
             ),
           ),
