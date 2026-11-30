@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — Redesign Studio</title>
+<meta name="description" content="An interactive whole-app redesign of EmergenC: the citizen app and the LGU console, assembled by a virtual cursor.">
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<div class="studio" id="studio">
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="Back to the prototype index">
+      <img src="../assets/brand/emergenc_app_icon.svg" alt="">
+      <span><strong>EmergenC</strong><small>Redesign studio</small></span>
+    </a>
+
+    <div class="seg" role="tablist" aria-label="Surface">
+      <button type="button" role="tab" data-mode="both" class="is-active" aria-selected="true">Both</button>
+      <button type="button" role="tab" data-mode="citizen" aria-selected="false">Citizen</button>
+      <button type="button" role="tab" data-mode="lgu" aria-selected="false">LGU</button>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" class="btn btn-quiet" data-action="gallery">
+        <span class="material-icons" aria-hidden="true">grid_view</span>
+        <span class="top-action-label">All screens</span>
+      </button>
+      <button type="button" class="btn btn-primary" data-action="play">
+        <span class="material-icons" data-play-icon aria-hidden="true">play_arrow</span>
+        <span data-play-label>Play the story</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="stage-copy" aria-labelledby="stage-title">
+      <div class="eyebrow">Civic Calm 2.0 · whole-app redesign</div>
+      <h1 id="stage-title">One record.<br><span>Two calm surfaces.</span></h1>
+      <p class="lede">The citizen app and the LGU console, rebuilt around one verified source of truth. Watch the interface assemble itself, or take over and explore every screen.</p>
+
+      <div class="story-caption" data-story-caption>Ready when you are.</div>
+      <div class="story-progress" aria-hidden="true"><span data-story-progress></span></div>
+
+      <div class="stage-notes">
+        <div><span class="material-icons" aria-hidden="true">touch_app</span><b>Direct manipulation</b><small>Grab, drag, interrupt</small></div>
+        <div><span class="material-icons" aria-hidden="true">water_drop</span><b>Materials</b><small>Depth without noise</small></div>
+        <div><span class="material-icons" aria-hidden="true">accessibility_new</span><b>Reduced motion</b><small>Respects your setting</small></div>
+      </div>
+
+      <div class="stage-hint">
+        <span class="material-icons" aria-hidden="true">ads_click</span>
+        <span>Click anywhere to take control. The cursor will stop.</span>
+      </div>
+    </section>
+
+    <section class="devices" data-devices aria-label="EmergenC screens">
+      <div class="device-glow" aria-hidden="true"></div>
+
+      <div class="browser-shell" data-surface="lgu">
+        <div class="browser-chrome" aria-hidden="true">
+          <span class="traffic red"></span><span class="traffic amber"></span><span class="traffic green"></span>
+          <span class="browser-address"><span class="material-icons">lock</span> admin.emergenc.ph</span>
+          <span class="browser-menu"><span class="material-icons">more_horiz</span></span>
+        </div>
+        <div class="browser-body" data-lgu></div>
+      </div>
+
+      <div class="phone-shell" data-surface="citizen">
+        <div class="phone-bezel">
+          <div class="phone-screen" data-citizen></div>
+        </div>
+        <span class="phone-button left" aria-hidden="true"></span>
+        <span class="phone-button right" aria-hidden="true"></span>
+      </div>
+
+      <button type="button" class="floating-card float-care" data-float="care" data-action="float-care" aria-label="Arrange the citizen app">
+        <span class="float-icon"><span class="material-icons">favorite</span></span>
+        <span><b>Care, arranged</b><small>One calm place to start</small></span>
+        <span class="material-icons float-grip">drag_indicator</span>
+      </button>
+
+      <button type="button" class="floating-card float-publish" data-float="publish" data-action="float-publish" aria-label="Arrange the publish action">
+        <span class="float-icon lime"><span class="material-icons">verified</span></span>
+        <span><b>Publish once</b><small>The record updates both ends</small></span>
+        <span class="material-icons float-grip">drag_indicator</span>
+      </button>
+
+      <div class="floating-tag tag-a" aria-hidden="true"><span class="material-icons">bolt</span> 60 fps springs</div>
+      <div class="floating-tag tag-b" aria-hidden="true"><span class="material-icons">contrast</span> AA type</div>
+    </section>
+  </main>
+
+  <div class="story-hud" data-story-hud aria-live="polite">
+    <span class="story-hud-dot" aria-hidden="true"></span>
+    <span class="story-hud-text" data-story-hud-text>Ready when you are.</span>
+    <span class="story-hud-progress" aria-hidden="true"><span data-story-hud-progress></span></span>
+  </div>
+
+  <footer class="screen-rail" aria-label="All screens">
+    <span class="rail-label"><span class="material-icons" aria-hidden="true">layers</span> Screens</span>
+    <div class="rail-track" data-rail></div>
+    <button type="button" class="rail-all" data-action="gallery">View all <span class="material-icons">arrow_forward</span></button>
+  </footer>
+
+  <div class="cursor" data-cursor aria-hidden="true">
+    <svg class="cursor-arrow" viewBox="0 0 24 24" width="24" height="24">
+      <path d="M5.2 2.6 19 11.3c.8.5.5 1.7-.4 1.8l-5.2.5-2.8 5.2c-.4.8-1.6.6-1.8-.3L5 3.6c-.2-.8.6-1.4 1.2-1Z" fill="currentColor"/>
+    </svg>
+    <span class="cursor-label" data-cursor-label>Designer</span>
+  </div>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <div class="gallery-modal" data-gallery hidden>
+    <div class="gallery-panel" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+      <div class="gallery-head">
+        <div>
+          <div class="eyebrow">The whole app</div>
+          <h2 id="gallery-title">Every screen, one system.</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-gallery" aria-label="Close screen gallery">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+      <div class="gallery-groups" data-gallery-body></div>
+    </div>
+  </div>
+</div>
+
+<script src="spring.js"></script>
+<script src="cursor.js"></script>
+<script src="data.js"></script>
+<script src="screens.js"></script>
+<script src="story.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
