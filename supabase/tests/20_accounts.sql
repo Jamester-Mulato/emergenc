@@ -9,6 +9,12 @@ begin
     (v_admin, 'admin@emergenc.local'),
     (v_operator, 'operator@emergenc.local');
 
+  insert into public.facilities
+    (facility_id, official_name, facility_type, ownership, address)
+  values
+    (v_facility, 'Account Test Facility', 'hospital', 'city_government',
+     'Test Address');
+
   insert into public.profiles (user_id, full_name, email, account_role)
   values (v_admin, 'CHO Administrator', 'admin@emergenc.local', 'lgu_admin');
 
