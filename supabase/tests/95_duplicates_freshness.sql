@@ -1,0 +1,232 @@
+-- Duplicate detection, merge, freshness, and expiry.
+do $$
+declare
+  v_admin uuid := '90000001-0000-4000-8000-000000000001';
+  v_a uuid := '90000002-0000-4000-8000-000000000002';
+  v_b uuid := '90000003-0000-4000-8000-000000000003';
+  v_c uuid := '90000004-0000-4000-8000-000000000004';
+  v_same1 uuid := '90000005-0000-4000-8000-000000000005';
+  v_same2 uuid := '90000006-0000-4000-8000-000000000006';
+  v_prog_a uuid := '90000007-0000-4000-8000-000000000007';
+  v_prog_b uuid := '90000008-0000-4000-8000-000000000008';
+  v_expiring uuid := '90000009-0000-4000-8000-000000000009';
+  v_count integer;
+  v_score double precision;
+  v_status text;
+  v_duplicate uuid;
+  v_state text;
+begin
+  insert into auth.users (id, email)
+  values (v_admin, 'dedupe-admin@emergenc.local');
+  insert into public.profiles (user_id, full_name, email, account_role)
+  values (v_admin, 'Dedupe Admin', 'dedupe-admin@emergenc.local', 'lgu_admin');
+
+  insert into public.facilities
+    (facility_id, official_name, facility_type, ownership, address,
+     latitude, longitude)
+  values
+    (v_a, 'Cabadbaran Health Center', 'city_health_office', 'city_government',
+     'Dedupe Street, Cabadbaran City', 9.1200, 125.5300),
+    (v_b, 'Cabadbaran Health Centre', 'city_health_office', 'city_government',
+     'Dedupe Street, Cabadbaran City', 9.1201, 125.5301),
+    (v_c, 'Unrelated Dental Clinic', 'other', 'private',
+     'Barangay 2, Cabadbaran City', 9.2000, 125.6000);
+
+  select count(*) into v_count
+  from public.find_facility_duplicates(
+    'Cabadbaran Health Centre',
+    'Barangay 9, Cabadbaran City',
+    9.1201, 125.5301, v_b
+  );
+  perform tests.assert_true(v_count >= 1, 'duplicate finder returns a match');
+
+  select score into v_score
+  from public.find_facility_duplicates(
+    'Cabadbaran Health Centre',
+    'Barangay 9, Cabadbaran City',
+    9.1201, 125.5301, v_b
+  )
+  where facility_id = v_a;
+  perform tests.assert_true(v_score >= 0.55, 'duplicate score is meaningful');
+
+  select count(*) into v_count
+  from public.find_facility_duplicates(
+    'Cabadbaran Health Centre',
+    'Barangay 9, Cabadbaran City',
+    9.1201, 125.5301, v_a
+  );
+  perform tests.assert_true(
+    not exists (
+      select 1 from public.find_facility_duplicates(
+        'Cabadbaran Health Centre', 'Dedupe Street, Cabadbaran City',
+        9.1201, 125.5301, v_a
+      ) where facility_id = v_a
+    ),
+    'editing a record excludes itself'
+  );
+
+  select count(*) into v_count
+  from public.find_facility_duplicates(
+    'Unrelated Dental Clinic', 'Unrelated Street, Cabadbaran City',
+    9.2000, 125.6000, null
+  )
+  where facility_id in (v_a, v_b);
+  perform tests.assert_eq(v_count, 0, 'unrelated records do not match');
+
+  insert into public.sources
+    (related_record_id, record_type, source_title, source_url, source_type)
+  values
+    (v_a, 'facility', 'Target Source', 'https://example.org/target',
+     'government_agency_website'),
+    (v_b, 'facility', 'Source To Merge', 'https://example.org/merge',
+     'government_agency_website');
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.merge_facility(v_b, v_a);
+  reset role;
+
+  select duplicate_of, publication_status, verification_status
+  into v_duplicate, v_status, v_state
+  from public.facilities where facility_id = v_b;
+  perform tests.assert_eq(v_duplicate, v_a, 'merged record points at target');
+  perform tests.assert_eq(v_status, 'withdrawn', 'merged record is withdrawn');
+  perform tests.assert_eq(v_state, 'rejected', 'merged record is rejected');
+
+  select count(*) into v_count
+  from public.sources
+  where related_record_id = v_a and record_type = 'facility';
+  perform tests.assert_eq(v_count, 2, 'merge copies sources to the target');
+
+  select count(*) into v_count
+  from public.verification_history
+  where record_id = v_a and record_type = 'facility'
+    and remarks = 'Merged duplicate facility.';
+  perform tests.assert_eq(v_count, 1, 'merge writes target history');
+
+  -- Exact published identity is blocked by a unique index.
+  insert into public.facilities
+    (facility_id, official_name, facility_type, ownership, address,
+     latitude, longitude)
+  values
+    (v_same1, 'Same Hospital', 'hospital', 'city_government',
+     'Same Address', 9.3000, 125.7000),
+    (v_same2, 'Same Hospital', 'hospital', 'city_government',
+     'Same Address', 9.3001, 125.7001);
+
+  insert into public.sources
+    (related_record_id, record_type, source_title, source_url, source_type)
+  values
+    (v_same1, 'facility', 'Same 1', 'https://example.org/same1',
+     'government_agency_website'),
+    (v_same2, 'facility', 'Same 2', 'https://example.org/same2',
+     'government_agency_website');
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.review_facility(v_same1, 'submit');
+  perform public.review_facility(v_same1, 'approve');
+  perform public.publish_facility(v_same1);
+  perform public.review_facility(v_same2, 'submit');
+  perform public.review_facility(v_same2, 'approve');
+  perform tests.assert_sqlstate(
+    format('select public.publish_facility(%L)', v_same2),
+    '23505', 'a duplicate published identity is blocked'
+  );
+  reset role;
+
+  -- Assistance duplicate finder and merge.
+  insert into public.assistance
+    (assistance_id, program_name, issuing_agency, assistance_category,
+     description)
+  values
+    (v_prog_a, 'Medical Help Program', 'DSWD', 'medical_assistance', 'Aid.'),
+    (v_prog_b, 'Medical Help Programme', 'DSWD', 'medical_assistance',
+     'Aid duplicate.');
+
+  select count(*) into v_count
+  from public.find_programme_duplicates('Medical Help Programme', 'DSWD', v_prog_b);
+  perform tests.assert_true(v_count >= 1, 'programme duplicate finder works');
+
+  insert into public.sources
+    (related_record_id, record_type, source_title, source_url, source_type)
+  values
+    (v_prog_a, 'assistance', 'Target Programme', 'https://example.org/ptarget',
+     'government_agency_website'),
+    (v_prog_b, 'assistance', 'Source Programme', 'https://example.org/pmerge',
+     'government_agency_website');
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.merge_programme(v_prog_b, v_prog_a);
+  reset role;
+
+  select count(*) into v_count
+  from public.sources
+  where related_record_id = v_prog_a and record_type = 'assistance';
+  perform tests.assert_eq(v_count, 2, 'programme merge copies sources');
+
+  -- Freshness buckets.
+  perform tests.assert_eq(
+    private.freshness_state(now() - interval '1 day', 180),
+    'overdue', 'past review date is overdue'
+  );
+  perform tests.assert_eq(
+    private.freshness_state(now() + interval '10 days', 180),
+    'due_soon', 'near review date is due soon'
+  );
+  perform tests.assert_eq(
+    private.freshness_state(now() + interval '100 days', 180),
+    'fresh', 'future review date is fresh'
+  );
+  perform tests.assert_eq(
+    private.freshness_state(null, 180),
+    'unknown', 'missing review date is unknown'
+  );
+
+  -- Expiry transitions a published past-deadline programme to expired.
+  insert into public.assistance
+    (assistance_id, program_name, issuing_agency, assistance_category,
+     description, eligible_beneficiaries, application_procedure,
+     geographic_coverage, official_contact, application_deadline,
+     verification_status, verified_by, verified_at, publication_status,
+     published_by, published_at, published_version, published_snapshot)
+  values
+    (v_expiring, 'Expiring Programme', 'DSWD', 'financial_assistance',
+     'Expiring aid.', 'Residents.', 'Visit.', 'Cabadbaran City',
+     'Not published', current_date - 1, 'verified', v_admin, now(),
+     'published', v_admin, now(), 1, jsonb_build_object(
+       'program_name', 'Expiring Programme',
+       'issuing_agency', 'DSWD',
+       'assistance_category', 'financial_assistance',
+       'description', 'Expiring aid.',
+       'eligible_beneficiaries', 'Residents.',
+       'application_procedure', 'Visit.',
+       'geographic_coverage', 'Cabadbaran City',
+       'official_contact', 'Not published',
+       'application_deadline', (current_date - 1)::text,
+       'required_documents', '[]'::jsonb
+     ));
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.expire_due_assistance();
+  reset role;
+
+  select publication_status, requires_reverification
+  into v_status, v_state
+  from public.assistance where assistance_id = v_expiring;
+  perform tests.assert_eq(v_status, 'expired', 'past-deadline record expires');
+  perform tests.assert_true(
+    (select count(*) from public.public_assistance
+     where assistance_id = v_expiring) = 0,
+    'expired assistance is hidden'
+  );
+  perform tests.assert_true(
+    exists (
+      select 1 from public.verification_history
+      where record_id = v_expiring and action = 'expired'
+    ),
+    'expiry is audited'
+  );
+end $$;
