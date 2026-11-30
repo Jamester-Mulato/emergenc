@@ -61,16 +61,21 @@ create table public.assistance (
   constraint assistance_published_verified check (
     publication_status <> 'published'
     or (
-      verification_status = 'verified'
-      and published_by is not null
+      published_by is not null
       and published_at is not null
-      and program_name is not null
-      and issuing_agency is not null
-      and description is not null
-      and eligible_beneficiaries is not null
-      and application_procedure is not null
-      and geographic_coverage is not null
-      and official_contact is not null
+      and (
+        published_snapshot is not null
+        or (
+          verification_status = 'verified'
+          and program_name is not null
+          and issuing_agency is not null
+          and description is not null
+          and eligible_beneficiaries is not null
+          and application_procedure is not null
+          and geographic_coverage is not null
+          and official_contact is not null
+        )
+      )
     )
   ),
   constraint assistance_not_own_duplicate check (

@@ -80,9 +80,12 @@ create table public.facilities (
   constraint facilities_published_verified check (
     publication_status <> 'published'
     or (
-      verification_status = 'verified'
-      and published_by is not null
+      published_by is not null
       and published_at is not null
+      and (
+        published_snapshot is not null
+        or verification_status = 'verified'
+      )
     )
   ),
   constraint facilities_not_own_duplicate check (
