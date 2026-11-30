@@ -95,8 +95,11 @@ and Storage. The bucket migration is a no-op where the `storage` schema is absen
 - `lgu_admin`: read `lgu_facilities` and `lgu_assistance`; write base records,
   sources, searches, and media; read history. Provision operators with
   `admin_provision_operator(...)` and suspend/disable accounts with
-  `admin_set_account_status(...)`. Delete is not granted; records are withdrawn
-  instead.
+  `admin_set_account_status(...)`. Review and publish through
+  `review_facility` / `publish_facility` / `withdraw_facility` and the
+  `review_programme` / `publish_programme` / `withdraw_programme` equivalents.
+  Those RPCs enforce the state machine, write snapshots, and append explicit
+  history actions. Delete is not granted; records are withdrawn instead.
 - Sources are append-friendly: the original URL, target, and record type are
   immutable, and source inserts/updates are audited. Add another source rather
   than rewriting the original link.
@@ -113,6 +116,7 @@ and Storage. The bucket migration is a no-op where the `storage` schema is absen
 | `60_media.sql` | approval evidence, offline licensing/file/checksum, audit |
 | `70_rls.sql` | public visibility, anon grants, operator scope, admin reads, RPC |
 | `80_regressions.sql` | snapshot provenance, deadline projection, operator scope, provisioning, source integrity, DeepSearch links, anon denials |
+| `90_lifecycle.sql` | submit, approve, needs review, reject, publish, withdraw, re-verify, expiry |
 | `70_seed.sql` | seed accounts and the unpublished, incomplete seed facility |
 
 ## Stage 1 scope

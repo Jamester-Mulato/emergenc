@@ -27,13 +27,11 @@ track units, or replace 911. **Call 911** in the app is a plain call shortcut.
 
 1. **Facilities** — the facility directory and record editor: identity,
    location, building and entrance coordinates, contacts, hours, services,
-   accreditation, verification, publication, and the facility's operator
-   account.
-2. **Assistance** — published programmes, discovered candidates, source
-   provenance, review, verification, publication, and archive.
-3. **Settings** — citizen-app composition (screens, sections, publish, rollback),
-   publication rules, freshness TTLs, map/routing configuration, and workspace
-   identity.
+   verification, publication, sources, DeepSearch, and discovery review.
+2. **Assistance** — programme discovery artifacts, source provenance, review,
+   verification, publication, maintenance, and withdrawal.
+3. **Settings** — officer profile, display name, profile image, password and
+   account security, notifications, dashboard appearance, sessions, sign out.
 
 **Citizen app — four primary tabs**
 
@@ -50,8 +48,9 @@ supporting surfaces, not additional primary tabs.
 ## Stack
 
 - **Citizen app:** Flutter (Android first), Mapbox for maps and road routing.
-- **LGU web:** HTML/CSS/JS console. The design prototype lives in `design/`; the
-  product surface is web-native, not Flutter web.
+- **LGU web:** Flutter web in the same codebase (`lib/emergenc/lgu/`), with a
+  local demo engine and a hosted Supabase adapter. The static files in `design/`
+  remain prototypes.
 - **Backend:** Supabase/Postgres with Auth, Row Level Security, Storage, and
   Edge Functions. It owns content, verification and publication, freshness,
   assistance discovery, manifest delivery, and the routing provider contract.

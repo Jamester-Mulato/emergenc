@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'citizen/citizen_shell.dart';
 import 'citizen/care/care_data.dart';
 import 'citizen/composition/app_manifest.dart';
+import 'lgu/lgu_controller.dart';
+import 'lgu/lgu_shell.dart';
 import 'state/ec_app_state.dart';
 import 'theme/ec_colors.dart';
 import 'theme/ec_theme.dart';
@@ -22,12 +24,14 @@ class EmergenCApp extends StatefulWidget {
 
 class _EmergenCAppState extends State<EmergenCApp> {
   late final EcAppState _state = EcAppState();
+  late final LguController _lgu = LguController();
 
   @override
   void initState() {
     super.initState();
     unawaited(ManifestStore.instance.load());
     unawaited(_loadCatalogue());
+    unawaited(_lgu.initialize());
   }
 
   Future<void> _loadCatalogue() async {
@@ -37,6 +41,7 @@ class _EmergenCAppState extends State<EmergenCApp> {
 
   @override
   void dispose() {
+    _lgu.dispose();
     _state.dispose();
     super.dispose();
   }
@@ -45,13 +50,16 @@ class _EmergenCAppState extends State<EmergenCApp> {
   Widget build(BuildContext context) {
     return EcScope(
       state: _state,
-      child: MaterialApp(
-        title: 'EmergenC',
-        debugShowCheckedModeBanner: false,
-        theme: EcTheme.light,
-        themeMode: ThemeMode.light,
-        scrollBehavior: const EcScrollBehavior(),
-        home: const _BootGate(child: _EcRoot()),
+      child: LguScope(
+        controller: _lgu,
+        child: MaterialApp(
+          title: 'EmergenC',
+          debugShowCheckedModeBanner: false,
+          theme: EcTheme.light,
+          themeMode: ThemeMode.light,
+          scrollBehavior: const EcScrollBehavior(),
+          home: const _BootGate(child: _EcRoot()),
+        ),
       ),
     );
   }
@@ -180,26 +188,9 @@ class _EcRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The installed app is the medical EmergenC design. The LGU side is a
-    // web-only workspace and is being rebuilt in Stage 2.
+    // The installed app is the medical EmergenC design. The LGU side is the
+    // web-only verification and publishing workspace.
     if (!kIsWeb) return const CitizenShell();
-    return const _LguRebuildPlaceholder();
-  }
-}
-
-class _LguRebuildPlaceholder extends StatelessWidget {
-  const _LguRebuildPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: EcColors.bg,
-      body: const Center(
-        child: Text(
-          'LGU verification dashboard is being rebuilt.',
-          textAlign: TextAlign.center,
-        ),
-      ),
-    );
+    return const LguSurface();
   }
 }

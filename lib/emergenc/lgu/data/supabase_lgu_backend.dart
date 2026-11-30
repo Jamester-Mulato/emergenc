@@ -1,0 +1,711 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../models/lgu_models.dart';
+import 'discovery.dart';
+import 'lgu_backend.dart';
+
+/// Hosted backend. It uses Supabase Auth for the officer session, PostgREST for
+/// reads/writes, and the lifecycle RPCs for review and publication.
+class SupabaseLguBackend implements LguBackend {
+  SupabaseLguBackend({
+    required this.baseUrl,
+    required this.anonKey,
+    http.Client? client,
+    this.discovery,
+  }) : _client = client ?? http.Client();
+
+  final String baseUrl;
+  final String anonKey;
+  final http.Client _client;
+  final DiscoveryProvider? discovery;
+
+  LguSession? _session;
+
+  @override
+  bool get isDemo => false;
+
+  @override
+  String get modeLabel => 'Supabase — hosted';
+
+  @override
+  LguSession? get session => _session;
+
+  Map<String, String> get _headers => {
+    'apikey': anonKey,
+    'Authorization': 'Bearer ${_session?.accessToken ?? anonKey}',
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+  };
+
+  @override
+  Future<void> load() async {}
+
+  @override
+  Future<LguSession> signIn(String email, String password) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/auth/v1/token?grant_type=password'),
+          headers: {
+            'apikey': anonKey,
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'email': email.trim(), 'password': password}),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw const LguException('Email or password is incorrect.');
+    }
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    final userJson = body['user'] as Map<String, dynamic>?;
+    final userId = userJson?['id'] as String?;
+    if (userId == null) {
+      throw const LguException('Sign-in response did not include a user.');
+    }
+    final accessToken = '${body['access_token'] ?? ''}';
+    final refreshToken = '${body['refresh_token'] ?? ''}';
+    final profiles = await _get(
+      '/rest/v1/profiles?select=*&user_id=eq.$userId',
+      token: accessToken,
+    );
+    if (profiles is! List || profiles.isEmpty) {
+      throw const LguException(
+        'This account has no LGU profile. Ask an administrator to provision it.',
+      );
+    }
+    final profile = (profiles.first as Map).cast<String, dynamic>();
+    final user = LguUser(
+      id: userId,
+      fullName: '${profile['full_name'] ?? 'LGU officer'}',
+      email: '${profile['email'] ?? email}',
+      role: LguRoleX.parse('${profile['account_role']}'),
+      assignedFacilityId: profile['assigned_facility_id'] as String?,
+      accountStatus: '${profile['account_status'] ?? 'active'}',
+    );
+    if (user.accountStatus != 'active') {
+      throw const LguException('This account is not active.');
+    }
+    _session = LguSession(
+      user: user,
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+    );
+    return _session!;
+  }
+
+  @override
+  Future<void> signOut() async {
+    final token = _session?.accessToken;
+    _session = null;
+    if (token == null) return;
+    try {
+      await _client.post(
+        Uri.parse('$baseUrl/auth/v1/logout'),
+        headers: {
+          'apikey': anonKey,
+          'Authorization': 'Bearer $token',
+        },
+      );
+    } catch (_) {
+      // Local sign-out is complete even if the server call fails.
+    }
+  }
+
+  LguUser get _user {
+    final user = _session?.user;
+    if (user == null) throw const LguException('Sign in to continue.');
+    return user;
+  }
+
+  bool get _isAdmin => _user.role == LguRole.lguAdmin;
+
+  void _requireAdmin() {
+    if (!_isAdmin) {
+      throw const LguException(
+        'Only an active City Health Office officer may perform this action.',
+      );
+    }
+  }
+
+  @override
+  Future<List<LguFacility>> facilities() async {
+    final rows = await _get(
+      '/rest/v1/lgu_facilities?select=*&order=last_updated_at.desc',
+    );
+    if (rows is! List) return const [];
+    final sources = await _allSources('facility');
+    final history = await _allHistory('facility');
+    return [
+      for (final row in rows)
+        if (row is Map)
+          _facilityFromRow(
+            row.cast<String, dynamic>(),
+            sources,
+            history,
+          ),
+    ];
+  }
+
+  @override
+  Future<List<LguProgramme>> programmes() async {
+    if (!_isAdmin) return const [];
+    final rows = await _get(
+      '/rest/v1/lgu_assistance?select=*&order=last_updated_at.desc',
+    );
+    if (rows is! List) return const [];
+    final sources = await _allSources('assistance');
+    final history = await _allHistory('assistance');
+    return [
+      for (final row in rows)
+        if (row is Map)
+          _programmeFromRow(
+            row.cast<String, dynamic>(),
+            sources,
+            history,
+          ),
+    ];
+  }
+
+  @override
+  Future<List<LguSearchSession>> searches() async {
+    if (!_isAdmin) return const [];
+    final rows = await _get(
+      '/rest/v1/deepsearch_searches?select=*&order=search_date.desc',
+    );
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows)
+        if (row is Map)
+          LguSearchSession.fromJson(row.cast<String, dynamic>()),
+    ];
+  }
+
+  @override
+  Future<void> saveFacility(LguFacility facility) async {
+    _requireAdmin();
+    final existing = await _get(
+      '/rest/v1/lgu_facilities?select=*&facility_id=eq.${facility.id}',
+    );
+    final exists = existing is List && existing.isNotEmpty;
+    final body = _facilityBody(facility);
+    if (exists) {
+      final current = (existing.first as Map).cast<String, dynamic>();
+      if ('${current['publication_status']}' == 'published') {
+        body['verification_status'] = 'pending_verification';
+      }
+      await _patch(
+        '/rest/v1/facilities?facility_id=eq.${facility.id}',
+        body,
+      );
+    } else {
+      body['facility_id'] = facility.id;
+      body['created_by'] = _user.id;
+      await _post('/rest/v1/facilities', body);
+    }
+  }
+
+  @override
+  Future<void> operatorSubmitFacilityUpdate({
+    required String facilityId,
+    String? hoursSummary,
+    String? mainContactNumber,
+    String? emergencyAvailability,
+    List<LguService>? availableServices,
+    String? entranceAccessNote,
+    String? facilityDescription,
+  }) async {
+    await _rpc('operator_submit_facility_update', {
+      'p_facility_id': facilityId,
+      'p_hours_summary': hoursSummary,
+      'p_main_contact_number': mainContactNumber,
+      'p_emergency_availability': emergencyAvailability,
+      'p_available_services': availableServices
+          ?.map((service) => service.toJson())
+          .toList(),
+      'p_entrance_access_note': entranceAccessNote,
+      'p_facility_description': facilityDescription,
+    });
+  }
+
+  @override
+  Future<void> saveProgramme(LguProgramme programme) async {
+    _requireAdmin();
+    final existing = await _get(
+      '/rest/v1/lgu_assistance?select=*&assistance_id=eq.${programme.id}',
+    );
+    final exists = existing is List && existing.isNotEmpty;
+    final body = _programmeBody(programme);
+    if (exists) {
+      final current = (existing.first as Map).cast<String, dynamic>();
+      if ('${current['publication_status']}' == 'published') {
+        body['verification_status'] = 'pending_verification';
+      }
+      await _patch(
+        '/rest/v1/assistance?assistance_id=eq.${programme.id}',
+        body,
+      );
+    } else {
+      body['assistance_id'] = programme.id;
+      body['created_by'] = _user.id;
+      await _post('/rest/v1/assistance', body);
+    }
+  }
+
+  @override
+  Future<void> reviewFacility(
+    String id,
+    ReviewAction action, {
+    String? remarks,
+  }) async {
+    _requireAdmin();
+    await _rpc('review_facility', {
+      'p_facility_id': id,
+      'p_action': action.code,
+      'p_remarks': remarks,
+    });
+  }
+
+  @override
+  Future<void> publishFacility(String id) async {
+    _requireAdmin();
+    await _rpc('publish_facility', {'p_facility_id': id});
+  }
+
+  @override
+  Future<void> withdrawFacility(String id, {String? reason}) async {
+    _requireAdmin();
+    await _rpc('withdraw_facility', {
+      'p_facility_id': id,
+      'p_reason': reason,
+    });
+  }
+
+  @override
+  Future<void> reviewProgramme(
+    String id,
+    ReviewAction action, {
+    String? remarks,
+  }) async {
+    _requireAdmin();
+    await _rpc('review_programme', {
+      'p_assistance_id': id,
+      'p_action': action.code,
+      'p_remarks': remarks,
+    });
+  }
+
+  @override
+  Future<void> publishProgramme(String id) async {
+    _requireAdmin();
+    await _rpc('publish_programme', {'p_assistance_id': id});
+  }
+
+  @override
+  Future<void> withdrawProgramme(String id, {String? reason}) async {
+    _requireAdmin();
+    await _rpc('withdraw_programme', {
+      'p_assistance_id': id,
+      'p_reason': reason,
+    });
+  }
+
+  @override
+  Future<DiscoveryResult> runFacilitySearch({
+    required String query,
+    required String location,
+  }) => _runSearch('facility', query, location);
+
+  @override
+  Future<DiscoveryResult> runAssistanceSearch({
+    required String query,
+    required String location,
+  }) => _runSearch('assistance', query, location);
+
+  Future<DiscoveryResult> _runSearch(
+    String type,
+    String query,
+    String location,
+  ) async {
+    _requireAdmin();
+    final provider = discovery ??
+        EdgeDiscoveryProvider(
+          baseUrl: baseUrl,
+          anonKey: anonKey,
+          accessToken: _session?.accessToken ?? '',
+        );
+    if (provider is EdgeDiscoveryProvider &&
+        (provider.accessToken.isEmpty || provider.baseUrl.isEmpty)) {
+      throw const LguException(
+        'No discovery provider configured. Set SUPABASE_URL and sign in.',
+      );
+    }
+    final inserted = await _post(
+      '/rest/v1/deepsearch_searches',
+      {
+        'search_type': type,
+        'search_query': query,
+        'search_location': location,
+        'search_status': 'running',
+        'number_of_results': 0,
+        'provider': provider.label,
+        'created_by': _user.id,
+      },
+      prefer: 'return=representation',
+    );
+    final sessionRow = inserted is List && inserted.isNotEmpty
+        ? (inserted.first as Map).cast<String, dynamic>()
+        : <String, dynamic>{};
+    final searchId = '${sessionRow['search_id'] ?? ''}';
+    try {
+      final artifacts = await provider.search(
+        DiscoveryRequest(type: type, query: query, location: location),
+      );
+      if (searchId.isNotEmpty) {
+        await _patch(
+          '/rest/v1/deepsearch_searches?search_id=eq.$searchId',
+          {
+            'search_status': artifacts.isEmpty ? 'partial' : 'completed',
+            'number_of_results': artifacts.length,
+          },
+        );
+      }
+      return DiscoveryResult(
+        session: LguSearchSession(
+          id: searchId,
+          type: type,
+          query: query,
+          location: location,
+          date: DateTime.now(),
+          status: artifacts.isEmpty ? 'partial' : 'completed',
+          resultCount: artifacts.length,
+          provider: provider.label,
+        ),
+        artifacts: artifacts,
+        providerLabel: provider.label,
+      );
+    } catch (error) {
+      if (searchId.isNotEmpty) {
+        await _patch(
+          '/rest/v1/deepsearch_searches?search_id=eq.$searchId',
+          {
+            'search_status': 'failed',
+            'search_errors': ['$error'],
+          },
+        );
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> saveDiscovery(
+    DiscoveryArtifact artifact,
+    String searchId,
+  ) async {
+    _requireAdmin();
+    final recordId = _uuid();
+    final now = DateTime.now();
+    final recordType = artifact.kind == 'assistance' ? 'assistance' : 'facility';
+    final fields = artifact.fields;
+    if (recordType == 'facility') {
+      await _post('/rest/v1/facilities', {
+        'facility_id': recordId,
+        'official_name': '${fields['officialName'] ?? 'Unnamed facility'}',
+        'common_name': fields['commonName'],
+        'facility_type': '${fields['facilityType'] ?? 'other'}',
+        'ownership': '${fields['ownership'] ?? 'unknown'}',
+        'address': '${fields['address'] ?? ''}',
+        'latitude': fields['latitude'],
+        'longitude': fields['longitude'],
+        'entrance_latitude': fields['entranceLatitude'],
+        'entrance_longitude': fields['entranceLongitude'],
+        'entrance_access_note': fields['entranceAccessNote'],
+        'hours_summary': fields['hoursSummary'],
+        'main_contact_number': fields['mainContactNumber'],
+        'facility_description': fields['facilityDescription'],
+        'facility_image': fields['facilityImage'],
+        'available_services':
+            fields['availableServices'] ?? const <Map<String, dynamic>>[],
+        'emergency_availability': fields['emergencyAvailability'],
+        'verification_status': 'discovered',
+        'publication_status': 'unpublished',
+        'created_by': _user.id,
+        'last_source_retrieved_at': now.toIso8601String(),
+      });
+    } else {
+      await _post('/rest/v1/assistance', {
+        'assistance_id': recordId,
+        'program_name': '${fields['programName'] ?? 'Untitled programme'}',
+        'issuing_agency': fields['issuingAgency'],
+        'assistance_category': '${fields['assistanceCategory'] ?? 'other'}',
+        'description': fields['description'],
+        'eligible_beneficiaries': fields['eligibleBeneficiaries'],
+        'eligibility_conditions': fields['eligibilityConditions'],
+        'required_documents': fields['requiredDocuments'] ?? const <String>[],
+        'application_procedure': fields['applicationProcedure'],
+        'benefit_coverage': fields['benefitCoverage'],
+        'benefit_amount': fields['benefitAmount'],
+        'geographic_coverage': fields['geographicCoverage'],
+        'application_deadline': fields['applicationDeadline'],
+        'official_contact': fields['officialContact'],
+        'retrieval_date': now.toIso8601String().substring(0, 10),
+        'verification_status': 'discovered',
+        'publication_status': 'unpublished',
+        'created_by': _user.id,
+        'last_source_retrieved_at': now.toIso8601String(),
+      });
+    }
+    for (final source in artifact.sources) {
+      await _post('/rest/v1/sources', {
+        'related_record_id': recordId,
+        'record_type': recordType,
+        'source_title': source.title,
+        'source_url': source.url,
+        'issuing_organization': source.organization,
+        'source_type': source.sourceType,
+        'publication_date': source.publicationDate?.toIso8601String(),
+        'retrieval_date':
+            (source.retrievalDate ?? now).toIso8601String().substring(0, 10),
+        'source_reliability_notes': source.reliabilityNotes,
+        'created_by': _user.id,
+      });
+    }
+    if (searchId.isNotEmpty) {
+      await _post('/rest/v1/deepsearch_results', {
+        'search_id': searchId,
+        'record_id': recordId,
+        'record_type': recordType,
+        'retrieval_date': now.toIso8601String().substring(0, 10),
+      });
+    }
+  }
+
+  @override
+  Future<void> provisionOperator({
+    required String userId,
+    required String fullName,
+    required String email,
+    required String facilityId,
+  }) async {
+    _requireAdmin();
+    await _rpc('admin_provision_operator', {
+      'p_user_id': userId,
+      'p_full_name': fullName,
+      'p_email': email,
+      'p_facility_id': facilityId,
+    });
+  }
+
+  @override
+  Future<void> setAccountStatus(String userId, String status) async {
+    _requireAdmin();
+    await _rpc('admin_set_account_status', {
+      'p_user_id': userId,
+      'p_status': status,
+    });
+  }
+
+  @override
+  Future<void> updateProfile({required String fullName}) async {
+    await _patch(
+      '/rest/v1/profiles?user_id=eq.${_user.id}',
+      {'full_name': fullName},
+    );
+  }
+
+  @override
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    await signIn(_user.email, currentPassword);
+    final response = await _client.put(
+      Uri.parse('$baseUrl/auth/v1/user'),
+      headers: _headers,
+      body: jsonEncode({'password': newPassword}),
+    );
+    if (response.statusCode != 200) {
+      throw const LguException('Could not update the password.');
+    }
+  }
+
+  Future<Map<String, List<LguSource>>> _allSources(String type) async {
+    final rows = await _get(
+      '/rest/v1/sources?select=*&record_type=eq.$type&order=retrieval_date.desc',
+    );
+    final grouped = <String, List<LguSource>>{};
+    if (rows is List) {
+      for (final row in rows) {
+        if (row is! Map) continue;
+        final source = LguSource.fromJson(row.cast<String, dynamic>());
+        grouped.putIfAbsent(source.relatedRecordId, () => []).add(source);
+      }
+    }
+    return grouped;
+  }
+
+  Future<Map<String, List<LguHistoryEntry>>> _allHistory(String type) async {
+    final rows = await _get(
+      '/rest/v1/verification_history?select=*&record_type=eq.$type&order=created_at.desc',
+    );
+    final grouped = <String, List<LguHistoryEntry>>{};
+    if (rows is List) {
+      for (final row in rows) {
+        if (row is! Map) continue;
+        final json = row.cast<String, dynamic>();
+        final key = '${json['record_id']}';
+        grouped.putIfAbsent(key, () => []).add(
+          LguHistoryEntry(
+            action: '${json['action'] ?? ''}',
+            remarks: '${json['remarks'] ?? ''}',
+            responsibleUser: json['responsible_user'] as String?,
+            createdAt: DateTime.tryParse('${json['created_at']}'),
+            previousValues: (json['previous_values'] as Map?)
+                ?.cast<String, dynamic>(),
+            updatedValues: (json['updated_values'] as Map?)
+                ?.cast<String, dynamic>(),
+          ),
+        );
+      }
+    }
+    return grouped;
+  }
+
+  LguFacility _facilityFromRow(
+    Map<String, dynamic> row,
+    Map<String, List<LguSource>> sources,
+    Map<String, List<LguHistoryEntry>> history,
+  ) {
+    final id = '${row['facility_id']}';
+    return LguFacility.fromJson({
+      ...row,
+      'sources': sources[id] ?? const [],
+      'history': [
+        for (final entry in history[id] ?? const <LguHistoryEntry>[])
+          entry.toJson(),
+      ],
+    });
+  }
+
+  LguProgramme _programmeFromRow(
+    Map<String, dynamic> row,
+    Map<String, List<LguSource>> sources,
+    Map<String, List<LguHistoryEntry>> history,
+  ) {
+    final id = '${row['assistance_id']}';
+    return LguProgramme.fromJson({
+      ...row,
+      'sources': sources[id] ?? const [],
+      'history': [
+        for (final entry in history[id] ?? const <LguHistoryEntry>[])
+          entry.toJson(),
+      ],
+    });
+  }
+
+  Map<String, dynamic> _facilityBody(LguFacility facility) => {
+    'official_name': facility.officialName,
+    'common_name': facility.commonName,
+    'facility_type': facility.facilityType,
+    'ownership': facility.ownership,
+    'address': facility.address,
+    'latitude': facility.latitude,
+    'longitude': facility.longitude,
+    'entrance_latitude': facility.entranceLatitude,
+    'entrance_longitude': facility.entranceLongitude,
+    'entrance_access_note': facility.entranceAccessNote,
+    'hours_summary': facility.hoursSummary,
+    'main_contact_number': facility.mainContactNumber,
+    'facility_description': facility.facilityDescription,
+    'facility_image': facility.facilityImage,
+    'available_services':
+        facility.availableServices.map((s) => s.toJson()).toList(),
+    'emergency_availability': facility.emergencyAvailability,
+    'updated_by': _user.id,
+  };
+
+  Map<String, dynamic> _programmeBody(LguProgramme programme) => {
+    'program_name': programme.programName,
+    'issuing_agency': programme.issuingAgency,
+    'assistance_category': programme.assistanceCategory,
+    'description': programme.description,
+    'eligible_beneficiaries': programme.eligibleBeneficiaries,
+    'eligibility_conditions': programme.eligibilityConditions,
+    'required_documents': programme.requiredDocuments,
+    'application_procedure': programme.applicationProcedure,
+    'benefit_coverage': programme.benefitCoverage,
+    'benefit_amount': programme.benefitAmount,
+    'geographic_coverage': programme.geographicCoverage,
+    'application_deadline': programme.applicationDeadline
+        ?.toIso8601String()
+        .substring(0, 10),
+    'official_contact': programme.officialContact,
+    'updated_by': _user.id,
+  };
+
+  Future<Object?> _get(String path, {String? token}) async {
+    final headers = Map<String, String>.of(_headers);
+    if (token != null) headers['Authorization'] = 'Bearer $token';
+    final response = await _client
+        .get(Uri.parse('$baseUrl$path'), headers: headers)
+        .timeout(const Duration(seconds: 20));
+    return _decode(response);
+  }
+
+  Future<Object?> _post(
+    String path,
+    Object body, {
+    String prefer = 'return=minimal',
+  }) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl$path'),
+          headers: {..._headers, 'Prefer': prefer},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 20));
+    return _decode(response);
+  }
+
+  Future<Object?> _patch(String path, Object body) async {
+    final response = await _client
+        .patch(
+          Uri.parse('$baseUrl$path'),
+          headers: {..._headers, 'Prefer': 'return=minimal'},
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 20));
+    return _decode(response);
+  }
+
+  Future<Object?> _rpc(String name, Map<String, dynamic> body) async {
+    final response = await _client
+        .post(
+          Uri.parse('$baseUrl/rest/v1/rpc/$name'),
+          headers: _headers,
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 25));
+    return _decode(response);
+  }
+
+  Object? _decode(http.Response response) {
+    final body = response.body.trim();
+    final decoded = body.isEmpty ? null : jsonDecode(body);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final message = decoded is Map
+          ? '${decoded['message'] ?? decoded['details'] ?? body}'
+          : body;
+      throw LguException(message);
+    }
+    return decoded;
+  }
+
+  String _uuid() {
+    final now = DateTime.now().microsecondsSinceEpoch.toRadixString(16);
+    final random = DateTime.now().hashCode.toRadixString(16).padLeft(8, '0');
+    return '${now.substring(0, 8)}-${now.substring(8, 12)}-4'
+        '${now.substring(12, 15)}-a$random-${random.padRight(12, '0').substring(0, 12)}';
+  }
+}
