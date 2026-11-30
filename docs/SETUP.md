@@ -247,25 +247,71 @@ You need two providers:
 | Purpose | Provider | Key |
 |---|---|---|
 | Web search | Tavily **or** Brave | `tvly-...` or a Brave subscription token |
-| Structured extraction | OpenAI | `sk-...` |
+| Structured extraction | OpenAI, DeepSeek, or any OpenAI-compatible provider | `sk-...` |
 
-Tavily is the simplest choice. Brave works by setting
-`DEEPSEARCH_SEARCH_PROVIDER=brave`. The extractor must be OpenAI; the function
-rejects other extractor values.
+Tavily is the simplest search choice. The extractor is pluggable:
+
+- `DEEPSEARCH_EXTRACT_PROVIDER=openai`
+- `DEEPSEARCH_EXTRACT_PROVIDER=deepseek`
+- `DEEPSEARCH_EXTRACT_PROVIDER=openai-compatible` for OpenRouter, Groq, Mistral,
+  Gemini’s OpenAI-compatible endpoint, and similar
+
+Set `DEEPSEARCH_EXTRACT_BASE_URL` and `DEEPSEARCH_MODEL` for the chosen provider.
+`DEEPSEARCH_MAX_RESULTS` (1–10, default 5) and
+`DEEPSEARCH_MAX_SOURCE_CHARS` (1000–12000, default 4000) cap the prompt size and
+therefore the per-search cost.
 
 ### 6.2 Set secrets
 
 DeepSearch keys are **server-side only**. Never put them in a Flutter
 `--dart-define` or in the repo.
 
+DeepSeek example (lowest paid cost):
+
 ```powershell
 npx supabase secrets set --project-ref <PROJECT_REF> `
   DEEPSEARCH_SEARCH_PROVIDER=tavily `
   DEEPSEARCH_SEARCH_API_KEY=<TAVILY_OR_BRAVE_KEY> `
+  DEEPSEARCH_EXTRACT_PROVIDER=deepseek `
+  DEEPSEARCH_EXTRACT_API_KEY=<DEEPSEEK_KEY> `
+  DEEPSEARCH_EXTRACT_BASE_URL=https://api.deepseek.com/v1 `
+  DEEPSEARCH_MODEL=deepseek-chat `
+  DEEPSEARCH_MAX_RESULTS=5 `
+  DEEPSEARCH_MAX_SOURCE_CHARS=4000 `
+  DEEPSEARCH_MAX_OUTPUT_TOKENS=8192
+```
+
+OpenAI example:
+
+```powershell
+npx supabase secrets set --project-ref <PROJECT_REF> `
   DEEPSEARCH_EXTRACT_PROVIDER=openai `
   DEEPSEARCH_EXTRACT_API_KEY=<OPENAI_KEY> `
   DEEPSEARCH_MODEL=gpt-4.1-mini
 ```
+
+Gemini example (OpenAI-compatible endpoint):
+
+```powershell
+npx supabase secrets set --project-ref <PROJECT_REF> `
+  DEEPSEARCH_EXTRACT_PROVIDER=openai-compatible `
+  DEEPSEARCH_EXTRACT_API_KEY=<GOOGLE_AI_STUDIO_KEY> `
+  DEEPSEARCH_EXTRACT_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai `
+  DEEPSEARCH_MODEL=gemini-2.5-flash
+```
+
+OpenCode Go example (OpenAI-compatible, counts against the Go allowance):
+
+```powershell
+npx supabase secrets set --project-ref <PROJECT_REF> `
+  DEEPSEARCH_EXTRACT_PROVIDER=openai-compatible `
+  DEEPSEARCH_EXTRACT_API_KEY=oc_sk_... `
+  DEEPSEARCH_EXTRACT_BASE_URL=https://opencode.ai/inference/go/openai/v1 `
+  DEEPSEARCH_MODEL=deepseek-v4.1-flash `
+  DEEPSEARCH_MAX_OUTPUT_TOKENS=8192
+```
+
+Go is intended for coding-agent traffic; use it within the plan’s terms.
 
 `SUPABASE_URL` and `SUPABASE_ANON_KEY` are injected automatically into Edge
 Functions. Do not set them yourself.

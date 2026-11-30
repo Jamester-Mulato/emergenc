@@ -5,12 +5,20 @@
 // returned artifacts as unpublished records and an officer reviews them.
 //
 // Required secrets:
-//   SUPABASE_URL, SUPABASE_ANON_KEY
+//   SUPABASE_URL, SUPABASE_ANON_KEY   (injected by Supabase)
 //   DEEPSEARCH_SEARCH_PROVIDER=tavily|brave
 //   DEEPSEARCH_SEARCH_API_KEY
-//   DEEPSEARCH_EXTRACT_PROVIDER=openai
+//   DEEPSEARCH_EXTRACT_PROVIDER=openai|deepseek|openai-compatible
 //   DEEPSEARCH_EXTRACT_API_KEY
-//   DEEPSEARCH_MODEL=gpt-4.1-mini   (optional)
+//   DEEPSEARCH_EXTRACT_BASE_URL     (optional; defaults per provider)
+//   DEEPSEARCH_MODEL                (optional; defaults per provider)
+//   DEEPSEARCH_MAX_RESULTS=5        (optional, 1-10)
+//   DEEPSEARCH_MAX_SOURCE_CHARS=4000 (optional, 1000-12000)
+//   DEEPSEARCH_MAX_OUTPUT_TOKENS=8192 (optional, 1024-16384)
+//
+// OpenRouter, Groq, Mistral, Gemini's OpenAI-compatible endpoint and other
+// OpenAI-compatible providers work by setting DEEPSEARCH_EXTRACT_PROVIDER to
+// `openai-compatible` and pointing DEEPSEARCH_EXTRACT_BASE_URL at their /v1 URL.
 //
 // Deploy: npx supabase functions deploy deepsearch
 
@@ -42,6 +50,8 @@ Deno.serve(async (req) => {
     headers: { apikey: anonKey, Authorization: `Bearer ${bearer}` },
   });
   if (!userResponse.ok) return json({ error: 'Invalid session.' }, 401);
+  const user = await userResponse.json().catch(() => null);
+  const userId = user && typeof user.id === 'string' ? user.id : '';
 
   let body: { type?: string; query?: string; location?: string };
   try {
@@ -66,9 +76,12 @@ Deno.serve(async (req) => {
     }, 503);
   }
 
+  const maxResults = intEnv('DEEPSEARCH_MAX_RESULTS', 5, 1, 10);
+  const maxSourceChars = intEnv('DEEPSEARCH_MAX_SOURCE_CHARS', 4000, 1000, 12000);
+
   let hits: SearchHit[];
   try {
-    hits = await search(searchProvider, searchKey, `${query} ${location}`);
+    hits = await search(searchProvider, searchKey, `${query} ${location}`, maxResults, maxSourceChars);
   } catch (error) {
     return json({ error: `Search failed: ${error}` }, 502);
   }
@@ -78,7 +91,15 @@ Deno.serve(async (req) => {
 
   let extraction: { artifacts?: unknown[]; errors?: string[] };
   try {
-    extraction = await extract(extractProvider, extractKey, type, query, location, hits);
+    extraction = await extract(
+      extractProvider,
+      extractKey,
+      type,
+      query,
+      location,
+      hits,
+      userId ? `emergenc-${userId}` : 'emergenc-deepsearch',
+    );
   } catch (error) {
     return json({ error: `Extraction failed: ${error}` }, 502);
   }
@@ -93,7 +114,13 @@ Deno.serve(async (req) => {
   }, 200);
 });
 
-async function search(provider: string, key: string, query: string): Promise<SearchHit[]> {
+async function search(
+  provider: string,
+  key: string,
+  query: string,
+  maxResults: number,
+  maxSourceChars: number,
+): Promise<SearchHit[]> {
   if (provider === 'tavily') {
     const response = await fetch('https://api.tavily.com/search', {
       method: 'POST',
@@ -103,7 +130,7 @@ async function search(provider: string, key: string, query: string): Promise<Sea
         query,
         search_depth: 'advanced',
         include_raw_content: true,
-        max_results: 8,
+        max_results: maxResults,
       }),
     });
     if (!response.ok) throw new Error(`Tavily ${response.status}`);
@@ -111,14 +138,14 @@ async function search(provider: string, key: string, query: string): Promise<Sea
     return (data.results ?? []).map((item: Record<string, unknown>) => ({
       title: `${item.title ?? ''}`,
       url: `${item.url ?? ''}`,
-      content: `${item.raw_content ?? item.content ?? ''}`.slice(0, 12000),
+      content: `${item.raw_content ?? item.content ?? ''}`.slice(0, maxSourceChars),
       published: item.published_date ? `${item.published_date}` : undefined,
     }));
   }
   if (provider === 'brave') {
     const url = new URL('https://api.search.brave.com/res/v1/web/search');
     url.searchParams.set('q', query);
-    url.searchParams.set('count', '8');
+    url.searchParams.set('count', `${maxResults}`);
     const response = await fetch(url, {
       headers: { 'X-Subscription-Token': key, Accept: 'application/json' },
     });
@@ -127,7 +154,7 @@ async function search(provider: string, key: string, query: string): Promise<Sea
     return (data.web?.results ?? []).map((item: Record<string, unknown>) => ({
       title: `${item.title ?? ''}`,
       url: `${item.url ?? ''}`,
-      content: `${item.description ?? ''}`,
+      content: `${item.description ?? ''}`.slice(0, maxSourceChars),
       published: item.age ? undefined : undefined,
     }));
   }
@@ -141,9 +168,20 @@ async function extract(
   query: string,
   location: string,
   hits: SearchHit[],
+  sessionId: string,
 ): Promise<{ artifacts?: unknown[]; errors?: string[] }> {
-  if (provider !== 'openai') throw new Error(`Unsupported extractor: ${provider}`);
-  const model = Deno.env.get('DEEPSEARCH_MODEL') ?? 'gpt-4.1-mini';
+  if (!['openai', 'deepseek', 'openai-compatible'].includes(provider)) {
+    throw new Error(`Unsupported extractor: ${provider}`);
+  }
+  const defaultBaseUrl = provider === 'deepseek'
+    ? 'https://api.deepseek.com/v1'
+    : 'https://api.openai.com/v1';
+  const baseUrl = (Deno.env.get('DEEPSEARCH_EXTRACT_BASE_URL') ?? defaultBaseUrl)
+    .trim()
+    .replace(/\/+$/, '');
+  const defaultModel = provider === 'deepseek' ? 'deepseek-chat' : 'gpt-4.1-mini';
+  const model = Deno.env.get('DEEPSEARCH_MODEL') ?? defaultModel;
+  const maxOutputTokens = intEnv('DEEPSEARCH_MAX_OUTPUT_TOKENS', 8192, 1024, 16384);
   const schema = type === 'assistance'
     ? {
       programName: 'string', issuingAgency: 'string', assistanceCategory: 'string',
@@ -185,15 +223,22 @@ Location: ${location}
 Sources:
 ${hits.map((hit, index) => `[${index + 1}] ${hit.title}\nURL: ${hit.url}\n${hit.content}`).join('\n\n')}`;
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    'User-Agent': 'emergenc-deepsearch/1.0',
+  };
+  // OpenCode Go asks every client for a stable session header so it can route
+  // and reuse prompt cache. Other OpenAI-compatible providers ignore it.
+  if (baseUrl.includes('opencode.ai')) headers['x-opencode-session'] = sessionId;
+
+  const response = await fetch(`${baseUrl}/chat/completions`, {
     method: 'POST',
-    headers: {
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-    },
+    headers,
     body: JSON.stringify({
       model,
       temperature: 0,
+      max_tokens: maxOutputTokens,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: 'You are a careful public-information extraction assistant. Never fabricate.' },
@@ -201,10 +246,37 @@ ${hits.map((hit, index) => `[${index + 1}] ${hit.title}\nURL: ${hit.url}\n${hit.
       ],
     }),
   });
-  if (!response.ok) throw new Error(`OpenAI ${response.status}`);
+  if (!response.ok) throw new Error(`${provider} ${response.status}`);
   const data = await response.json();
-  const text = data.choices?.[0]?.message?.content ?? '{}';
-  return JSON.parse(text);
+  const choice = data.choices?.[0];
+  const text = choice?.message?.content ?? '{}';
+  if (choice?.finish_reason === 'length') {
+    throw new Error(
+      'Model output hit the token limit. Reduce DEEPSEARCH_MAX_RESULTS '
+        + 'or raise DEEPSEARCH_MAX_OUTPUT_TOKENS.',
+    );
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Some OpenAI-compatible providers wrap JSON in markdown or add a preamble.
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(text.slice(start, end + 1));
+      } catch {
+        // Fall through to the diagnostic error below.
+      }
+    }
+    throw new Error(`Model returned invalid JSON: ${text.slice(0, 300)}`);
+  }
+}
+
+function intEnv(name: string, fallback: number, min: number, max: number): number {
+  const parsed = Number(Deno.env.get(name));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(parsed)));
 }
 
 function isArtifact(value: unknown): value is Record<string, unknown> {
