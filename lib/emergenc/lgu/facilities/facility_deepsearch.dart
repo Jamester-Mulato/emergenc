@@ -4,9 +4,11 @@ import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
 import '../../widgets/ec_kit.dart';
 import '../../widgets/ec_widgets.dart';
+import '../assistance/assistance_form.dart';
 import '../lgu_controller.dart';
 import '../lgu_ui.dart';
 import '../models/lgu_models.dart';
+import 'facility_form.dart';
 
 Future<void> showFacilityDeepSearch(BuildContext context) async {
   await showDialog<void>(
@@ -534,42 +536,24 @@ class _ReviewArtifactDialog extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   EcButton(
-                    label: controller.busy ? 'Saving…' : 'Save as pending',
+                    label: 'Save raw',
                     icon: Icons.save_alt_rounded,
+                    style: EcButtonStyle.secondary,
                     height: 42,
                     expanded: false,
                     onPressed: controller.busy
                         ? null
-                        : () async {
-                            try {
-                              await controller.saveDiscovery(
-                                artifact,
-                                searchId,
-                              );
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      assistance
-                                          ? 'Artifact saved in Assistance. Review it there.'
-                                          : 'Facility saved as discovered. Review it in Facilities.',
-                                    ),
-                                  ),
-                                );
-                              }
-                            } catch (_) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      controller.error ?? 'Save failed.',
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          },
+                        : () => _saveRaw(context, controller),
+                  ),
+                  const SizedBox(width: 8),
+                  EcButton(
+                    label: 'Edit & save',
+                    icon: Icons.edit_note_rounded,
+                    height: 42,
+                    expanded: false,
+                    onPressed: controller.busy
+                        ? null
+                        : () => _editAndSave(context, controller),
                   ),
                 ],
               ),
@@ -578,6 +562,199 @@ class _ReviewArtifactDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _saveRaw(
+    BuildContext context,
+    LguController controller,
+  ) async {
+    try {
+      await controller.saveDiscovery(artifact, searchId);
+      if (context.mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              assistance
+                  ? 'Artifact saved in Assistance. Review it there.'
+                  : 'Facility saved as discovered. Review it in Facilities.',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(controller.error ?? 'Save failed.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _editAndSave(
+    BuildContext context,
+    LguController controller,
+  ) async {
+    if (assistance) {
+      final draft = _draftProgramme();
+      final edited = await showDialog<LguProgramme>(
+        context: context,
+        builder: (_) => AssistanceFormDialog(existing: draft),
+      );
+      if (edited == null) return;
+      if (!context.mounted) return;
+      await _saveEdited(
+        context,
+        controller,
+        () => controller.saveProgramme(edited),
+        'Assistance artifact saved in Assistance.',
+      );
+    } else {
+      final draft = _draftFacility();
+      final edited = await showDialog<LguFacility>(
+        context: context,
+        builder: (_) => FacilityFormDialog(existing: draft),
+      );
+      if (edited == null) return;
+      if (!context.mounted) return;
+      await _saveEdited(
+        context,
+        controller,
+        () => controller.saveFacility(edited),
+        'Facility saved as discovered. Review it in Facilities.',
+      );
+    }
+  }
+
+  Future<void> _saveEdited(
+    BuildContext context,
+    LguController controller,
+    Future<void> Function() save,
+    String message,
+  ) async {
+    try {
+      await save();
+      if (context.mounted) {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(controller.error ?? 'Save failed.')),
+        );
+      }
+    }
+  }
+
+  LguFacility _draftFacility() {
+    final f = artifact.fields;
+    final id = newLguId();
+    final now = DateTime.now();
+    return LguFacility(
+      id: id,
+      officialName: '${f['officialName'] ?? 'Unnamed facility'}',
+      commonName: '${f['commonName'] ?? ''}',
+      facilityType: '${f['facilityType'] ?? 'other'}',
+      ownership: '${f['ownership'] ?? 'unknown'}',
+      address: '${f['address'] ?? ''}',
+      latitude: _double(f['latitude']),
+      longitude: _double(f['longitude']),
+      entranceLatitude: _double(f['entranceLatitude']),
+      entranceLongitude: _double(f['entranceLongitude']),
+      entranceAccessNote: '${f['entranceAccessNote'] ?? ''}',
+      hoursSummary: '${f['hoursSummary'] ?? ''}',
+      mainContactNumber: '${f['mainContactNumber'] ?? ''}',
+      facilityDescription: '${f['facilityDescription'] ?? ''}',
+      facilityImage: '${f['facilityImage'] ?? ''}',
+      availableServices: _services(f['availableServices']),
+      emergencyAvailability: '${f['emergencyAvailability'] ?? ''}',
+      verificationStatus: VerificationStatus.discovered,
+      publicationStatus: PublicationStatus.unpublished,
+      lastUpdatedAt: now,
+      lastSourceRetrievedAt: artifact.retrievalDate ?? now,
+      sources: _draftSources(id, 'facility'),
+    );
+  }
+
+  LguProgramme _draftProgramme() {
+    final f = artifact.fields;
+    final id = newLguId();
+    final now = DateTime.now();
+    return LguProgramme(
+      id: id,
+      programName: '${f['programName'] ?? 'Untitled programme'}',
+      issuingAgency: '${f['issuingAgency'] ?? ''}',
+      assistanceCategory: '${f['assistanceCategory'] ?? 'other'}',
+      description: '${f['description'] ?? ''}',
+      eligibleBeneficiaries: '${f['eligibleBeneficiaries'] ?? ''}',
+      eligibilityConditions: '${f['eligibilityConditions'] ?? ''}',
+      requiredDocuments: _strings(f['requiredDocuments']),
+      applicationProcedure: '${f['applicationProcedure'] ?? ''}',
+      benefitCoverage: '${f['benefitCoverage'] ?? ''}',
+      benefitAmount: f['benefitAmount'] as String?,
+      geographicCoverage: '${f['geographicCoverage'] ?? ''}',
+      applicationDeadline: _date(f['applicationDeadline']),
+      officialContact: '${f['officialContact'] ?? ''}',
+      retrievalDate: artifact.retrievalDate ?? now,
+      verificationStatus: VerificationStatus.discovered,
+      publicationStatus: PublicationStatus.unpublished,
+      lastUpdatedAt: now,
+      lastSourceRetrievedAt: artifact.retrievalDate ?? now,
+      sources: _draftSources(id, 'assistance'),
+    );
+  }
+
+  List<LguSource> _draftSources(String recordId, String recordType) => [
+    for (final source in artifact.sources)
+      LguSource(
+        id: newLguId(),
+        relatedRecordId: recordId,
+        recordType: recordType,
+        title: source.title,
+        url: source.url,
+        organization: source.organization,
+        sourceType: source.sourceType,
+        publicationDate: source.publicationDate,
+        retrievalDate: source.retrievalDate ?? artifact.retrievalDate,
+        reliabilityNotes: source.reliabilityNotes,
+      ),
+  ];
+
+  double? _double(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
+
+  DateTime? _date(Object? value) {
+    if (value is DateTime) return value;
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value);
+    }
+    return null;
+  }
+
+  List<String> _strings(Object? value) {
+    if (value is List) return [for (final item in value) '$item'];
+    return const [];
+  }
+
+  List<LguService> _services(Object? value) {
+    if (value is List) {
+      return [
+        for (final item in value)
+          if (item is Map)
+            LguService(
+              name: '${item['name'] ?? ''}',
+              availability: '${item['availability'] ?? 'unknown'}',
+              note: '${item['note'] ?? ''}',
+            ),
+      ];
+    }
+    return const [];
   }
 
   Widget _section(String title, List<Widget> children) {

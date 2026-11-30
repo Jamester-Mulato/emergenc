@@ -53,7 +53,7 @@ supporting surfaces, not additional primary tabs.
   remain prototypes.
 - **Backend:** Supabase/Postgres with Auth, Row Level Security, Storage, and
   Edge Functions. It owns content, verification and publication, freshness,
-  assistance discovery, manifest delivery, and the routing provider contract.
+  assistance discovery, and the routing provider contract.
 
 ## Structure
 

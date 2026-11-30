@@ -244,7 +244,7 @@ final List<DiscoveryArtifact> _assistanceFixtures = [
       'benefitCoverage':
           'Partial or full coverage of hospital charges, subject to assessment.',
       'geographicCoverage': 'Participating hospitals nationwide',
-      'officialContact': 'Not published in the fixture',
+      
     },
     sources: [
       _source(
@@ -285,7 +285,7 @@ final List<DiscoveryArtifact> _assistanceFixtures = [
       'benefitCoverage':
           'Cash or guarantee letter depending on assessment.',
       'geographicCoverage': 'Region XIII — nearest DSWD office',
-      'officialContact': 'Not published in the fixture',
+      
     },
     sources: [
       _source(
@@ -322,7 +322,7 @@ final List<DiscoveryArtifact> _assistanceFixtures = [
           'Coordinate with an accredited dialysis facility.',
       'benefitCoverage': 'Coverage per session, subject to PhilHealth case rates.',
       'geographicCoverage': 'Nationwide, accredited facilities',
-      'officialContact': 'Not published in the fixture',
+      
     },
     sources: [
       _source(
@@ -362,7 +362,7 @@ final List<DiscoveryArtifact> _assistanceFixtures = [
       'benefitCoverage':
           'Guarantee letter or reimbursement, subject to PCSO evaluation.',
       'geographicCoverage': 'Nationwide',
-      'officialContact': 'Not published in the fixture',
+      
     },
     sources: [
       _source(

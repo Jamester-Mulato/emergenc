@@ -11,6 +11,7 @@ declare
   v_source uuid := 'd0000001-0000-4000-8000-000000000001';
   v_media uuid := 'e0000001-0000-4000-8000-000000000001';
   v_program uuid;
+  v_program2 uuid;
   v_count integer;
   v_role text;
   v_status text;
@@ -138,6 +139,38 @@ begin
   from public.public_assistance where assistance_id = v_program;
   perform tests.assert_eq(
     v_count, 0, 'a past snapshot deadline is not publicly active'
+  );
+
+  -- The snapshot is authoritative: an unapproved working deadline cannot make a
+  -- published programme disappear or change its public deadline.
+  insert into public.assistance
+    (program_name, issuing_agency, assistance_category, description,
+     eligible_beneficiaries, application_procedure, geographic_coverage,
+     official_contact, application_deadline, verification_status, verified_by,
+     verified_at, publication_status, published_by, published_at,
+     published_version, published_snapshot)
+  values
+    ('Snapshot No Deadline', 'DSWD', 'financial_assistance', 'No deadline.',
+     'Residents.', 'Visit.', 'Cabadbaran City', 'Not published',
+     current_date - 1, 'verified', v_admin, now(), 'published', v_admin, now(),
+     1, jsonb_build_object(
+       'program_name', 'Snapshot No Deadline',
+       'issuing_agency', 'DSWD',
+       'assistance_category', 'financial_assistance',
+       'description', 'No deadline.',
+       'eligible_beneficiaries', 'Residents.',
+       'application_procedure', 'Visit.',
+       'geographic_coverage', 'Cabadbaran City',
+       'official_contact', 'Not published',
+       'required_documents', '[]'::jsonb
+     ))
+  returning assistance_id into v_program2;
+
+  select count(*) into v_count
+  from public.public_assistance where assistance_id = v_program2;
+  perform tests.assert_eq(
+    v_count, 1,
+    'the published snapshot deadline, not the working deadline, is public'
   );
 
   -- Important 1: operators cannot use the public views or read admin columns.

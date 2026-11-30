@@ -91,17 +91,24 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                         setState(() => _selectedId = facility.id);
                         showDialog<void>(
                           context: context,
-                          builder: (_) => Dialog(
-                            insetPadding: const EdgeInsets.all(12),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 760),
-                              child: SizedBox(
-                                height:
-                                    MediaQuery.sizeOf(context).height * .86,
-                                child: FacilityDetailPanel(facility: facility),
+                          builder: (dialogContext) {
+                            final latest =
+                                LguScope.of(dialogContext).facility(facility.id) ??
+                                    facility;
+                            return Dialog(
+                              insetPadding: const EdgeInsets.all(12),
+                              child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 760),
+                                child: SizedBox(
+                                  height:
+                                      MediaQuery.sizeOf(dialogContext).height *
+                                          .86,
+                                  child: FacilityDetailPanel(facility: latest),
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
                         );
                       }),
             ),

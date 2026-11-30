@@ -102,9 +102,16 @@ void main() {
     expect(find.text('Supporting sources'), findsWidgets);
     expect(find.text('Missing information'), findsWidgets);
     expect(find.text('Possible duplicates'), findsWidgets);
-    expect(find.text('Save as pending'), findsWidgets);
+    expect(find.text('Edit & save'), findsWidgets);
+    expect(find.text('Save raw'), findsWidgets);
 
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.text('Edit & save').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Save facility'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Close').first);
     await tester.pumpAndSettle();
   });
 
@@ -146,5 +153,10 @@ void main() {
     expect(find.text('Session'), findsOneWidget);
     expect(find.text('Add facility'), findsNothing);
     expect(find.text('Add programme'), findsNothing);
+
+    await controller.signOut();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('LGU sign in'), findsOneWidget);
   });
 }

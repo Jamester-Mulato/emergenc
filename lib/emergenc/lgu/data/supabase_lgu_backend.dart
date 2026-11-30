@@ -83,6 +83,7 @@ class SupabaseLguBackend implements LguBackend {
       role: LguRoleX.parse('${profile['account_role']}'),
       assignedFacilityId: profile['assigned_facility_id'] as String?,
       accountStatus: '${profile['account_status'] ?? 'active'}',
+      avatarUrl: '${profile['avatar_url'] ?? ''}',
     );
     if (user.accountStatus != 'active') {
       throw const LguException('This account is not active.');
@@ -197,8 +198,9 @@ class SupabaseLguBackend implements LguBackend {
     final body = _facilityBody(facility);
     if (exists) {
       final current = (existing.first as Map).cast<String, dynamic>();
-      if ('${current['publication_status']}' == 'published') {
+      if (_facilityMaterialChanged(current, facility)) {
         body['verification_status'] = 'pending_verification';
+        body['requires_reverification'] = true;
       }
       await _patch(
         '/rest/v1/facilities?facility_id=eq.${facility.id}',
@@ -209,6 +211,7 @@ class SupabaseLguBackend implements LguBackend {
       body['created_by'] = _user.id;
       await _post('/rest/v1/facilities', body);
     }
+    await _syncSources(facility.id, 'facility', facility.sources);
   }
 
   @override
@@ -244,8 +247,9 @@ class SupabaseLguBackend implements LguBackend {
     final body = _programmeBody(programme);
     if (exists) {
       final current = (existing.first as Map).cast<String, dynamic>();
-      if ('${current['publication_status']}' == 'published') {
+      if (_programmeMaterialChanged(current, programme)) {
         body['verification_status'] = 'pending_verification';
+        body['requires_reverification'] = true;
       }
       await _patch(
         '/rest/v1/assistance?assistance_id=eq.${programme.id}',
@@ -256,6 +260,7 @@ class SupabaseLguBackend implements LguBackend {
       body['created_by'] = _user.id;
       await _post('/rest/v1/assistance', body);
     }
+    await _syncSources(programme.id, 'assistance', programme.sources);
   }
 
   @override
@@ -514,12 +519,27 @@ class SupabaseLguBackend implements LguBackend {
 
   @override
   Future<void> updateProfile({required String fullName, String? avatarUrl}) async {
+    final current = _session;
+    if (current == null) throw const LguException('Sign in to continue.');
     await _patch(
-      '/rest/v1/profiles?user_id=eq.${_user.id}',
+      '/rest/v1/profiles?user_id=eq.${current.user.id}',
       {
         'full_name': fullName,
-        'avatar_url': avatarUrl ?? '',
+        'avatar_url': avatarUrl ?? current.user.avatarUrl,
       },
+    );
+    _session = LguSession(
+      user: LguUser(
+        id: current.user.id,
+        fullName: fullName,
+        email: current.user.email,
+        role: current.user.role,
+        assignedFacilityId: current.user.assignedFacilityId,
+        accountStatus: current.user.accountStatus,
+        avatarUrl: avatarUrl ?? current.user.avatarUrl,
+      ),
+      accessToken: current.accessToken,
+      refreshToken: current.refreshToken,
     );
   }
 
@@ -537,6 +557,144 @@ class SupabaseLguBackend implements LguBackend {
     if (response.statusCode != 200) {
       throw const LguException('Could not update the password.');
     }
+  }
+
+  Future<void> _syncSources(
+    String recordId,
+    String recordType,
+    List<LguSource> sources,
+  ) async {
+    if (sources.isEmpty) return;
+    final existing = await _get(
+      '/rest/v1/sources?select=source_title,source_url'
+      '&related_record_id=eq.$recordId&record_type=eq.$recordType',
+    );
+    final known = <String>{};
+    if (existing is List) {
+      for (final row in existing) {
+        if (row is Map) {
+          known.add('${row['source_title']}|${row['source_url']}');
+        }
+      }
+    }
+    for (final source in sources) {
+      final uri = Uri.tryParse(source.url.trim());
+      if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+        continue;
+      }
+      final title = source.title.trim().isEmpty ? source.url : source.title;
+      final key = '$title|${source.url}';
+      if (known.contains(key)) continue;
+      await _post('/rest/v1/sources', {
+        'related_record_id': recordId,
+        'record_type': recordType,
+        'source_title': title,
+        'source_url': source.url,
+        'issuing_organization': source.organization,
+        'source_type': source.sourceType,
+        'publication_date': _dateOnly(source.publicationDate),
+        'retrieval_date': _dateOnly(source.retrievalDate) ??
+            _dateOnly(DateTime.now()),
+        'source_reliability_notes': source.reliabilityNotes,
+        'created_by': _user.id,
+      });
+      known.add(key);
+    }
+  }
+
+  String? _dateOnly(DateTime? value) =>
+      value?.toIso8601String().substring(0, 10);
+
+  bool _facilityMaterialChanged(
+    Map<String, dynamic> current,
+    LguFacility facility,
+  ) {
+    String text(Object? value) => '${value ?? ''}';
+    double? number(Object? value) =>
+        value is num ? value.toDouble() : double.tryParse('${value ?? ''}');
+    if (text(current['official_name']) != facility.officialName) return true;
+    if (text(current['common_name']) != facility.commonName) return true;
+    if (text(current['facility_type']) != facility.facilityType) return true;
+    if (text(current['ownership']) != facility.ownership) return true;
+    if (text(current['address']) != facility.address) return true;
+    if (number(current['latitude']) != facility.latitude) return true;
+    if (number(current['longitude']) != facility.longitude) return true;
+    if (number(current['entrance_latitude']) != facility.entranceLatitude) {
+      return true;
+    }
+    if (number(current['entrance_longitude']) != facility.entranceLongitude) {
+      return true;
+    }
+    if (text(current['entrance_access_note']) != facility.entranceAccessNote) {
+      return true;
+    }
+    if (text(current['hours_summary']) != facility.hoursSummary) return true;
+    if (text(current['main_contact_number']) != facility.mainContactNumber) {
+      return true;
+    }
+    if (text(current['facility_description']) != facility.facilityDescription) {
+      return true;
+    }
+    if (text(current['facility_image']) != facility.facilityImage) return true;
+    if (jsonEncode(current['available_services'] ?? const []) !=
+        jsonEncode(
+          facility.availableServices.map((service) => service.toJson()).toList(),
+        )) {
+      return true;
+    }
+    if (text(current['emergency_availability']) !=
+        facility.emergencyAvailability) {
+      return true;
+    }
+    return false;
+  }
+
+  bool _programmeMaterialChanged(
+    Map<String, dynamic> current,
+    LguProgramme programme,
+  ) {
+    String text(Object? value) => '${value ?? ''}';
+    if (text(current['program_name']) != programme.programName) return true;
+    if (text(current['issuing_agency']) != programme.issuingAgency) return true;
+    if (text(current['assistance_category']) != programme.assistanceCategory) {
+      return true;
+    }
+    if (text(current['description']) != programme.description) return true;
+    if (text(current['eligible_beneficiaries']) !=
+        programme.eligibleBeneficiaries) {
+      return true;
+    }
+    if (text(current['eligibility_conditions']) !=
+        programme.eligibilityConditions) {
+      return true;
+    }
+    if (jsonEncode(current['required_documents'] ?? const []) !=
+        jsonEncode(programme.requiredDocuments)) {
+      return true;
+    }
+    if (text(current['application_procedure']) !=
+        programme.applicationProcedure) {
+      return true;
+    }
+    if (text(current['benefit_coverage']) != programme.benefitCoverage) {
+      return true;
+    }
+    if (text(current['benefit_amount']) != (programme.benefitAmount ?? '')) {
+      return true;
+    }
+    if (text(current['geographic_coverage']) != programme.geographicCoverage) {
+      return true;
+    }
+    final currentDeadline = text(current['application_deadline']);
+    final currentDate =
+        currentDeadline.isEmpty ? null : currentDeadline.substring(0, 10);
+    if (_dateOnly(programme.applicationDeadline) != currentDate) {
+      return true;
+    }
+    if (text(current['official_contact']) != programme.officialContact) {
+      return true;
+    }
+    return false;
   }
 
   Future<Map<String, List<LguSource>>> _allSources(String type) async {
@@ -654,11 +812,13 @@ class SupabaseLguBackend implements LguBackend {
   };
 
   Future<Object?> _get(String path, {String? token}) async {
-    final headers = Map<String, String>.of(_headers);
-    if (token != null) headers['Authorization'] = 'Bearer $token';
-    final response = await _client
-        .get(Uri.parse('$baseUrl$path'), headers: headers)
-        .timeout(const Duration(seconds: 20));
+    final response = await _send(() {
+      final headers = Map<String, String>.of(_headers);
+      if (token != null) headers['Authorization'] = 'Bearer $token';
+      return _client
+          .get(Uri.parse('$baseUrl$path'), headers: headers)
+          .timeout(const Duration(seconds: 20));
+    });
     return _decode(response);
   }
 
@@ -667,36 +827,79 @@ class SupabaseLguBackend implements LguBackend {
     Object body, {
     String prefer = 'return=minimal',
   }) async {
-    final response = await _client
-        .post(
-          Uri.parse('$baseUrl$path'),
-          headers: {..._headers, 'Prefer': prefer},
-          body: jsonEncode(body),
-        )
-        .timeout(const Duration(seconds: 20));
+    final response = await _send(
+      () => _client
+          .post(
+            Uri.parse('$baseUrl$path'),
+            headers: {..._headers, 'Prefer': prefer},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 20)),
+    );
     return _decode(response);
   }
 
   Future<Object?> _patch(String path, Object body) async {
-    final response = await _client
-        .patch(
-          Uri.parse('$baseUrl$path'),
-          headers: {..._headers, 'Prefer': 'return=minimal'},
-          body: jsonEncode(body),
-        )
-        .timeout(const Duration(seconds: 20));
+    final response = await _send(
+      () => _client
+          .patch(
+            Uri.parse('$baseUrl$path'),
+            headers: {..._headers, 'Prefer': 'return=minimal'},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 20)),
+    );
     return _decode(response);
   }
 
   Future<Object?> _rpc(String name, Map<String, dynamic> body) async {
+    final response = await _send(
+      () => _client
+          .post(
+            Uri.parse('$baseUrl/rest/v1/rpc/$name'),
+            headers: _headers,
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 25)),
+    );
+    return _decode(response);
+  }
+
+  Future<http.Response> _send(
+    Future<http.Response> Function() call,
+  ) async {
+    var response = await call();
+    final refresh = _session?.refreshToken ?? '';
+    if (response.statusCode == 401 && refresh.isNotEmpty) {
+      await _refreshSession(refresh);
+      response = await call();
+    }
+    return response;
+  }
+
+  Future<void> _refreshSession(String refreshToken) async {
     final response = await _client
         .post(
-          Uri.parse('$baseUrl/rest/v1/rpc/$name'),
-          headers: _headers,
-          body: jsonEncode(body),
+          Uri.parse('$baseUrl/auth/v1/token?grant_type=refresh_token'),
+          headers: {
+            'apikey': anonKey,
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'refresh_token': refreshToken}),
         )
-        .timeout(const Duration(seconds: 25));
-    return _decode(response);
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      _session = null;
+      throw const LguException('The session expired. Sign in again.');
+    }
+    final body = jsonDecode(response.body) as Map<String, dynamic>;
+    final current = _session;
+    if (current == null) return;
+    _session = LguSession(
+      user: current.user,
+      accessToken: '${body['access_token'] ?? ''}',
+      refreshToken: '${body['refresh_token'] ?? refreshToken}',
+    );
   }
 
   Object? _decode(http.Response response) {

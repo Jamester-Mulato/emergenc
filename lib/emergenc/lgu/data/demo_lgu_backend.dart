@@ -172,10 +172,11 @@ class DemoLguBackend implements LguBackend {
       final materialChanged = _facilityMaterialSignature(existing) !=
           _facilityMaterialSignature(facility);
       var updated = facility.copyWith(
-        verificationStatus: materialChanged &&
-                existing.publicationStatus == PublicationStatus.published
+        verificationStatus: materialChanged
             ? VerificationStatus.pendingVerification
             : existing.verificationStatus,
+        requiresReverification:
+            materialChanged ? true : existing.requiresReverification,
         verifiedBy: existing.verifiedBy,
         verifiedAt: existing.verifiedAt,
         publicationStatus: existing.publicationStatus,
@@ -234,6 +235,7 @@ class DemoLguBackend implements LguBackend {
       entranceAccessNote: entranceAccessNote ?? before.entranceAccessNote,
       facilityDescription: facilityDescription ?? before.facilityDescription,
       verificationStatus: VerificationStatus.pendingVerification,
+      requiresReverification: true,
       lastUpdatedAt: DateTime.now(),
       history: [
         ...before.history,
@@ -272,10 +274,11 @@ class DemoLguBackend implements LguBackend {
       final materialChanged = _programmeMaterialSignature(existing) !=
           _programmeMaterialSignature(programme);
       final updated = programme.copyWith(
-        verificationStatus: materialChanged &&
-                existing.publicationStatus == PublicationStatus.published
+        verificationStatus: materialChanged
             ? VerificationStatus.pendingVerification
             : existing.verificationStatus,
+        requiresReverification:
+            materialChanged ? true : existing.requiresReverification,
         verifiedBy: existing.verifiedBy,
         verifiedAt: existing.verifiedAt,
         publicationStatus: existing.publicationStatus,
@@ -344,6 +347,7 @@ class DemoLguBackend implements LguBackend {
           verifiedAt: DateTime.now(),
           nextReviewAt: DateTime.now().add(const Duration(days: 180)),
           rejectionReason: '',
+          requiresReverification: false,
         );
         historyAction = 'approved';
       case ReviewAction.needsReview:
@@ -356,6 +360,7 @@ class DemoLguBackend implements LguBackend {
         }
         after = before.copyWith(
           verificationStatus: VerificationStatus.needsReview,
+          requiresReverification: true,
           publicationStatus: wasPublished
               ? PublicationStatus.withdrawn
               : before.publicationStatus,
@@ -375,6 +380,7 @@ class DemoLguBackend implements LguBackend {
         after = before.copyWith(
           verificationStatus: VerificationStatus.rejected,
           rejectionReason: remarks,
+          requiresReverification: true,
           publicationStatus: wasPublished
               ? PublicationStatus.withdrawn
               : before.publicationStatus,
@@ -390,6 +396,7 @@ class DemoLguBackend implements LguBackend {
           verifiedAt: DateTime.now(),
           nextReviewAt: DateTime.now().add(const Duration(days: 180)),
           rejectionReason: '',
+          requiresReverification: false,
         );
         historyAction = 'reverified';
     }
@@ -430,6 +437,11 @@ class DemoLguBackend implements LguBackend {
         before.verifiedAt == null) {
       throw const LguException(
         'A facility must be verified before publication.',
+      );
+    }
+    if (before.requiresReverification) {
+      throw const LguException(
+        'Re-verify this facility before publishing it again.',
       );
     }
     if (before.officialName.trim().isEmpty ||
@@ -477,6 +489,7 @@ class DemoLguBackend implements LguBackend {
     }
     _facilities[index] = before.copyWith(
       publicationStatus: PublicationStatus.withdrawn,
+      requiresReverification: true,
       lastUpdatedAt: DateTime.now(),
       history: [
         ...before.history,
@@ -533,6 +546,7 @@ class DemoLguBackend implements LguBackend {
           verifiedAt: DateTime.now(),
           nextReviewAt: DateTime.now().add(const Duration(days: 90)),
           rejectionReason: '',
+          requiresReverification: false,
         );
         historyAction = 'approved';
       case ReviewAction.needsReview:
@@ -545,6 +559,7 @@ class DemoLguBackend implements LguBackend {
         }
         after = before.copyWith(
           verificationStatus: VerificationStatus.needsReview,
+          requiresReverification: true,
           publicationStatus: wasPublished
               ? PublicationStatus.withdrawn
               : before.publicationStatus,
@@ -564,6 +579,7 @@ class DemoLguBackend implements LguBackend {
         after = before.copyWith(
           verificationStatus: VerificationStatus.rejected,
           rejectionReason: remarks,
+          requiresReverification: true,
           publicationStatus: wasPublished
               ? PublicationStatus.withdrawn
               : before.publicationStatus,
@@ -579,6 +595,7 @@ class DemoLguBackend implements LguBackend {
           verifiedAt: DateTime.now(),
           nextReviewAt: DateTime.now().add(const Duration(days: 90)),
           rejectionReason: '',
+          requiresReverification: false,
         );
         historyAction = 'reverified';
     }
@@ -621,6 +638,11 @@ class DemoLguBackend implements LguBackend {
         'A programme must be verified before publication.',
       );
     }
+    if (before.requiresReverification) {
+      throw const LguException(
+        'Re-verify this programme before publishing it again.',
+      );
+    }
     if (before.isExpired) {
       throw const LguException(
         'A programme with a past deadline cannot be published.',
@@ -631,6 +653,7 @@ class DemoLguBackend implements LguBackend {
         before.description.trim().isEmpty ||
         before.eligibleBeneficiaries.trim().isEmpty ||
         before.applicationProcedure.trim().isEmpty ||
+        before.benefitCoverage.trim().isEmpty ||
         before.geographicCoverage.trim().isEmpty ||
         before.officialContact.trim().isEmpty) {
       throw const LguException(
@@ -674,6 +697,7 @@ class DemoLguBackend implements LguBackend {
     }
     _programmes[index] = before.copyWith(
       publicationStatus: PublicationStatus.withdrawn,
+      requiresReverification: true,
       lastUpdatedAt: DateTime.now(),
       history: [
         ...before.history,
@@ -1148,7 +1172,7 @@ class DemoLguBackend implements LguBackend {
           'Visit the nearest DSWD field office for assessment.',
       benefitCoverage: 'Cash or guarantee letter depending on assessment.',
       geographicCoverage: 'Region XIII — nearest DSWD office',
-      officialContact: 'Not published in the fixture',
+      officialContact: '',
       retrievalDate: now,
       verificationStatus: VerificationStatus.verified,
       verifiedBy: 'demo-admin',
@@ -1210,7 +1234,7 @@ class DemoLguBackend implements LguBackend {
       benefitCoverage:
           'Partial or full coverage, subject to assessment.',
       geographicCoverage: 'Participating hospitals nationwide',
-      officialContact: 'Not published in the fixture',
+      officialContact: '',
       retrievalDate: now,
       verificationStatus: VerificationStatus.pendingVerification,
       lastUpdatedAt: now,
@@ -1253,7 +1277,7 @@ class DemoLguBackend implements LguBackend {
       benefitCoverage:
           'Guarantee letter or reimbursement, subject to evaluation.',
       geographicCoverage: 'Nationwide',
-      officialContact: 'Not published in the fixture',
+      officialContact: '',
       retrievalDate: now,
       verificationStatus: VerificationStatus.discovered,
       lastUpdatedAt: now,

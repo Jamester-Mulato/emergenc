@@ -292,6 +292,7 @@ class LguFacility {
     this.verifiedAt,
     this.lastUpdatedAt,
     this.publicationStatus = PublicationStatus.unpublished,
+    this.requiresReverification = false,
     this.publishedBy,
     this.publishedAt,
     this.publishedVersion = 0,
@@ -328,6 +329,7 @@ class LguFacility {
   final DateTime? verifiedAt;
   final DateTime? lastUpdatedAt;
   final PublicationStatus publicationStatus;
+  final bool requiresReverification;
   final String? publishedBy;
   final DateTime? publishedAt;
   final int publishedVersion;
@@ -343,7 +345,6 @@ class LguFacility {
 
   bool get isPublished => publicationStatus == PublicationStatus.published;
   bool get isVerified => verificationStatus == VerificationStatus.verified;
-  bool get isOperatorEditableOnly => false;
 
   bool get isPublic =>
       isPublished &&
@@ -357,8 +358,6 @@ class LguFacility {
     final due = nextReviewAt;
     return due != null && due.isBefore(DateTime.now());
   }
-
-  bool get isExpiredAssistance => false;
 
   List<String> get missingFields {
     final missing = <String>[];
@@ -403,6 +402,7 @@ class LguFacility {
     DateTime? verifiedAt,
     DateTime? lastUpdatedAt,
     PublicationStatus? publicationStatus,
+    bool? requiresReverification,
     String? publishedBy,
     DateTime? publishedAt,
     int? publishedVersion,
@@ -437,6 +437,8 @@ class LguFacility {
       verifiedAt: verifiedAt ?? this.verifiedAt,
       lastUpdatedAt: lastUpdatedAt ?? this.lastUpdatedAt,
       publicationStatus: publicationStatus ?? this.publicationStatus,
+      requiresReverification:
+          requiresReverification ?? this.requiresReverification,
       publishedBy: publishedBy ?? this.publishedBy,
       publishedAt: publishedAt ?? this.publishedAt,
       publishedVersion: publishedVersion ?? this.publishedVersion,
@@ -475,6 +477,7 @@ class LguFacility {
     'verifiedAt': verifiedAt?.toIso8601String(),
     'lastUpdatedAt': lastUpdatedAt?.toIso8601String(),
     'publicationStatus': publicationStatus.code,
+    'requiresReverification': requiresReverification,
     'publishedBy': publishedBy,
     'publishedAt': publishedAt?.toIso8601String(),
     'publishedVersion': publishedVersion,
@@ -523,6 +526,11 @@ class LguFacility {
     publicationStatus: PublicationStatusX.parse(
       '${json['publicationStatus'] ?? json['publication_status']}',
     ),
+    requiresReverification:
+        (json['requiresReverification'] ??
+                json['requires_reverification'] ??
+                false) ==
+            true,
     publishedBy: (json['publishedBy'] ?? json['published_by']) as String?,
     publishedAt: _date(json['publishedAt'] ?? json['published_at']),
     publishedVersion:
@@ -567,6 +575,7 @@ class LguProgramme {
     this.verifiedAt,
     this.lastUpdatedAt,
     this.publicationStatus = PublicationStatus.unpublished,
+    this.requiresReverification = false,
     this.publishedBy,
     this.publishedAt,
     this.publishedVersion = 0,
@@ -602,6 +611,7 @@ class LguProgramme {
   final DateTime? verifiedAt;
   final DateTime? lastUpdatedAt;
   final PublicationStatus publicationStatus;
+  final bool requiresReverification;
   final String? publishedBy;
   final DateTime? publishedAt;
   final int publishedVersion;
@@ -626,12 +636,28 @@ class LguProgramme {
         .isBefore(DateTime(today.year, today.month, today.day));
   }
 
+  DateTime? get publishedDeadline {
+    final value = publishedSnapshot?['application_deadline'];
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value);
+    }
+    return null;
+  }
+
+  bool get publishedIsExpired {
+    final deadline = publishedDeadline;
+    if (deadline == null) return false;
+    final today = DateTime.now();
+    return DateTime(deadline.year, deadline.month, deadline.day)
+        .isBefore(DateTime(today.year, today.month, today.day));
+  }
+
   bool get isPublic =>
       isPublished &&
       publishedSnapshot != null &&
       verifiedBy != null &&
       verifiedAt != null &&
-      !isExpired &&
+      !publishedIsExpired &&
       (verificationStatus == VerificationStatus.verified ||
           verificationStatus == VerificationStatus.pendingVerification);
 
@@ -679,6 +705,7 @@ class LguProgramme {
     DateTime? verifiedAt,
     DateTime? lastUpdatedAt,
     PublicationStatus? publicationStatus,
+    bool? requiresReverification,
     String? publishedBy,
     DateTime? publishedAt,
     int? publishedVersion,
@@ -715,6 +742,8 @@ class LguProgramme {
       verifiedAt: verifiedAt ?? this.verifiedAt,
       lastUpdatedAt: lastUpdatedAt ?? this.lastUpdatedAt,
       publicationStatus: publicationStatus ?? this.publicationStatus,
+      requiresReverification:
+          requiresReverification ?? this.requiresReverification,
       publishedBy: publishedBy ?? this.publishedBy,
       publishedAt: publishedAt ?? this.publishedAt,
       publishedVersion: publishedVersion ?? this.publishedVersion,
@@ -752,6 +781,7 @@ class LguProgramme {
     'verifiedAt': verifiedAt?.toIso8601String(),
     'lastUpdatedAt': lastUpdatedAt?.toIso8601String(),
     'publicationStatus': publicationStatus.code,
+    'requiresReverification': requiresReverification,
     'publishedBy': publishedBy,
     'publishedAt': publishedAt?.toIso8601String(),
     'publishedVersion': publishedVersion,
@@ -803,6 +833,11 @@ class LguProgramme {
     publicationStatus: PublicationStatusX.parse(
       '${json['publicationStatus'] ?? json['publication_status']}',
     ),
+    requiresReverification:
+        (json['requiresReverification'] ??
+                json['requires_reverification'] ??
+                false) ==
+            true,
     publishedBy: (json['publishedBy'] ?? json['published_by']) as String?,
     publishedAt: _date(json['publishedAt'] ?? json['published_at']),
     publishedVersion:

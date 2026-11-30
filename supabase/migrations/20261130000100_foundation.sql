@@ -81,7 +81,9 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select coalesce(private.safe_date(p_snapshot ->> 'application_deadline'),
-                  p_working);
+  select case
+    when p_snapshot is null then p_working
+    else private.safe_date(p_snapshot ->> 'application_deadline')
+  end;
 $$;
 

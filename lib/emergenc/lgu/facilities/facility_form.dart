@@ -568,7 +568,10 @@ class _SourceDialogState extends State<_SourceDialog> {
             final title = _title.text.trim();
             final url = _url.text.trim();
             final uri = Uri.tryParse(url);
-            if (title.isEmpty || uri == null || !uri.hasScheme) {
+            final scheme = uri?.scheme.toLowerCase();
+            if (title.isEmpty ||
+                uri == null ||
+                (scheme != 'http' && scheme != 'https')) {
               return;
             }
             Navigator.pop(

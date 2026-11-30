@@ -49,7 +49,7 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
                         const SizedBox(height: 2),
                         Text(
                           '${visible.length} of ${controller.programmes.length} programmes · '
-                          'LGU-verified information only',
+                          'discovered and published records are kept separate',
                           style: EcTheme.small,
                         ),
                       ],
@@ -414,6 +414,12 @@ class _AssistanceOverlay extends StatelessWidget {
                           children: [
                             verificationPill(programme.verificationStatus),
                             publicationPill(programme.publicationStatus),
+                            if (programme.requiresReverification)
+                              const EcPill(
+                                label: 'Re-verification required',
+                                color: EcColors.amber800,
+                                soft: EcColors.amberSoft,
+                              ),
                             if (programme.isExpired)
                               const EcPill(
                                 label: 'Expired deadline',
@@ -712,7 +718,8 @@ class _AssistanceOverlay extends StatelessWidget {
                       ReviewAction.reverify,
                     ),
             ),
-          if (programme.verificationStatus == VerificationStatus.verified)
+          if (programme.verificationStatus == VerificationStatus.verified &&
+              !programme.requiresReverification)
             EcButton(
               label: programme.publicationStatus == PublicationStatus.published
                   ? 'Re-publish'

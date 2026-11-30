@@ -50,6 +50,7 @@ create table public.facilities (
     check (publication_status in (
       'unpublished', 'published', 'expired', 'withdrawn'
     )),
+  requires_reverification boolean not null default false,
   published_by uuid references public.profiles(user_id) on delete set null,
   published_at timestamptz,
   published_snapshot jsonb,

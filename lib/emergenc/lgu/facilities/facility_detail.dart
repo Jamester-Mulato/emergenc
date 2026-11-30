@@ -200,6 +200,12 @@ class FacilityDetailPanel extends StatelessWidget {
                       children: [
                         verificationPill(facility.verificationStatus),
                         publicationPill(facility.publicationStatus),
+                        if (facility.requiresReverification)
+                          const EcPill(
+                            label: 'Re-verification required',
+                            color: EcColors.amber800,
+                            soft: EcColors.amberSoft,
+                          ),
                         EcPill(
                           label: facilityTypes[facility.facilityType] ??
                               facility.facilityType,
@@ -373,7 +379,8 @@ class FacilityDetailPanel extends StatelessWidget {
                   ? null
                   : () => _review(context, controller, ReviewAction.reverify),
             ),
-          if (facility.verificationStatus == VerificationStatus.verified)
+          if (facility.verificationStatus == VerificationStatus.verified &&
+              !facility.requiresReverification)
             EcButton(
               label: facility.publicationStatus == PublicationStatus.published
                   ? 'Re-publish'

@@ -84,9 +84,12 @@ void _snack(BuildContext context, String message) {
 }
 
 String newLguId() {
-  final now = DateTime.now().microsecondsSinceEpoch;
-  final random = Random().nextInt(0x7fffffff).toRadixString(16);
-  return 'lgu-$now-$random';
+  final random = Random.secure();
+  String hex(int length) => List.generate(
+    length,
+    (_) => random.nextInt(16).toRadixString(16),
+  ).join();
+  return '${hex(8)}-${hex(4)}-4${hex(3)}-a${hex(3)}-${hex(12)}';
 }
 
 class LguField extends StatelessWidget {

@@ -31,7 +31,7 @@ class _EmergenCAppState extends State<EmergenCApp> {
     super.initState();
     unawaited(ManifestStore.instance.load());
     unawaited(_loadCatalogue());
-    unawaited(_lgu.initialize());
+    if (kIsWeb) unawaited(_lgu.initialize());
   }
 
   Future<void> _loadCatalogue() async {

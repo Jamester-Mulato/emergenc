@@ -155,11 +155,13 @@ class _AssistanceFormDialogState extends State<AssistanceFormDialog> {
                         label: 'Description *',
                         controller: _description,
                         maxLines: 3,
+                        validator: _required,
                       ),
                       LguField(
                         label: 'Eligible beneficiaries *',
                         controller: _eligible,
                         maxLines: 2,
+                        validator: _required,
                       ),
                       LguField(
                         label: 'Eligibility conditions',
@@ -176,11 +178,13 @@ class _AssistanceFormDialogState extends State<AssistanceFormDialog> {
                         label: 'Application procedure *',
                         controller: _procedure,
                         maxLines: 3,
+                        validator: _required,
                       ),
                       _row(
                         LguField(
                           label: 'Benefit coverage *',
                           controller: _coverage,
+                          validator: _required,
                         ),
                         LguField(
                           label: 'Published amount (optional)',
@@ -192,6 +196,7 @@ class _AssistanceFormDialogState extends State<AssistanceFormDialog> {
                         LguField(
                           label: 'Geographic coverage *',
                           controller: _geographic,
+                          validator: _required,
                         ),
                         LguField(
                           label: 'Application deadline',
@@ -203,6 +208,7 @@ class _AssistanceFormDialogState extends State<AssistanceFormDialog> {
                       LguField(
                         label: 'Official contact *',
                         controller: _contact,
+                        validator: _required,
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -327,6 +333,9 @@ class _AssistanceFormDialogState extends State<AssistanceFormDialog> {
       ],
     ),
   );
+
+  String? _required(String? value) =>
+      (value == null || value.trim().isEmpty) ? 'Required.' : null;
 
   String? _dateValidator(String? value) {
     final text = value?.trim() ?? '';
@@ -464,7 +473,12 @@ class _AssistanceSourceDialogState extends State<_AssistanceSourceDialog> {
             final title = _title.text.trim();
             final url = _url.text.trim();
             final uri = Uri.tryParse(url);
-            if (title.isEmpty || uri == null || !uri.hasScheme) return;
+            final scheme = uri?.scheme.toLowerCase();
+            if (title.isEmpty ||
+                uri == null ||
+                (scheme != 'http' && scheme != 'https')) {
+              return;
+            }
             Navigator.pop(
               context,
               LguSource(

@@ -54,7 +54,8 @@ begin
         verified_by = auth.uid(),
         verified_at = now(),
         next_review_at = now() + interval '180 days',
-        rejection_reason = null
+        rejection_reason = null,
+        requires_reverification = false
     where facility_id = p_facility_id
     returning * into v_after;
     v_action := 'approved';
@@ -66,6 +67,7 @@ begin
     end if;
     update public.facilities
     set verification_status = 'needs_review',
+        requires_reverification = true,
         publication_status = case
           when publication_status = 'published' then 'withdrawn'
           else publication_status
@@ -89,6 +91,7 @@ begin
     update public.facilities
     set verification_status = 'rejected',
         rejection_reason = p_remarks,
+        requires_reverification = true,
         publication_status = case
           when publication_status = 'published' then 'withdrawn'
           else publication_status
@@ -113,7 +116,8 @@ begin
         verified_by = auth.uid(),
         verified_at = now(),
         next_review_at = now() + interval '180 days',
-        rejection_reason = null
+        rejection_reason = null,
+        requires_reverification = false
     where facility_id = p_facility_id
     returning * into v_after;
     v_action := 'reverified';
@@ -173,10 +177,15 @@ begin
       using errcode = '23514';
   end if;
 
-  if v_before.official_name is null
+  if v_before.requires_reverification then
+    raise exception 'Re-verify this facility before publishing it again.'
+      using errcode = '23514';
+  end if;
+
+  if nullif(btrim(v_before.official_name), '') is null
      or v_before.facility_type is null
      or v_before.ownership is null
-     or v_before.address is null
+     or nullif(btrim(v_before.address), '') is null
      or v_before.latitude is null
      or v_before.longitude is null then
     raise exception 'A facility needs its name, type, ownership, address and building coordinates before publication.'
@@ -262,7 +271,8 @@ begin
 
   update public.facilities
   set publication_status = 'withdrawn',
-      withdrawn_at = now()
+      withdrawn_at = now(),
+      requires_reverification = true
   where facility_id = p_facility_id
   returning * into v_after;
 
@@ -328,7 +338,8 @@ begin
         verified_by = auth.uid(),
         verified_at = now(),
         next_review_at = now() + interval '90 days',
-        rejection_reason = null
+        rejection_reason = null,
+        requires_reverification = false
     where assistance_id = p_assistance_id
     returning * into v_after;
     v_action := 'approved';
@@ -340,6 +351,7 @@ begin
     end if;
     update public.assistance
     set verification_status = 'needs_review',
+        requires_reverification = true,
         publication_status = case
           when publication_status = 'published' then 'withdrawn'
           else publication_status
@@ -363,6 +375,7 @@ begin
     update public.assistance
     set verification_status = 'rejected',
         rejection_reason = p_remarks,
+        requires_reverification = true,
         publication_status = case
           when publication_status = 'published' then 'withdrawn'
           else publication_status
@@ -387,7 +400,8 @@ begin
         verified_by = auth.uid(),
         verified_at = now(),
         next_review_at = now() + interval '90 days',
-        rejection_reason = null
+        rejection_reason = null,
+        requires_reverification = false
     where assistance_id = p_assistance_id
     returning * into v_after;
     v_action := 'reverified';
@@ -447,14 +461,19 @@ begin
       using errcode = '23514';
   end if;
 
-  if v_before.program_name is null
-     or v_before.issuing_agency is null
+  if v_before.requires_reverification then
+    raise exception 'Re-verify this programme before publishing it again.'
+      using errcode = '23514';
+  end if;
+
+  if nullif(btrim(v_before.program_name), '') is null
+     or nullif(btrim(v_before.issuing_agency), '') is null
      or v_before.assistance_category is null
-     or v_before.description is null
-     or v_before.eligible_beneficiaries is null
-     or v_before.application_procedure is null
-     or v_before.geographic_coverage is null
-     or v_before.official_contact is null then
+     or nullif(btrim(v_before.description), '') is null
+     or nullif(btrim(v_before.eligible_beneficiaries), '') is null
+     or nullif(btrim(v_before.application_procedure), '') is null
+     or nullif(btrim(v_before.geographic_coverage), '') is null
+     or nullif(btrim(v_before.official_contact), '') is null then
     raise exception 'A programme needs its public fields before publication.'
       using errcode = '23514';
   end if;
@@ -543,7 +562,8 @@ begin
 
   update public.assistance
   set publication_status = 'withdrawn',
-      withdrawn_at = now()
+      withdrawn_at = now(),
+      requires_reverification = true
   where assistance_id = p_assistance_id
   returning * into v_after;
 
