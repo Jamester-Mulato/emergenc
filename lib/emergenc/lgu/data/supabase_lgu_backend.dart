@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -130,12 +131,17 @@ class SupabaseLguBackend implements LguBackend {
 
   @override
   Future<List<LguFacility>> facilities() async {
-    final rows = await _get(
-      '/rest/v1/lgu_facilities?select=*&order=last_updated_at.desc',
-    );
+    final path = _isAdmin
+        ? '/rest/v1/lgu_facilities?select=*&order=last_updated_at.desc'
+        : '/rest/v1/operator_facility?select=*';
+    final rows = await _get(path);
     if (rows is! List) return const [];
-    final sources = await _allSources('facility');
-    final history = await _allHistory('facility');
+    final sources = _isAdmin
+        ? await _allSources('facility')
+        : <String, List<LguSource>>{};
+    final history = _isAdmin
+        ? await _allHistory('facility')
+        : <String, List<LguHistoryEntry>>{};
     return [
       for (final row in rows)
         if (row is Map)
@@ -706,9 +712,11 @@ class SupabaseLguBackend implements LguBackend {
   }
 
   String _uuid() {
-    final now = DateTime.now().microsecondsSinceEpoch.toRadixString(16);
-    final random = DateTime.now().hashCode.toRadixString(16).padLeft(8, '0');
-    return '${now.substring(0, 8)}-${now.substring(8, 12)}-4'
-        '${now.substring(12, 15)}-a$random-${random.padRight(12, '0').substring(0, 12)}';
+    final random = Random.secure();
+    String hex(int length) => List.generate(
+      length,
+      (_) => random.nextInt(16).toRadixString(16),
+    ).join();
+    return '${hex(8)}-${hex(4)}-4${hex(3)}-a${hex(3)}-${hex(12)}';
   }
 }

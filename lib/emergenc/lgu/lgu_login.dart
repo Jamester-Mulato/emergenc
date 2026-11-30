@@ -14,9 +14,22 @@ class LguLoginScreen extends StatefulWidget {
 }
 
 class _LguLoginScreenState extends State<LguLoginScreen> {
-  final _email = TextEditingController(text: 'cho@emergenc.local');
-  final _password = TextEditingController(text: 'demo1234');
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _showPassword = false;
+  bool _loadedDefaults = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_loadedDefaults) {
+      if (LguScope.of(context).isDemo) {
+        _email.text = 'cho@emergenc.local';
+        _password.text = 'demo1234';
+      }
+      _loadedDefaults = true;
+    }
+  }
 
   @override
   void dispose() {
