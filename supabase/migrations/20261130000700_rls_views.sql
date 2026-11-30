@@ -1,4 +1,5 @@
--- Public projections, row-level security, and the operator update RPC.
+-- Public projections, role-scoped projections, row-level security, and the
+-- operator update RPC.
 grant usage on schema public to anon, authenticated;
 
 revoke all on public.facilities, public.assistance from anon, authenticated;
@@ -19,17 +20,19 @@ select
   case when f.published_snapshot is null then f.address
        else f.published_snapshot ->> 'address' end as address,
   case when f.published_snapshot is null then f.latitude
-       else (f.published_snapshot ->> 'latitude')::double precision end
+       else private.safe_numeric(f.published_snapshot ->> 'latitude') end
     as latitude,
   case when f.published_snapshot is null then f.longitude
-       else (f.published_snapshot ->> 'longitude')::double precision end
+       else private.safe_numeric(f.published_snapshot ->> 'longitude') end
     as longitude,
   case when f.published_snapshot is null then f.entrance_latitude
-       else (f.published_snapshot ->> 'entrance_latitude')::double precision end
-    as entrance_latitude,
+       else private.safe_numeric(
+         f.published_snapshot ->> 'entrance_latitude'
+       ) end as entrance_latitude,
   case when f.published_snapshot is null then f.entrance_longitude
-       else (f.published_snapshot ->> 'entrance_longitude')::double precision end
-    as entrance_longitude,
+       else private.safe_numeric(
+         f.published_snapshot ->> 'entrance_longitude'
+       ) end as entrance_longitude,
   case when f.published_snapshot is null then f.entrance_access_note
        else f.published_snapshot ->> 'entrance_access_note' end
     as entrance_access_note,
@@ -65,8 +68,7 @@ left join lateral (
         'organization', s.issuing_organization,
         'source_type', s.source_type,
         'publication_date', s.publication_date,
-        'retrieval_date', s.retrieval_date,
-        'reliability_notes', s.source_reliability_notes
+        'retrieval_date', s.retrieval_date
       )
       order by s.publication_date desc nulls last, s.retrieval_date desc
     ),
@@ -78,7 +80,10 @@ left join lateral (
 ) src on true
 where f.publication_status = 'published'
   and f.duplicate_of is null
-  and (f.verification_status = 'verified' or f.published_snapshot is not null);
+  and f.published_snapshot is not null
+  and f.verified_by is not null
+  and f.verified_at is not null
+  and f.verification_status in ('verified', 'pending_verification');
 
 create or replace view public.public_assistance
 with (security_barrier = true)
@@ -114,16 +119,16 @@ select
   case when a.published_snapshot is null then a.geographic_coverage
        else a.published_snapshot ->> 'geographic_coverage' end
     as geographic_coverage,
-  case when a.published_snapshot is null then a.application_deadline
-       else (a.published_snapshot ->> 'application_deadline')::date end
-    as application_deadline,
+  private.effective_deadline(
+    a.published_snapshot, a.application_deadline
+  ) as application_deadline,
   case when a.published_snapshot is null then a.official_contact
        else a.published_snapshot ->> 'official_contact' end as official_contact,
   case when a.published_snapshot is null then a.retrieval_date
-       else (a.published_snapshot ->> 'retrieval_date')::date end
+       else private.safe_date(a.published_snapshot ->> 'retrieval_date') end
     as retrieval_date,
   case when a.published_snapshot is null then a.publication_date
-       else (a.published_snapshot ->> 'publication_date')::date end
+       else private.safe_date(a.published_snapshot ->> 'publication_date') end
     as publication_date,
   a.verified_at,
   a.last_updated_at,
@@ -141,8 +146,7 @@ left join lateral (
         'organization', s.issuing_organization,
         'source_type', s.source_type,
         'publication_date', s.publication_date,
-        'retrieval_date', s.retrieval_date,
-        'reliability_notes', s.source_reliability_notes
+        'retrieval_date', s.retrieval_date
       )
       order by s.publication_date desc nulls last, s.retrieval_date desc
     ),
@@ -154,8 +158,18 @@ left join lateral (
 ) src on true
 where a.publication_status = 'published'
   and a.duplicate_of is null
-  and (a.verification_status = 'verified' or a.published_snapshot is not null)
-  and (a.application_deadline is null or a.application_deadline >= current_date);
+  and a.published_snapshot is not null
+  and a.verified_by is not null
+  and a.verified_at is not null
+  and a.verification_status in ('verified', 'pending_verification')
+  and (
+    private.effective_deadline(
+      a.published_snapshot, a.application_deadline
+    ) is null
+    or private.effective_deadline(
+      a.published_snapshot, a.application_deadline
+    ) >= (now() at time zone 'Asia/Manila')::date
+  );
 
 create or replace view public.public_media_resources
 with (security_barrier = true)
@@ -167,7 +181,6 @@ select
   description,
   media_type,
   original_source,
-  licensing_permission,
   file_location,
   duration,
   duration_seconds,
@@ -181,12 +194,68 @@ select
 from public.media_resources
 where review_status = 'approved';
 
-grant select on public.public_facilities to anon, authenticated;
-grant select on public.public_assistance to anon, authenticated;
-grant select on public.public_media_resources to anon, authenticated;
+-- LGU projections. Administrators read everything through this view; operators
+-- read a whitelisted projection of their assigned facility only.
+create or replace view public.lgu_facilities
+with (security_barrier = true)
+as
+select f.*
+from public.facilities f
+where (select private.is_admin());
 
--- Administrators manage the base records. Operators only read their own
--- facility; operator changes go through the restricted RPC below.
+create or replace view public.lgu_assistance
+with (security_barrier = true)
+as
+select a.*
+from public.assistance a
+where (select private.is_admin());
+
+create or replace view public.operator_facility
+with (security_barrier = true)
+as
+select
+  facility_id,
+  official_name,
+  common_name,
+  facility_type,
+  ownership,
+  address,
+  latitude,
+  longitude,
+  entrance_latitude,
+  entrance_longitude,
+  entrance_access_note,
+  hours_summary,
+  main_contact_number,
+  facility_description,
+  facility_image,
+  available_services,
+  emergency_availability,
+  verification_status,
+  publication_status,
+  verified_at,
+  last_updated_at,
+  last_source_retrieved_at,
+  next_review_at
+from public.facilities
+where (select private.is_operator())
+  and facility_id = (select private.operator_facility_id());
+
+grant select on public.public_facilities to anon;
+grant select on public.public_assistance to anon;
+grant select on public.public_media_resources to anon;
+
+grant select on public.lgu_facilities to authenticated;
+grant select on public.lgu_assistance to authenticated;
+grant select on public.operator_facility to authenticated;
+
+-- Base-table reads are limited to the identifier needed for scoped updates.
+-- Full reads go through the role projections above.
+grant select (facility_id) on public.facilities to authenticated;
+grant select (assistance_id) on public.assistance to authenticated;
+grant insert, update on public.facilities to authenticated;
+grant insert, update on public.assistance to authenticated;
+
 create policy facilities_admin_read on public.facilities
   for select to authenticated
   using ((select private.is_admin()));
@@ -268,8 +337,9 @@ begin
 end;
 $$;
 
-grant select, insert, update on public.facilities to authenticated;
-grant select, insert, update on public.assistance to authenticated;
+revoke execute on function public.operator_submit_facility_update(
+  uuid, text, text, text, jsonb, text, text
+) from public;
 grant execute on function public.operator_submit_facility_update(
   uuid, text, text, text, jsonb, text, text
 ) to authenticated;

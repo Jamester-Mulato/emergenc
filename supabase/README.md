@@ -46,7 +46,7 @@ npx supabase db push
 
 `supabase db reset` applies migrations and `seed.sql` to the linked local stack.
 The production project must provide `auth.users`, `auth.uid()`, `auth.jwt()`,
-`supabase_realtime`, and Storage. The migrations use those objects when present.
+and Storage. The bucket migration is a no-op where the `storage` schema is absent.
 
 ## Domain model
 
@@ -68,26 +68,38 @@ The production project must provide `auth.users`, `auth.uid()`, `auth.jwt()`,
   modified events; review and publication actions add their own rows in later
   stages. Client roles have no update or delete grant.
 - **DeepSearch.** `deepsearch_searches` stores each session, its query, location,
-  status, result count, and errors so officers can distinguish sessions.
+  status, result count, and errors. `deepsearch_results` links each discovered
+  facility or programme to the session that produced it.
 - **Media.** `media_resources` stores approved instructional media, licensing,
   file location, checksum, language, duration, review status, reviewer, review
   date, and version. Offline distribution requires a licence, file, and SHA-256.
+  Hosted Storage buckets `facility-images`, `media`, and `avatars` are created by
+  the storage migration with public-read/admin-write (or owner-write) policies.
 - **Public views.** `public_facilities`, `public_assistance`, and
-  `public_media_resources` expose published-safe columns only. Citizens and
-  `anon` have no base-table access. The views use the published snapshot when one
-  exists.
+  `public_media_resources` expose published-safe columns only to `anon`. They use
+  the published snapshot and hide never-verified, rejected, needs-review,
+  withdrawn, duplicate, and past-deadline records. `lgu_facilities` and
+  `lgu_assistance` are the administrator projections; `operator_facility` is the
+  whitelisted projection for a facility operator.
 
 ## Roles and RLS
 
 - `anon`: select on the three public views only.
 - `authenticated` citizen: not used; there are no citizen accounts.
-- `facility_operator`: select on their assigned facility only. Changes go through
+- `facility_operator`: select on `operator_facility` (their assigned facility,
+  safe columns only). Changes go through
   `public.operator_submit_facility_update(...)`, which updates only hours,
   contact, emergency availability, services, entrance note, and description, and
   returns the record to `pending_verification`. The published snapshot is not
   modified.
-- `lgu_admin`: read/write facilities and assistance, sources, searches, media,
-  and read history. Delete is not granted; records are withdrawn instead.
+- `lgu_admin`: read `lgu_facilities` and `lgu_assistance`; write base records,
+  sources, searches, and media; read history. Provision operators with
+  `admin_provision_operator(...)` and suspend/disable accounts with
+  `admin_set_account_status(...)`. Delete is not granted; records are withdrawn
+  instead.
+- Sources are append-friendly: the original URL, target, and record type are
+  immutable, and source inserts/updates are audited. Add another source rather
+  than rewriting the original link.
 
 ## Test suites
 
@@ -100,6 +112,7 @@ The production project must provide `auth.users`, `auth.uid()`, `auth.jwt()`,
 | `50_provenance.sql` | multiple sources, append-only history, search sessions |
 | `60_media.sql` | approval evidence, offline licensing/file/checksum, audit |
 | `70_rls.sql` | public visibility, anon grants, operator scope, admin reads, RPC |
+| `80_regressions.sql` | snapshot provenance, deadline projection, operator scope, provisioning, source integrity, DeepSearch links, anon denials |
 | `70_seed.sql` | seed accounts and the unpublished, incomplete seed facility |
 
 ## Stage 1 scope

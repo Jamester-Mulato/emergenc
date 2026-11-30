@@ -61,21 +61,13 @@ create table public.assistance (
   constraint assistance_published_verified check (
     publication_status <> 'published'
     or (
-      published_by is not null
+      verified_by is not null
+      and verified_at is not null
+      and published_by is not null
       and published_at is not null
-      and (
-        published_snapshot is not null
-        or (
-          verification_status = 'verified'
-          and program_name is not null
-          and issuing_agency is not null
-          and description is not null
-          and eligible_beneficiaries is not null
-          and application_procedure is not null
-          and geographic_coverage is not null
-          and official_contact is not null
-        )
-      )
+      and published_snapshot is not null
+      and jsonb_typeof(published_snapshot) = 'object'
+      and published_version >= 1
     )
   ),
   constraint assistance_not_own_duplicate check (
@@ -109,6 +101,57 @@ $$;
 create trigger assistance_touch
   before update on public.assistance
   for each row execute function private.touch_assistance();
+
+create or replace function private.guard_assistance_publication()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.published_snapshot is not null then
+    if jsonb_typeof(new.published_snapshot) <> 'object' then
+      raise exception 'published_snapshot must be a JSON object'
+        using errcode = '23514';
+    end if;
+
+    if tg_op = 'INSERT'
+       or old.published_snapshot is distinct from new.published_snapshot then
+      if new.verification_status <> 'verified'
+         or new.verified_by is null
+         or new.verified_at is null then
+        raise exception 'A publication snapshot requires a verified record'
+          using errcode = '23514';
+      end if;
+      if new.published_version < 1 then
+        raise exception 'A publication snapshot requires a published version'
+          using errcode = '23514';
+      end if;
+    end if;
+  end if;
+
+  if new.publication_status = 'published' then
+    if new.published_snapshot is null
+       or new.verified_by is null
+       or new.verified_at is null
+       or new.published_by is null
+       or new.published_at is null then
+      raise exception 'Published records require verification and a snapshot'
+        using errcode = '23514';
+    end if;
+    if new.verification_status in ('discovered', 'needs_review', 'rejected') then
+      raise exception 'Published records cannot be in verification state %',
+        new.verification_status using errcode = '23514';
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+create trigger assistance_guard_publication
+  before insert or update on public.assistance
+  for each row execute function private.guard_assistance_publication();
 
 alter table public.assistance enable row level security;
 alter table public.assistance force row level security;

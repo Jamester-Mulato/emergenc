@@ -87,6 +87,28 @@ begin
 end;
 $$;
 
+create or replace function tests.assert_sqlstate(
+  p_sql text,
+  p_state text,
+  p_message text
+)
+returns void
+language plpgsql
+as $$
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    if sqlstate = p_state then
+      return;
+    end if;
+    raise exception 'ASSERT FAILED: % (sqlstate=%, expected=%)',
+      p_message, sqlstate, p_state;
+  end;
+  raise exception 'ASSERT FAILED: expected error: %', p_message;
+end;
+$$;
+
 create or replace function tests.set_user(p_user uuid)
 returns void
 language plpgsql

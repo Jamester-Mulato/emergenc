@@ -7,7 +7,9 @@ declare
 begin
   insert into auth.users (id, email) values
     (v_admin, 'admin@emergenc.local'),
-    (v_operator, 'operator@emergenc.local');
+    (v_operator, 'operator@emergenc.local'),
+    ('44444444-4444-4444-8444-444444444444', 'unassigned@emergenc.local'),
+    ('55555555-5555-4555-8555-555555555555', 'admin2@emergenc.local');
 
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address)

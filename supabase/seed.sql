@@ -3,14 +3,14 @@
 -- invented. Apply after migrations.
 insert into auth.users (id, email)
 values
-  ('99999999-9999-4999-8999-999999999999', 'cho@cabadbaran.gov.ph'),
-  ('88888888-8888-4888-8888-888888888888', 'operator@cabadbaran.gov.ph')
+  ('99999999-9999-4999-8999-999999999999', 'seed-cho@emergenc.local'),
+  ('88888888-8888-4888-8888-888888888888', 'seed-operator@emergenc.local')
 on conflict do nothing;
 
 insert into public.profiles (user_id, full_name, email, account_role)
 values
   ('99999999-9999-4999-8999-999999999999',
-   'City Health Office Administrator', 'cho@cabadbaran.gov.ph', 'lgu_admin')
+   'City Health Office Administrator', 'seed-cho@emergenc.local', 'lgu_admin')
 on conflict do nothing;
 
 insert into public.facilities
@@ -29,6 +29,6 @@ insert into public.profiles
   (user_id, full_name, email, account_role, assigned_facility_id)
 values
   ('88888888-8888-4888-8888-888888888888',
-   'Seed Facility Operator', 'operator@cabadbaran.gov.ph',
+   'Seed Facility Operator', 'seed-operator@emergenc.local',
    'facility_operator', '77777777-7777-4777-8777-777777777777')
 on conflict do nothing;

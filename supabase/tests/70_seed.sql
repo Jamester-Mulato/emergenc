@@ -16,16 +16,16 @@ declare
 begin
   select count(*) into v_count
   from public.profiles
-  where email in ('cho@cabadbaran.gov.ph', 'operator@cabadbaran.gov.ph');
+  where email in ('seed-cho@emergenc.local', 'seed-operator@emergenc.local');
 
   perform tests.assert_eq(v_count, 2, 'seed creates exactly two LGU accounts');
 
   select account_role into v_role
-  from public.profiles where email = 'cho@cabadbaran.gov.ph';
+  from public.profiles where email = 'seed-cho@emergenc.local';
   perform tests.assert_eq(v_role, 'lgu_admin', 'seed admin has lgu_admin role');
 
   select account_role, assigned_facility_id into v_role, v_assigned
-  from public.profiles where email = 'operator@cabadbaran.gov.ph';
+  from public.profiles where email = 'seed-operator@emergenc.local';
   perform tests.assert_eq(
     v_role, 'facility_operator', 'seed operator has facility_operator role'
   );

@@ -50,3 +50,6 @@ app.*.map.json
 # Local backend tooling
 .tmp/
 supabase/.temp/
+
+# Superpowers execution workspace (scratch)
+.superpowers/sdd/

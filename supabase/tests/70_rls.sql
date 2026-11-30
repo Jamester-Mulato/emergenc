@@ -21,11 +21,11 @@ begin
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
      verification_status, verified_by, verified_at, publication_status,
-     published_by, published_at, published_snapshot)
+     published_by, published_at, published_version, published_snapshot)
   values
     (v_assigned, 'Published Test Hospital', 'hospital', 'city_government',
      'Published Address', 'verified', v_admin, now(), 'published', v_admin,
-     now(), jsonb_build_object(
+     now(), 1, jsonb_build_object(
        'official_name', 'Published Test Hospital',
        'facility_type', 'hospital',
        'ownership', 'city_government',
@@ -48,22 +48,47 @@ begin
     (program_name, issuing_agency, assistance_category, description,
      eligible_beneficiaries, application_procedure, geographic_coverage,
      official_contact, verification_status, verified_by, verified_at,
-     publication_status, published_by, published_at)
+     publication_status, published_by, published_at, published_version,
+     published_snapshot)
   values
     ('Visible Assistance', 'DSWD', 'financial_assistance', 'Visible.',
      'Residents.', 'Visit the office.', 'Cabadbaran City', 'Not published',
-     'verified', v_admin, now(), 'published', v_admin, now())
+     'verified', v_admin, now(), 'published', v_admin, now(), 1,
+     jsonb_build_object(
+       'program_name', 'Visible Assistance',
+       'issuing_agency', 'DSWD',
+       'assistance_category', 'financial_assistance',
+       'description', 'Visible.',
+       'eligible_beneficiaries', 'Residents.',
+       'application_procedure', 'Visit the office.',
+       'geographic_coverage', 'Cabadbaran City',
+       'official_contact', 'Not published',
+       'required_documents', '[]'::jsonb
+     ))
   returning assistance_id into v_program_visible;
 
   insert into public.assistance
     (program_name, issuing_agency, assistance_category, description,
      eligible_beneficiaries, application_procedure, geographic_coverage,
      official_contact, application_deadline, verification_status,
-     verified_by, verified_at, publication_status, published_by, published_at)
+     verified_by, verified_at, publication_status, published_by, published_at,
+     published_version, published_snapshot)
   values
     ('Expired Assistance', 'DSWD', 'financial_assistance', 'Expired.',
      'Residents.', 'Visit the office.', 'Cabadbaran City', 'Not published',
-     current_date - 1, 'verified', v_admin, now(), 'published', v_admin, now())
+     current_date - 1, 'verified', v_admin, now(), 'published', v_admin, now(),
+     1, jsonb_build_object(
+       'program_name', 'Expired Assistance',
+       'issuing_agency', 'DSWD',
+       'assistance_category', 'financial_assistance',
+       'description', 'Expired.',
+       'eligible_beneficiaries', 'Residents.',
+       'application_procedure', 'Visit the office.',
+       'geographic_coverage', 'Cabadbaran City',
+       'official_contact', 'Not published',
+       'application_deadline', (current_date - 1)::text,
+       'required_documents', '[]'::jsonb
+     ))
   returning assistance_id into v_program_expired;
 
   insert into public.assistance
@@ -101,12 +126,12 @@ begin
   perform tests.set_user(v_operator);
   set local role authenticated;
 
-  select count(*) into v_count from public.facilities;
+  select count(facility_id) into v_count from public.facilities;
   perform tests.assert_eq(
     v_count, 1, 'operator sees only the assigned facility'
   );
 
-  select count(*) into v_count from public.assistance;
+  select count(assistance_id) into v_count from public.assistance;
   perform tests.assert_eq(v_count, 0, 'operator has no assistance access');
 
   reset role;
@@ -141,11 +166,12 @@ begin
   perform tests.set_user(v_admin);
   set local role authenticated;
   select count(*) into v_count
-  from public.facilities
+  from public.lgu_facilities
   where facility_id in (v_assigned, v_other);
   perform tests.assert_eq(v_count, 2, 'admin can read drafts');
   reset role;
 
+  perform tests.clear_user();
   set local role anon;
   select count(*) into v_count from public.public_facilities;
   perform tests.assert_eq(v_count, 1, 'anon view returns published rows');

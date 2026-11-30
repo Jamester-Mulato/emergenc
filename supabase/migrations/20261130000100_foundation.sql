@@ -39,3 +39,49 @@ begin
   return nullif(btrim(v), '');
 end;
 $$;
+
+create or replace function private.safe_date(p_text text)
+returns date
+language plpgsql
+immutable
+set search_path = ''
+as $$
+begin
+  if p_text is null or btrim(p_text) = '' then
+    return null;
+  end if;
+  return p_text::date;
+exception when others then
+  return null;
+end;
+$$;
+
+create or replace function private.safe_numeric(p_text text)
+returns double precision
+language plpgsql
+immutable
+set search_path = ''
+as $$
+begin
+  if p_text is null or btrim(p_text) = '' then
+    return null;
+  end if;
+  return p_text::double precision;
+exception when others then
+  return null;
+end;
+$$;
+
+create or replace function private.effective_deadline(
+  p_snapshot jsonb,
+  p_working date
+)
+returns date
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(private.safe_date(p_snapshot ->> 'application_deadline'),
+                  p_working);
+$$;
+

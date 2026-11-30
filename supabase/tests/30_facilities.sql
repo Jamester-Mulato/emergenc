@@ -68,9 +68,11 @@ begin
     $sql$
       insert into public.facilities
         (official_name, facility_type, ownership, address,
-         verification_status, publication_status)
+         verification_status, publication_status, published_by, published_at,
+         published_version, published_snapshot)
       values ('Published Without Verification', 'hospital', 'private', 'Test',
-              'discovered', 'published')
+              'discovered', 'published',
+              '11111111-1111-4111-8111-111111111111', now(), 1, '{}'::jsonb)
     $sql$,
     'published requires verified'
   );
