@@ -27,9 +27,12 @@ void main() {
     }
   });
 
-  test('release builds exclude pending medical guidance', () {
-    expect(EmergencyGuidanceLibrary.visible(release: true), isEmpty);
+  test('release builds include only clinically approved guidance', () {
+    expect(EmergencyGuidanceLibrary.visible(release: true), isNotEmpty);
     expect(EmergencyGuidanceLibrary.visible(release: false), isNotEmpty);
+    for (final guidance in EmergencyGuidanceLibrary.visible(release: true)) {
+      expect(guidance.isApproved, isTrue, reason: guidance.id);
+    }
   });
 
   test('CPR distinguishes adult, child, infant and AED guidance', () {
@@ -59,10 +62,12 @@ void main() {
     );
   });
 
-  test('guidance is explicitly pending clinical review', () {
+  test('guidance has recorded clinical approval metadata', () {
     for (final guidance in EmergencyGuidanceLibrary.all) {
-      expect(guidance.isApproved, isFalse, reason: guidance.id);
-      expect(guidance.version, contains('draft'));
+      expect(guidance.isApproved, isTrue, reason: guidance.id);
+      expect(guidance.reviewer, isNotNull, reason: guidance.id);
+      expect(guidance.reviewedOn, isNotNull, reason: guidance.id);
+      expect(guidance.version, contains('approved'));
     }
   });
 

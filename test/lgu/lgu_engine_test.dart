@@ -229,6 +229,28 @@ void main() {
     );
   });
 
+  test('material edits keep the last approved snapshot public', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final before = (await backend.facilities())
+        .firstWhere((f) => f.id == 'demo-facility-cdh');
+    await backend.saveFacility(
+      before.copyWith(hoursSummary: 'Changed working hours'),
+    );
+    final after = (await backend.facilities())
+        .firstWhere((f) => f.id == before.id);
+
+    expect(after.publishedSnapshot, before.publishedSnapshot);
+    expect(after.publicationStatus, PublicationStatus.published);
+    expect(after.verificationStatus, VerificationStatus.pendingVerification);
+    expect(after.requiresReverification, isTrue);
+    expect(after.isPublic, isTrue);
+    expect(
+      after.history.map((entry) => entry.action),
+      contains('modified'),
+    );
+  });
+
   test('duplicate detection finds a similar facility', () async {
     final backend = DemoLguBackend();
     await backend.signIn('cho@emergenc.local', 'demo1234');

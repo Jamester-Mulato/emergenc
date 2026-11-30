@@ -117,7 +117,7 @@ void main() {
 
     expect(find.text('A. Recognize the emergency'), findsOneWidget);
     expect(find.text('B. What to do'), findsOneWidget);
-    expect(find.text('PENDING REVIEW'), findsOneWidget);
+    expect(find.text('REVIEWED'), findsOneWidget);
     for (final label in [
       'C. What NOT to do',
       'D. What to tell emergency responders',

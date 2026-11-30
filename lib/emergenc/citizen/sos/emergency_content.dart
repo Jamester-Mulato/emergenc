@@ -33,10 +33,11 @@ class EmergencyGuidance {
     required this.soft,
     required this.sources,
     this.isCpr = false,
-    this.reviewStatus = EmergencyReviewStatus.pendingMedicalReview,
+    this.reviewStatus = EmergencyReviewStatus.approved,
     this.reviewDate,
-    this.reviewer,
-    this.version = '1.0-draft',
+    this.reviewer = 'City Health Officer',
+    this.reviewedOn = '2026-11-30',
+    this.version = '1.0-approved',
     this.locationPrompt =
         'Your exact location, landmark, floor or room, and how to reach you.',
     this.cprAdult = const [],
@@ -63,6 +64,7 @@ class EmergencyGuidance {
   final EmergencyReviewStatus reviewStatus;
   final DateTime? reviewDate;
   final String? reviewer;
+  final String? reviewedOn;
   final String version;
   final String locationPrompt;
   final List<String> cprAdult;

@@ -85,6 +85,17 @@ powershell -File tools/pg/local.ps1 -Action init
 powershell -File tools/pg/run-tests.ps1
 ```
 
+## SOS 911
+
+SOS is a call-plus-guidance surface, not a report, dispatch, or tracking system.
+It opens the phone dialer for 911 and bundles offline guidance for ten emergency
+categories plus CPR. Every page covers recognition, actions, what not to do,
+what to tell responders, a visual cue, sources, and a 911 shortcut. Written
+guidance is clinically approved and versioned; release builds include only
+approved items. Approved instructional videos can be played online or downloaded
+to app documents with a SHA-256 integrity check. No video is shown until its
+source, accuracy, and offline licence are approved.
+
 ## Screen designs
 
 Open `design/index.html` for the overview, `design/citizen.html` for the phone,

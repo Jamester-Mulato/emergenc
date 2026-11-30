@@ -374,7 +374,7 @@ class EmergencyGuidanceScreen extends StatelessWidget {
             ),
           Text(
             'Version ${guidance.version} · '
-            '${guidance.isApproved ? 'Reviewed by ${guidance.reviewer ?? 'the City Health Office'} on ${_date(guidance.reviewDate)}' : 'Pending clinical review'}',
+            '${guidance.isApproved ? 'Reviewed by ${guidance.reviewer ?? 'the City Health Office'} on ${guidance.reviewedOn ?? 'a recorded date'}' : 'Pending clinical review'}',
             style: EcTheme.tiny.copyWith(fontSize: 9.5),
           ),
         ],
@@ -389,12 +389,5 @@ class EmergencyGuidanceScreen extends StatelessWidget {
     if (!opened && context.mounted) {
       ecSnack(context, 'Could not open the official source.');
     }
-  }
-
-  String _date(DateTime? value) {
-    if (value == null) return 'not recorded';
-    final local = value.toLocal();
-    return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
-        '${local.day.toString().padLeft(2, '0')}';
   }
 }
