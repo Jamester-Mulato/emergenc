@@ -104,6 +104,7 @@ class LguUser {
     required this.role,
     this.assignedFacilityId,
     this.accountStatus = 'active',
+    this.avatarUrl = '',
   });
 
   final String id;
@@ -112,6 +113,7 @@ class LguUser {
   final LguRole role;
   final String? assignedFacilityId;
   final String accountStatus;
+  final String avatarUrl;
 
   bool get isAdmin => role == LguRole.lguAdmin;
 
@@ -122,6 +124,7 @@ class LguUser {
     'role': role.code,
     'assignedFacilityId': assignedFacilityId,
     'accountStatus': accountStatus,
+    'avatarUrl': avatarUrl,
   };
 
   factory LguUser.fromJson(Map<String, dynamic> json) => LguUser(
@@ -132,6 +135,7 @@ class LguUser {
     assignedFacilityId:
         (json['assignedFacilityId'] ?? json['assigned_facility_id']) as String?,
     accountStatus: '${json['accountStatus'] ?? json['account_status'] ?? 'active'}',
+    avatarUrl: '${json['avatarUrl'] ?? json['avatar_url'] ?? ''}',
   );
 }
 

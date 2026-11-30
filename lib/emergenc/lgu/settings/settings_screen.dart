@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
@@ -27,6 +28,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _compact = false;
   bool _loadedProfile = false;
 
+  static const _prefsNotifyVerification = 'emergenc.lgu.notify.verification';
+  static const _prefsNotifyPublish = 'emergenc.lgu.notify.publish';
+  static const _prefsNotifyOperator = 'emergenc.lgu.notify.operator';
+  static const _prefsCompact = 'emergenc.lgu.appearance.compact';
+
   @override
   void initState() {
     super.initState();
@@ -38,9 +44,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_loadedProfile) {
-      _name.text = LguScope.of(context).user?.fullName ?? '';
+      final user = LguScope.of(context).user;
+      _name.text = user?.fullName ?? '';
+      _avatar.text = user?.avatarUrl ?? '';
       _loadedProfile = true;
+      _loadPreferences();
     }
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _notifyVerification =
+          prefs.getBool(_prefsNotifyVerification) ?? _notifyVerification;
+      _notifyPublish = prefs.getBool(_prefsNotifyPublish) ?? _notifyPublish;
+      _notifyOperator = prefs.getBool(_prefsNotifyOperator) ?? _notifyOperator;
+      _compact = prefs.getBool(_prefsCompact) ?? _compact;
+    });
+  }
+
+  Future<void> _savePreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefsNotifyVerification, _notifyVerification);
+    await prefs.setBool(_prefsNotifyPublish, _notifyPublish);
+    await prefs.setBool(_prefsNotifyOperator, _notifyOperator);
+    await prefs.setBool(_prefsCompact, _compact);
   }
 
   @override
@@ -79,10 +108,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 [
                   Row(
                     children: [
-                      EcAvatar(
-                        label: _initials(user?.fullName ?? 'LGU'),
-                        size: 56,
-                      ),
+                      _avatarWidget(user),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -137,7 +163,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 return;
                               }
                               try {
-                                await controller.updateProfile(name);
+                                await controller.updateProfile(
+                                  name,
+                                  avatarUrl: _avatar.text.trim(),
+                                );
                                 _snack('Profile updated.');
                               } catch (_) {
                                 _snack(controller.error ?? 'Update failed.');
@@ -214,20 +243,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Verification queue',
                     subtitle: 'Records submitted for CHO review',
                     value: _notifyVerification,
-                    onChanged: (value) =>
-                        setState(() => _notifyVerification = value),
+                    onChanged: (value) {
+                      setState(() => _notifyVerification = value);
+                      _savePreferences();
+                    },
                   ),
                   EcToggleRow(
                     title: 'Publication reminders',
                     subtitle: 'Verified records waiting to be published',
                     value: _notifyPublish,
-                    onChanged: (value) => setState(() => _notifyPublish = value),
+                    onChanged: (value) {
+                      setState(() => _notifyPublish = value);
+                      _savePreferences();
+                    },
                   ),
                   EcToggleRow(
                     title: 'Operator submissions',
                     subtitle: 'Updates submitted by facility operators',
                     value: _notifyOperator,
-                    onChanged: (value) => setState(() => _notifyOperator = value),
+                    onChanged: (value) {
+                      setState(() => _notifyOperator = value);
+                      _savePreferences();
+                    },
                   ),
                 ],
               ),
@@ -251,8 +288,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ButtonSegment(value: true, label: Text('Compact')),
                         ],
                         selected: {_compact},
-                        onSelectionChanged: (value) =>
-                            setState(() => _compact = value.first),
+                        onSelectionChanged: (value) {
+                          setState(() => _compact = value.first);
+                          _savePreferences();
+                        },
                       ),
                     ],
                   ),
@@ -316,6 +355,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ...children,
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _avatarWidget(LguUser? user) {
+    final url = _avatar.text.trim().isNotEmpty
+        ? _avatar.text.trim()
+        : (user?.avatarUrl ?? '');
+    if (url.isEmpty) {
+      return EcAvatar(label: _initials(user?.fullName ?? 'LGU'), size: 56);
+    }
+    return ClipOval(
+      child: Image.network(
+        url,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) =>
+            EcAvatar(label: _initials(user?.fullName ?? 'LGU'), size: 56),
       ),
     );
   }

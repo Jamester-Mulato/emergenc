@@ -69,6 +69,6 @@ abstract class LguBackend {
     required String facilityId,
   });
   Future<void> setAccountStatus(String userId, String status);
-  Future<void> updateProfile({required String fullName});
+  Future<void> updateProfile({required String fullName, String? avatarUrl});
   Future<void> changePassword(String currentPassword, String newPassword);
 }

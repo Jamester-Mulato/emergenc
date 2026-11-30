@@ -283,11 +283,12 @@ class LguController extends ChangeNotifier {
         banner = 'Account status updated.';
       });
 
-  Future<void> updateProfile(String fullName) => _mutate(() async {
-    await _backend.updateProfile(fullName: fullName);
-    session = _backend.session;
-    banner = 'Profile updated.';
-  });
+  Future<void> updateProfile(String fullName, {String? avatarUrl}) =>
+      _mutate(() async {
+        await _backend.updateProfile(fullName: fullName, avatarUrl: avatarUrl);
+        session = _backend.session;
+        banner = 'Profile updated.';
+      });
 
   Future<void> changePassword(String currentPassword, String newPassword) =>
       _mutate(() async {

@@ -891,7 +891,7 @@ class DemoLguBackend implements LguBackend {
   }
 
   @override
-  Future<void> updateProfile({required String fullName}) async {
+  Future<void> updateProfile({required String fullName, String? avatarUrl}) async {
     await load();
     final current = _session?.user;
     if (current == null) throw const LguException('Sign in to continue.');
@@ -904,6 +904,7 @@ class DemoLguBackend implements LguBackend {
       role: current.role,
       assignedFacilityId: current.assignedFacilityId,
       accountStatus: current.accountStatus,
+      avatarUrl: avatarUrl ?? current.avatarUrl,
     );
     _users[index] = updated;
     _session = LguSession(

@@ -507,10 +507,13 @@ class SupabaseLguBackend implements LguBackend {
   }
 
   @override
-  Future<void> updateProfile({required String fullName}) async {
+  Future<void> updateProfile({required String fullName, String? avatarUrl}) async {
     await _patch(
       '/rest/v1/profiles?user_id=eq.${_user.id}',
-      {'full_name': fullName},
+      {
+        'full_name': fullName,
+        'avatar_url': avatarUrl ?? '',
+      },
     );
   }
 
