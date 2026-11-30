@@ -272,6 +272,18 @@ class FacilityRecord {
   }
 }
 
+class AssistanceSourceRef {
+  const AssistanceSourceRef({
+    required this.title,
+    required this.url,
+    this.organization = '',
+  });
+
+  final String title;
+  final String url;
+  final String organization;
+}
+
 class AssistanceProgramme {
   const AssistanceProgramme({
     required this.id,
@@ -290,6 +302,9 @@ class AssistanceProgramme {
     this.lastCheckedAt,
     this.publication = PublicationState.draft,
     this.conflict = '',
+    this.sources = const [],
+    this.lastVerifiedAt,
+    this.applicationDeadline,
   });
 
   final String id;
@@ -308,6 +323,9 @@ class AssistanceProgramme {
   final DateTime? lastCheckedAt;
   final PublicationState publication;
   final String conflict;
+  final List<AssistanceSourceRef> sources;
+  final DateTime? lastVerifiedAt;
+  final DateTime? applicationDeadline;
 
   bool get isStale {
     final checked = lastCheckedAt;
@@ -331,6 +349,9 @@ class AssistanceProgramme {
     DateTime? lastCheckedAt,
     PublicationState? publication,
     String? conflict,
+    List<AssistanceSourceRef>? sources,
+    DateTime? lastVerifiedAt,
+    DateTime? applicationDeadline,
   }) {
     return AssistanceProgramme(
       id: id,
@@ -349,6 +370,9 @@ class AssistanceProgramme {
       lastCheckedAt: lastCheckedAt ?? this.lastCheckedAt,
       publication: publication ?? this.publication,
       conflict: conflict ?? this.conflict,
+      sources: sources ?? this.sources,
+      lastVerifiedAt: lastVerifiedAt ?? this.lastVerifiedAt,
+      applicationDeadline: applicationDeadline ?? this.applicationDeadline,
     );
   }
 }
@@ -397,6 +421,8 @@ abstract class HealthcareRepository {
   Future<void> saveFacility(FacilityRecord record);
   Future<void> saveProgramme(AssistanceProgramme programme);
   bool get isSampleData;
+  bool get usingCache;
+  DateTime? get lastSyncedAt;
 }
 
 class SampleHealthcareRepository implements HealthcareRepository {
@@ -423,6 +449,12 @@ class SampleHealthcareRepository implements HealthcareRepository {
 
   @override
   bool get isSampleData => true;
+
+  @override
+  bool get usingCache => false;
+
+  @override
+  DateTime? get lastSyncedAt => null;
 
   @override
   Future<void> saveFacility(FacilityRecord record) async {

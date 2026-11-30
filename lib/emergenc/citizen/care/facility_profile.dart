@@ -179,6 +179,12 @@ class CareFacilityProfile {
           value: facility.ownership.label,
           icon: Icons.account_balance_outlined,
         ),
+        if (facility.lastVerifiedAt != null)
+          CareInfoTile(
+            label: 'Last verified',
+            value: _dateLabel(facility.lastVerifiedAt!),
+            icon: Icons.verified_outlined,
+          ),
       ],
       sources: [
         CareSourceInfo(
@@ -189,6 +195,12 @@ class CareFacilityProfile {
           icon: Icons.verified_outlined,
           primary: true,
         ),
+        if (facility.provenance.trim().isNotEmpty)
+          CareSourceInfo(
+            title: 'Sources used by the LGU',
+            detail: facility.provenance,
+            icon: Icons.link_rounded,
+          ),
         if (facility.hasPhone)
           CareSourceInfo(
             title: 'Facility contact',
@@ -196,8 +208,16 @@ class CareFacilityProfile {
             icon: Icons.call_rounded,
           ),
       ],
-      entranceLabel: 'Building entrance, ${facility.address}',
+      entranceLabel: facility.entranceNote.trim().isNotEmpty
+          ? facility.entranceNote
+          : 'Building entrance, ${facility.address}',
     );
+  }
+
+  static String _dateLabel(DateTime value) {
+    final local = value.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
   }
 
   static String _hoursShort(CareFacility facility) {

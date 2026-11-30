@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/ec_saved_models.dart';
+import '../citizen/care/care_data.dart';
 
 enum EcSurface { citizen, lgu }
 
@@ -136,6 +137,15 @@ class EcAppState extends ChangeNotifier {
   void saveOfflinePack() {
     offlinePackSavedAt = DateTime.now();
     unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  Future<void> refreshCitizenData() async {
+    await CareData.loadLive();
+    if (CareData.lastSyncedAt != null) {
+      offlinePackSavedAt = CareData.lastSyncedAt;
+      unawaited(_persistSaved());
+    }
     notifyListeners();
   }
 

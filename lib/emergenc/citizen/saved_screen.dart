@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../models/ec_saved_models.dart';
+import '../data/healthcare_data.dart';
+import '../data/repository.dart';
 import '../state/ec_app_state.dart';
 import '../theme/ec_colors.dart';
 import '../theme/ec_theme.dart';
@@ -43,6 +45,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
   double? _deviceLat;
   double? _deviceLng;
   DateTime? _lastRouteAt;
+  List<AssistanceProgramme> _programmes = const [];
   Timer? _clock;
   int _lastTab = 0;
 
@@ -57,6 +60,21 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
     _clock = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
     });
+    _loadProgrammes();
+  }
+
+  Future<void> _loadProgrammes() async {
+    try {
+      final list = await healthcareRepository.programmes();
+      if (!mounted) return;
+      setState(() {
+        _programmes = list
+            .where((item) => item.publication == PublicationState.published)
+            .toList(growable: false);
+      });
+    } catch (_) {
+      // Saved facilities still work; the Assistance screen reports sync errors.
+    }
   }
 
   @override
@@ -418,6 +436,9 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
     final state = EcScope.of(context);
     final allItems = _items(state, applyFilter: false);
     final visibleItems = _items(state, applyFilter: true);
+    final savedProgrammes = _programmes
+        .where((programme) => state.savedProgrammeIds.contains(programme.id))
+        .toList(growable: false);
     final nearestOpen = _nearestOpen(allItems, onlyOpen: true);
     final nearestAny = nearestOpen ?? _nearestOpen(allItems, onlyOpen: false);
 
@@ -442,16 +463,20 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
         const SizedBox(height: 18),
         EcSectionTitle(
           eyebrow: switch (_tab) {
+            'Assistance' => 'Benefits kept close',
             'Guides' => 'Kept handy',
             'Contacts' => 'In an emergency',
             _ => 'Your facilities',
           },
           title: switch (_tab) {
+            'Assistance' => 'Saved assistance',
             'Guides' => 'Guides kept handy',
             'Contacts' => 'People to call',
             _ => 'Care within reach',
           },
           subtitle: switch (_tab) {
+            'Assistance' =>
+              'Programmes you saved from the Assistance tab, with official sources.',
             'Guides' => 'First aid reads that work without a signal.',
             'Contacts' =>
               'Verified desks and the people you trust, kept close.',
@@ -489,6 +514,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
           current: _tab,
           counts: {
             'Facilities': allItems.length,
+            'Assistance': savedProgrammes.length,
             'Guides': _guides.length,
             'Contacts': _contactCount,
           },
@@ -513,6 +539,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
           child: KeyedSubtree(
             key: ValueKey(_tab),
             child: switch (_tab) {
+              'Assistance' => _assistanceTab(state, savedProgrammes),
               'Guides' => _guidesTab(state),
               'Contacts' => _contactsTab(state),
               _ => _facilitiesTab(
@@ -651,6 +678,108 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
                 onRemove: () => _removeSaved(state, visibleItems[i]),
               ),
             ),
+      ],
+    );
+  }
+
+  Widget _assistanceTab(
+    EcAppState state,
+    List<AssistanceProgramme> programmes,
+  ) {
+    if (programmes.isEmpty) {
+      return _EmptySaved(
+        title: 'No saved programmes yet',
+        message:
+            'Save an assistance programme from the Assistance tab to keep it here.',
+        actionLabel: 'Find assistance',
+        onAction: () => state.setCitizenTab(2),
+      );
+    }
+    return Column(
+      children: [
+        for (final programme in programmes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: EcPressable(
+              onTap: () => state.setCitizenTab(2),
+              child: Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(EcRadius.md),
+                  border: Border.all(color: EcColors.hairline),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: EcColors.emerald50,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.volunteer_activism_rounded,
+                        size: 18,
+                        color: EcColors.emerald700,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            programme.name,
+                            style: EcTheme.smallStrong.copyWith(fontSize: 12),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${programme.agency} · ${programme.category}',
+                            style: EcTheme.tiny.copyWith(fontSize: 9.5),
+                          ),
+                          if (programme.benefit.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              programme.benefit,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: EcTheme.body.copyWith(
+                                fontSize: 10.5,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove saved programme',
+                      onPressed: () {
+                        state.toggleProgrammeSaved(programme.id);
+                        setState(() {});
+                      },
+                      icon: const Icon(
+                        Icons.bookmark_remove_rounded,
+                        size: 18,
+                        color: EcColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => state.setCitizenTab(2),
+            icon: const Icon(Icons.arrow_forward_rounded, size: 15),
+            label: const Text('Open Assistance'),
+          ),
+        ),
       ],
     );
   }
@@ -882,7 +1011,7 @@ class _SavedContact {
 
 // ── Static content ───────────────────────────────────────────────────────────
 
-const _savedTabs = ['Facilities', 'Guides', 'Contacts'];
+const _savedTabs = ['Facilities', 'Assistance', 'Guides', 'Contacts'];
 
 const _guides = <_Guide>[
   _Guide(

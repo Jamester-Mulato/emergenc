@@ -36,11 +36,11 @@ track units, or replace 911. **Call 911** in the app is a plain call shortcut.
 **Citizen app — four primary tabs**
 
 1. **Care** — facility search, service-level discovery, verified cards, and
-   assistance discovery.
+   assistance entry.
 2. **Map** — facility markers, building and entrance pins, and road routes to
    the entrance.
-3. **Saved** — saved facilities and assistance programmes.
-4. **You** — profile, preferences, privacy, and account.
+3. **Assistance** — LGU-published assistance programmes with sources.
+4. **You** — profile, preferences, privacy, account, and **Saved** items.
 
 Facility detail, verified contacts, Call 911, and assistance detail are
 supporting surfaces, not additional primary tabs.

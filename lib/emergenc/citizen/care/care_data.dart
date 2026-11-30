@@ -23,11 +23,29 @@ class CareData {
   /// True once the live published catalogue replaced the sample list.
   static bool live = false;
 
+  /// True when the last successful read came from the device cache.
+  static bool cached = false;
+
+  /// Time of the last successful synchronization, if any.
+  static DateTime? lastSyncedAt;
+
   static List<CareFacility> get facilities => _facilities;
 
+  static String get dataLabel {
+    if (healthcareRepository.isSampleData) return 'Sample catalogue';
+    if (cached) {
+      final at = lastSyncedAt;
+      return at == null
+          ? 'Offline — showing saved records'
+          : 'Offline — last synced ${_dateLabel(at)}';
+    }
+    final at = lastSyncedAt;
+    return at == null ? 'Published records' : 'Updated ${_dateLabel(at)}';
+  }
+
   /// Replace the sample catalogue with the live published records when the app
-  /// is configured for Supabase. A failure keeps the sample list and leaves
-  /// [live] false so every screen can label it honestly.
+  /// is configured for Supabase. A failure keeps the last cached records when
+  /// available and leaves [cached] true so every screen can label it honestly.
   static Future<bool> loadLive() async {
     if (healthcareRepository.isSampleData) return false;
     try {
@@ -38,10 +56,26 @@ class CareData {
           .map(_toCare)
           .toList(growable: false);
       live = true;
+      cached = healthcareRepository.usingCache;
+      lastSyncedAt = healthcareRepository.lastSyncedAt;
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  static String _dateLabel(DateTime value) {
+    final local = value.toLocal();
+    final now = DateTime.now();
+    if (local.year == now.year &&
+        local.month == now.month &&
+        local.day == now.day) {
+      final hour = local.hour.toString().padLeft(2, '0');
+      final minute = local.minute.toString().padLeft(2, '0');
+      return 'today $hour:$minute';
+    }
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+        '${local.day.toString().padLeft(2, '0')}';
   }
 
   static int countOf(FacilityKind kind) =>
@@ -76,6 +110,7 @@ class CareData {
       lng: record.longitude,
       entranceLat: record.entranceLatitude,
       entranceLng: record.entranceLongitude,
+      entranceNote: record.entranceNote,
       schedule: record.hoursSummary.isEmpty
           ? 'Hours not published'
           : record.hoursSummary,
@@ -85,6 +120,8 @@ class CareData {
       verified:
           !healthcareRepository.isSampleData &&
           record.publication == PublicationState.published,
+      lastVerifiedAt: record.verifiedAt,
+      provenance: record.provenance,
       erStatus: record.erStatus.label,
       erUpdatedAt: record.erUpdatedAt,
       erFresh: record.operationalIsFresh,

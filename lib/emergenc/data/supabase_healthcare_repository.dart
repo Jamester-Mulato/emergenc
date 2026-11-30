@@ -2,16 +2,18 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'citizen_store.dart';
 import 'healthcare_data.dart';
 
-/// Live read path for the published facility and assistance catalogue.
+/// Live read path for the published citizen catalogue.
 ///
 /// Configure with:
 /// `flutter run --dart-define=SUPABASE_URL=https://PROJECT.supabase.co`
 /// and `--dart-define=SUPABASE_ANON_KEY=ANON_KEY`.
 ///
-/// Without both values the app uses the in-memory sample repository and says so
-/// in the interface. Nothing silently pretends to be live data.
+/// A successful sync writes a device cache. If the network fails, the last
+/// cached published records are returned and `usingCache` is true. Without both
+/// defines the app uses the in-memory sample repository and says so.
 class SupabaseHealthcareRepository implements HealthcareRepository {
   SupabaseHealthcareRepository({
     required this.baseUrl,
@@ -23,8 +25,11 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
   final String anonKey;
   final http.Client _client;
 
-  static const _facilitySelect = '*';
-  static const _programmeSelect = '*';
+  @override
+  bool usingCache = false;
+
+  @override
+  DateTime? lastSyncedAt;
 
   Map<String, String> get _headers => {
     'apikey': anonKey,
@@ -40,57 +45,90 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
 
   @override
   Future<List<FacilityRecord>> facilities() async {
-    final response = await _client
-        .get(
-          _rest(
-            'public_facility_detail',
-            'select=$_facilitySelect&order=name.asc',
-          ),
-          headers: _headers,
-        )
-        .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) {
-      throw HealthcareDataException(
-        'Facility catalogue unavailable (${response.statusCode}).',
-      );
+    try {
+      final response = await _client
+          .get(
+            _rest(
+              'public_facilities',
+              'select=*&order=official_name.asc',
+            ),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) {
+        throw HealthcareDataException(
+          'Facility catalogue unavailable (${response.statusCode}).',
+        );
+      }
+      final rows = jsonDecode(response.body) as List<dynamic>;
+      final now = DateTime.now();
+      await CitizenStore.saveFacilities(rows, now);
+      usingCache = false;
+      lastSyncedAt = now;
+      return [
+        for (final row in rows.whereType<Map<String, dynamic>>())
+          _facilityFromJson(row),
+      ];
+    } catch (error) {
+      final cached = await CitizenStore.loadFacilities();
+      if (cached != null) {
+        usingCache = true;
+        lastSyncedAt = await CitizenStore.lastFacilitySync();
+        return [
+          for (final row in cached.whereType<Map<String, dynamic>>())
+            _facilityFromJson(row),
+        ];
+      }
+      throw error is HealthcareDataException
+          ? error
+          : HealthcareDataException('Facility catalogue unavailable.');
     }
-    final rows = jsonDecode(response.body) as List<dynamic>;
-    return [
-      for (final row in rows.whereType<Map<String, dynamic>>())
-        _facilityFromJson(row),
-    ];
   }
 
   @override
   Future<List<AssistanceProgramme>> programmes() async {
-    final response = await _client
-        .get(
-          _rest(
-            'public_assistance_programme',
-            'select=$_programmeSelect&order=name.asc',
-          ),
-          headers: _headers,
-        )
-        .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) {
-      throw HealthcareDataException(
-        'Assistance catalogue unavailable (${response.statusCode}).',
-      );
+    try {
+      final response = await _client
+          .get(
+            _rest(
+              'public_assistance',
+              'select=*&order=program_name.asc',
+            ),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) {
+        throw HealthcareDataException(
+          'Assistance catalogue unavailable (${response.statusCode}).',
+        );
+      }
+      final rows = jsonDecode(response.body) as List<dynamic>;
+      final now = DateTime.now();
+      await CitizenStore.saveProgrammes(rows, now);
+      usingCache = false;
+      lastSyncedAt = now;
+      return [
+        for (final row in rows.whereType<Map<String, dynamic>>())
+          _programmeFromJson(row),
+      ];
+    } catch (error) {
+      final cached = await CitizenStore.loadProgrammes();
+      if (cached != null) {
+        usingCache = true;
+        lastSyncedAt = await CitizenStore.lastProgrammeSync();
+        return [
+          for (final row in cached.whereType<Map<String, dynamic>>())
+            _programmeFromJson(row),
+        ];
+      }
+      throw error is HealthcareDataException
+          ? error
+          : HealthcareDataException('Assistance catalogue unavailable.');
     }
-    final rows = jsonDecode(response.body) as List<dynamic>;
-    return [
-      for (final row in rows.whereType<Map<String, dynamic>>())
-        _programmeFromJson(row),
-    ];
   }
 
   @override
-  Future<List<AssistanceSource>> assistanceSources() async {
-    // Source health is LGU-only data. Without an authenticated officer session
-    // the console falls back to the sample source list rather than inventing
-    // freshness.
-    return sampleAssistanceSources;
-  }
+  Future<List<AssistanceSource>> assistanceSources() async => const [];
 
   @override
   Future<void> saveFacility(FacilityRecord record) async {
@@ -107,125 +145,147 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
   }
 
   FacilityRecord _facilityFromJson(Map<String, dynamic> json) {
-    final services = _list(json['services']);
-    final contacts = _list(json['contacts']);
-    final accreditations = _list(json['accreditations']);
-    final publicInfo = _list(json['public_info']);
-    final ageMinutes = (json['er_age_minutes'] as num?)?.toInt();
-    final verifiedAt = _date(json['last_verified_at']);
-    final description = publicInfo.isEmpty
-        ? ''
-        : (publicInfo.first['body'] as String? ?? '');
+    final services = _list(json['available_services']);
+    final sources = _list(json['sources']);
+    final contact = '${json['main_contact_number'] ?? ''}'.trim();
+    final verifiedAt = _date(json['verified_at']);
+    final latitude = _double(json['latitude']) ?? 0;
+    final longitude = _double(json['longitude']) ?? 0;
     return FacilityRecord(
-      id: '${json['id']}',
-      name: json['name'] as String? ?? 'Unnamed facility',
-      commonName: '',
-      type: json['kind'] as String? ?? 'Facility',
-      ownership: json['ownership'] as String? ?? 'unknown',
-      description: description,
-      address: json['address_line'] as String? ?? '',
+      id: '${json['facility_id']}',
+      name: '${json['official_name'] ?? 'Unnamed facility'}',
+      commonName: '${json['common_name'] ?? ''}',
+      type: '${json['facility_type'] ?? 'other'}',
+      ownership: '${json['ownership'] ?? 'unknown'}',
+      description: '${json['facility_description'] ?? ''}',
+      address: '${json['address'] ?? ''}',
       barangay: '',
-      latitude: (json['latitude'] as num?)?.toDouble() ?? 0,
-      longitude: (json['longitude'] as num?)?.toDouble() ?? 0,
-      entranceLatitude: (json['entrance_latitude'] as num?)?.toDouble(),
-      entranceLongitude: (json['entrance_longitude'] as num?)?.toDouble(),
+      latitude: latitude,
+      longitude: longitude,
+      entranceLatitude: _double(json['entrance_latitude']),
+      entranceLongitude: _double(json['entrance_longitude']),
+      entranceNote: '${json['entrance_access_note'] ?? ''}',
       landmark: '',
       contacts: [
-        for (final contact in contacts)
+        if (contact.isNotEmpty)
           FacilityContact(
-            purpose: (contact['label'] as String?) ??
-                (contact['kind'] as String?) ??
-                'Contact',
-            number: contact['phone'] as String? ?? '',
-            hours: contact['hours'] as String? ?? '',
+            purpose: 'Main line',
+            number: contact,
+            hours: '${json['hours_summary'] ?? ''}',
             verifiedAt: verifiedAt,
           ),
       ],
-      hoursSummary: _hoursSummary(json['hours'], json['open_now']),
+      hoursSummary: '${json['hours_summary'] ?? ''}',
       services: [
         for (final service in services)
           FacilityService(
-            name: service['label'] as String? ?? service['code'] as String? ?? '',
-            availability: _availability(service['state'] as String?),
-            note: service['note'] as String? ?? '',
+            name: '${service['name'] ?? ''}',
+            availability: _availability(service['availability'] as String?),
+            note: '${service['note'] ?? ''}',
             lastVerifiedAt: verifiedAt,
           ),
       ],
-      accreditations: [
-        for (final item in accreditations)
-          FacilityAccreditation(
-            kind: item['type'] as String? ?? 'Accreditation',
-            value: item['number'] as String? ?? '',
-            source: item['issuer'] as String? ?? '',
-          ),
-      ],
+      accreditations: const [],
       publication: PublicationState.published,
       verifiedBy: null,
       verifiedAt: verifiedAt,
-      nextReviewAt: null,
+      nextReviewAt: _date(json['next_review_at']),
       operatorName: null,
       operatorPhone: null,
       operatorActive: false,
-      erStatus: _erStatus(json['er_status'] as String?),
-      erUpdatedAt: ageMinutes == null
-          ? null
-          : DateTime.now().subtract(Duration(minutes: ageMinutes)),
+      erStatus: ErStatus.unknown,
+      erUpdatedAt: _date(json['last_updated_at']),
       admission: AdmissionStatus.unknown,
       ambulance: AmbulanceStatus.unknown,
-      operationalNote: json['er_label'] as String? ?? '',
-      operationalUpdatedAt: ageMinutes == null
-          ? null
-          : DateTime.now().subtract(Duration(minutes: ageMinutes)),
-      operationalSource: json['er_source'] as String? ?? '',
-      provenance: json['provenance'] as String? ?? '',
+      operationalNote: '${json['emergency_availability'] ?? ''}',
+      operationalUpdatedAt: null,
+      operationalSource: 'City Health Office',
+      provenance: _provenance(sources),
     );
   }
 
   AssistanceProgramme _programmeFromJson(Map<String, dynamic> json) {
-    final trust = (json['effective_trust_state'] as String?) ??
-        (json['trust_state'] as String?) ??
-        'discovered';
+    final documents = _strings(json['required_documents']);
+    final sources = _list(json['sources']);
+    final amount = '${json['benefit_amount'] ?? ''}'.trim();
+    final coverage = '${json['benefit_coverage'] ?? ''}'.trim();
+    final eligibility = [
+      '${json['eligible_beneficiaries'] ?? ''}'.trim(),
+      '${json['eligibility_conditions'] ?? ''}'.trim(),
+    ].where((value) => value.isNotEmpty).join(' · ');
     return AssistanceProgramme(
-      id: '${json['id']}',
-      name: json['name'] as String? ?? 'Untitled programme',
-      agency: json['agency'] as String? ?? '',
-      category: json['category'] as String? ?? '',
-      description: json['description'] as String? ??
-          json['summary'] as String? ??
-          '',
-      benefit: json['benefit'] as String? ?? '',
-      eligibility: json['eligibility'] as String? ?? '',
-      requirements: const [],
-      coverage: json['coverage'] as String? ?? '',
-      applicationAt: json['application_location'] as String? ?? '',
-      contact: json['contact'] as String? ?? '',
-      sourceUrl: json['source_url'] as String? ?? '',
-      trust: _trust(trust),
-      lastCheckedAt: _date(json['last_checked_at']),
+      id: '${json['assistance_id']}',
+      name: '${json['program_name'] ?? 'Untitled programme'}',
+      agency: '${json['issuing_agency'] ?? ''}',
+      category: _categoryLabel('${json['assistance_category'] ?? ''}'),
+      description: '${json['description'] ?? ''}',
+      benefit: amount.isEmpty ? coverage : '$coverage · Amount: $amount',
+      eligibility: eligibility,
+      requirements: documents,
+      coverage: '${json['geographic_coverage'] ?? ''}',
+      applicationAt: '${json['application_procedure'] ?? ''}',
+      contact: '${json['official_contact'] ?? ''}',
+      sourceUrl: sources.isEmpty ? '' : '${sources.first['url'] ?? ''}',
+      trust: TrustState.lguVerified,
+      lastCheckedAt: _date(json['verified_at']) ??
+          _date(json['last_updated_at']),
       publication: PublicationState.published,
+      sources: [
+        for (final source in sources)
+          AssistanceSourceRef(
+            title: '${source['title'] ?? 'Official source'}',
+            url: '${source['url'] ?? ''}',
+            organization: '${source['organization'] ?? ''}',
+          ),
+      ],
+      lastVerifiedAt: _date(json['verified_at']),
+      applicationDeadline: _date(json['application_deadline']),
     );
   }
 
   static List<Map<String, dynamic>> _list(Object? value) {
     if (value is List) {
-      return value.whereType<Map<String, dynamic>>().toList();
+      return value.whereType<Map>().map((item) => item.cast<String, dynamic>()).toList();
     }
     return const [];
   }
 
+  static List<String> _strings(Object? value) {
+    if (value is List) {
+      return [
+        for (final item in value)
+          if (item is Map)
+            '${item['document'] ?? item['name'] ?? ''}'
+          else if (item != null && '$item'.trim().isNotEmpty)
+            '$item',
+      ].where((item) => item.trim().isNotEmpty).toList();
+    }
+    return const [];
+  }
+
+  static String _provenance(List<Map<String, dynamic>> sources) => sources
+      .map(
+        (source) => [
+          if ('${source['organization'] ?? ''}'.trim().isNotEmpty)
+            '${source['organization']}',
+          if ('${source['title'] ?? ''}'.trim().isNotEmpty) '${source['title']}',
+          if ('${source['url'] ?? ''}'.trim().isNotEmpty) '${source['url']}',
+        ].join(' · '),
+      )
+      .where((value) => value.trim().isNotEmpty)
+      .join('\n');
+
   static DateTime? _date(Object? value) {
-    if (value is String) return DateTime.tryParse(value);
+    if (value is String && value.trim().isNotEmpty) {
+      return DateTime.tryParse(value);
+    }
     return null;
   }
 
-  static String _hoursSummary(Object? hours, Object? openNow) {
-    if (hours is List && hours.isNotEmpty) {
-      final first = hours.first;
-      if (first is Map && first['is_24h'] == true) return 'Open 24 hours';
-      return 'See published hours · ${openNow == true ? 'open now' : 'closed now'}';
-    }
-    if (openNow == true) return 'Open now';
-    return 'Hours not published';
+  static double? _double(Object? value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
   }
 
   static ServiceAvailability _availability(String? state) =>
@@ -236,20 +296,19 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
         _ => ServiceAvailability.unknown,
       };
 
-  static ErStatus _erStatus(String? value) => switch (value) {
-    'open' => ErStatus.open,
-    'limited' => ErStatus.limited,
-    'divert' => ErStatus.divert,
-    'closed' => ErStatus.closed,
-    _ => ErStatus.unknown,
-  };
-
-  static TrustState _trust(String value) => switch (value) {
-    'lgu_verified' => TrustState.lguVerified,
-    'source_verified' => TrustState.sourceVerified,
-    'stale' => TrustState.stale,
-    'archived' => TrustState.archived,
-    _ => TrustState.discovered,
+  static String _categoryLabel(String value) => switch (value) {
+    'medical_assistance' => 'Medical assistance',
+    'financial_assistance' => 'Financial assistance',
+    'hospitalization' => 'Hospitalization',
+    'medicines' => 'Medicines',
+    'laboratory' => 'Laboratory',
+    'diagnostic' => 'Diagnostic',
+    'philhealth' => 'PhilHealth',
+    'dswd' => 'DSWD',
+    'doh' => 'DOH',
+    'provincial_government' => 'Provincial government',
+    'local_government' => 'Local government',
+    _ => 'Other',
   };
 }
 

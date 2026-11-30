@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/healthcare_data.dart';
 import '../../data/repository.dart';
@@ -13,7 +14,9 @@ import '../../widgets/ec_widgets.dart' show ecSnack;
 /// what to bring and where to apply. The citizen applies through the agency;
 /// EmergenC never processes or tracks an application.
 class CitizenAssistanceScreen extends StatefulWidget {
-  const CitizenAssistanceScreen({super.key});
+  const CitizenAssistanceScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<CitizenAssistanceScreen> createState() =>
@@ -26,6 +29,9 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
   String _query = '';
   String _category = 'All';
   bool _loading = true;
+  bool _usingCache = false;
+  bool _sample = false;
+  DateTime? _lastSync;
 
   @override
   void initState() {
@@ -41,6 +47,9 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
         _all = list
             .where((p) => p.publication == PublicationState.published)
             .toList();
+        _usingCache = healthcareRepository.usingCache;
+        _sample = healthcareRepository.isSampleData;
+        _lastSync = healthcareRepository.lastSyncedAt;
         _error = null;
         _loading = false;
       });
@@ -101,21 +110,36 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
               children: [
                 Row(
                   children: [
-                    EcIconCircleButton(
-                      icon: Icons.arrow_back_rounded,
-                      onTap: () => Navigator.of(context).pop(),
-                    ),
-                    const SizedBox(width: 8),
+                    if (!widget.embedded) ...[
+                      EcIconCircleButton(
+                        icon: Icons.arrow_back_rounded,
+                        onTap: () => Navigator.of(context).pop(),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     Text(
                       'Assistance',
                       style: EcTheme.h3.copyWith(fontSize: 16),
                     ),
                     const Spacer(),
                     EcPill(
-                      label: 'GUIDANCE',
-                      color: EcColors.blue800,
-                      soft: EcColors.blueSoft,
+                      label: _sample
+                          ? 'SAMPLE'
+                          : _usingCache
+                              ? 'OFFLINE'
+                              : 'GUIDANCE',
+                      color: _usingCache ? EcColors.amber800 : EcColors.blue800,
+                      soft: _usingCache ? EcColors.amberSoft : EcColors.blueSoft,
                       fontSize: 10.5,
+                    ),
+                    const SizedBox(width: 6),
+                    EcPressable(
+                      onTap: _load,
+                      child: const Icon(
+                        Icons.refresh_rounded,
+                        size: 18,
+                        color: EcColors.muted,
+                      ),
                     ),
                   ],
                 ),
@@ -131,6 +155,19 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
                   'the agency, not by EmergenC.',
                   style: EcTheme.caption.copyWith(height: 1.45),
                 ),
+                if (_usingCache || _sample) ...[
+                  const SizedBox(height: 10),
+                  _Notice(
+                    icon: _sample
+                        ? Icons.science_outlined
+                        : Icons.cloud_off_rounded,
+                    color: _sample ? EcColors.blue800 : EcColors.amber800,
+                    soft: _sample ? EcColors.blueSoft : EcColors.amberSoft,
+                    body: _sample
+                        ? 'Sample catalogue. These programmes are demo records, not live LGU publications.'
+                        : 'Offline. Showing assistance last synced ${_syncLabel(_lastSync)}. Refresh when connected.',
+                  ),
+                ],
                 const SizedBox(height: 14),
                 _SearchField(
                   onChanged: (value) => setState(() => _query = value),
@@ -516,6 +553,51 @@ class _ProgrammeSheet extends StatelessWidget {
               _block('Where to apply', programme.applicationAt),
               _block('Official contact', programme.contact),
               _block('Official source', programme.sourceUrl),
+              _block(
+                'Application deadline',
+                programme.applicationDeadline == null
+                    ? 'Not published'
+                    : _dateLabel(programme.applicationDeadline!),
+              ),
+              if (programme.lastVerifiedAt != null)
+                _block(
+                  'Last verified',
+                  _dateLabel(programme.lastVerifiedAt!),
+                ),
+              if (programme.sources.isNotEmpty) ...[
+                Text(
+                  'OFFICIAL SOURCES',
+                  style: EcTheme.eyebrow.copyWith(fontSize: 8),
+                ),
+                const SizedBox(height: 3),
+                for (final source in programme.sources)
+                  InkWell(
+                    onTap: () => _openSource(context, source.url),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.open_in_new_rounded,
+                            size: 13,
+                            color: EcColors.emerald700,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '${source.title} · ${source.url}',
+                              style: EcTheme.tiny.copyWith(
+                                fontSize: 10,
+                                color: EcColors.emerald700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 4),
+              ],
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.all(11),
@@ -576,8 +658,16 @@ class _ProgrammeSheet extends StatelessWidget {
     );
   }
 
-  Widget _block(String label, String value) {
-    return Padding(
+  Future<void> _openSource(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ecSnack(context, 'Could not open the official source.');
+    }
+  }
+
+  Widget _block(String label, String value) {    return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -656,4 +746,24 @@ String _ago(DateTime? value) {
   if (diff.inDays < 30) return '${diff.inDays} days ago';
   final months = (diff.inDays / 30).floor();
   return '$months month${months == 1 ? '' : 's'} ago';
+}
+
+String _dateLabel(DateTime value) {
+  final local = value.toLocal();
+  return '${local.year}-${local.month.toString().padLeft(2, '0')}-'
+      '${local.day.toString().padLeft(2, '0')}';
+}
+
+String _syncLabel(DateTime? value) {
+  if (value == null) return 'an unknown date';
+  final local = value.toLocal();
+  final now = DateTime.now();
+  if (local.year == now.year &&
+      local.month == now.month &&
+      local.day == now.day) {
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return 'today $hour:$minute';
+  }
+  return _dateLabel(local);
 }

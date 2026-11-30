@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('v2 nav shows Care, Map, Saved and You, and raises SOS', (
+  testWidgets('v2 nav shows Care, Map, Assistance and You, and raises SOS', (
     tester,
   ) async {
     var changed = -1;
@@ -29,9 +29,9 @@ void main() {
                 label: 'Map',
               ),
               EcNavDestination(
-                icon: Icons.favorite_border_rounded,
-                activeIcon: Icons.favorite_rounded,
-                label: 'Saved',
+                icon: Icons.volunteer_activism_outlined,
+                activeIcon: Icons.volunteer_activism_rounded,
+                label: 'Assistance',
               ),
               EcNavDestination(
                 icon: Icons.person_outline_rounded,
@@ -46,7 +46,7 @@ void main() {
 
     expect(find.text('Care'), findsOneWidget);
     expect(find.text('Map'), findsOneWidget);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Assistance'), findsOneWidget);
     expect(find.text('You'), findsOneWidget);
     expect(find.text('SOS'), findsOneWidget);
 

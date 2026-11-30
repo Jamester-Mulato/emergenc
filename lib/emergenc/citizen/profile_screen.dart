@@ -9,6 +9,8 @@ import '../widgets/ec_kit.dart';
 import '../widgets/ec_widgets.dart'
     show ecSnack, EcButton, EcButtonStyle;
 import 'directory_screen.dart';
+import 'care/care_data.dart';
+import 'saved_screen.dart';
 
 /// The You surface: a small profile, personal emergency contacts, preferences
 /// and privacy. It deliberately is not a medical record or a case file.
@@ -97,34 +99,57 @@ class _CitizenProfileScreenState extends State<CitizenProfileScreen> {
             children: [
               _statRow('Saved facilities', '$savedCount'),
               _statRow(
-                'Last offline sync',
-                state.offlinePackSavedAt == null
-                    ? 'Not saved yet'
-                    : _date(state.offlinePackSavedAt!),
+                'Saved programmes',
+                '${state.savedProgrammeIds.length}',
+              ),
+              _statRow(
+                'Last data sync',
+                (state.offlinePackSavedAt ?? CareData.lastSyncedAt) == null
+                    ? 'Not synced yet'
+                    : _date(state.offlinePackSavedAt ?? CareData.lastSyncedAt!),
+              ),
+              const SizedBox(height: 6),
+              _linkRow(
+                icon: Icons.bookmark_rounded,
+                title: 'Open saved items',
+                subtitle:
+                    '$savedCount facilities · ${state.savedProgrammeIds.length} programmes',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      backgroundColor: EcColors.bg,
+                      appBar: AppBar(
+                        title: const Text('Saved items'),
+                        backgroundColor: EcColors.surface,
+                        foregroundColor: EcColors.ink,
+                      ),
+                      body: SafeArea(child: CitizenSavedScreen()),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 child: EcButton(
-                  label: state.offlinePackSavedAt == null
-                      ? 'Save facility directory offline'
-                      : 'Refresh offline directory',
-                  icon: Icons.download_rounded,
+                  label: 'Refresh published data',
+                  icon: Icons.refresh_rounded,
                   style: EcButtonStyle.secondary,
                   height: 42,
-                  onPressed: () {
-                    state.saveOfflinePack();
+                  onPressed: () async {
+                    await state.refreshCitizenData();
+                    if (!context.mounted) return;
                     ecSnack(
                       context,
-                      'Facility directory saved for offline use.',
+                      CareData.dataLabel,
                     );
                   },
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Cached information shows when it was last synchronised. It is '
-                'never presented as current if it may have changed.',
+                '${CareData.dataLabel}. Cached facilities and assistance remain '
+                'available without internet; the last sync date is always shown.',
                 style: EcTheme.tiny.copyWith(fontSize: 9.5),
               ),
             ],

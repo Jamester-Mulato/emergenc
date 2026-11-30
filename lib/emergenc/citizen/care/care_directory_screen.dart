@@ -69,7 +69,7 @@ class _CareDirectoryScreenState extends State<CareDirectoryScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${CareData.facilities.length} sample facilities · Cabadbaran City',
+                  '${CareData.facilities.length} facilities · ${CareData.dataLabel}',
                   style: EcTheme.caption.copyWith(fontSize: 10.5),
                 ),
                 const SizedBox(height: 12),

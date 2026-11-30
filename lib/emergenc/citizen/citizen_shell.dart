@@ -9,8 +9,8 @@ import '../widgets/v2/ec_v2_nav.dart';
 import 'home_screen.dart';
 import 'map_screen.dart';
 import 'profile_screen.dart';
-import 'saved_screen.dart';
 import 'sos_screen.dart';
+import 'assistance/assistance_screen.dart';
 
 class CitizenShell extends StatelessWidget {
   const CitizenShell({super.key});
@@ -45,16 +45,14 @@ class CitizenShell extends StatelessWidget {
                   displacement: 34,
                   onRefresh: () async {
                     EcHaptics.tap();
-                    await Future<void>.delayed(
-                      const Duration(milliseconds: 650),
-                    );
+                    await state.refreshCitizenData();
                   },
                   child: EcTabStage(
                     index: state.citizenTab,
                     children: const [
                       CitizenHomeScreen(),
                       CitizenMapScreen(),
-                      CitizenSavedScreen(),
+                      CitizenAssistanceScreen(embedded: true),
                       CitizenProfileScreen(),
                     ],
                   ),
@@ -86,10 +84,9 @@ class CitizenShell extends StatelessWidget {
                   label: 'Map',
                 ),
                 EcNavDestination(
-                  icon: Icons.favorite_border_rounded,
-                  activeIcon: Icons.favorite_rounded,
-                  label: 'Saved',
-                  badge: state.savedFacilityIds.length,
+                  icon: Icons.volunteer_activism_outlined,
+                  activeIcon: Icons.volunteer_activism_rounded,
+                  label: 'Assistance',
                 ),
                 const EcNavDestination(
                   icon: Icons.person_outline_rounded,

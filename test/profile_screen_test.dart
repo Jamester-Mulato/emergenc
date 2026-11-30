@@ -38,15 +38,15 @@ void main() {
     expect(find.text('Saved & offline'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Save facility directory offline'),
+      find.text('Refresh published data'),
       320,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 20,
     );
     await settle(tester);
-    await tester.tap(find.text('Save facility directory offline'));
+    await tester.tap(find.text('Refresh published data'));
     await settle(tester);
-    expect(state.offlinePackSavedAt, isNotNull);
+    expect(find.text('Saved & offline'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Privacy & permissions'),

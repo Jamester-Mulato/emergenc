@@ -122,6 +122,7 @@ class CareFacility {
     required this.lng,
     this.entranceLat,
     this.entranceLng,
+    this.entranceNote = '',
     this.schedule = 'Call ahead',
     this.openHour = 8,
     this.closeHour = 17,
@@ -132,6 +133,8 @@ class CareFacility {
     this.erUpdatedAt,
     this.erFresh = false,
     this.erSource = '',
+    this.lastVerifiedAt,
+    this.provenance = '',
   });
 
   final String id;
@@ -150,6 +153,7 @@ class CareFacility {
   /// at the entrance; the building pin is only a fallback.
   final double? entranceLat;
   final double? entranceLng;
+  final String entranceNote;
 
   bool get hasEntrance => entranceLat != null && entranceLng != null;
 
@@ -167,6 +171,8 @@ class CareFacility {
   final DateTime? erUpdatedAt;
   final bool erFresh;
   final String erSource;
+  final DateTime? lastVerifiedAt;
+  final String provenance;
 
   bool get hasPhone => phone.trim().isNotEmpty;
 
@@ -205,6 +211,7 @@ class CareFacility {
     lng: lng,
     entranceLat: entranceLat,
     entranceLng: entranceLng,
+    entranceNote: entranceNote,
     schedule: schedule,
     openHour: openHour,
     closeHour: closeHour,
@@ -215,6 +222,8 @@ class CareFacility {
     erUpdatedAt: erUpdatedAt,
     erFresh: erFresh,
     erSource: erSource,
+    lastVerifiedAt: lastVerifiedAt,
+    provenance: provenance,
   );
 }
 
