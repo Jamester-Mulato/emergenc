@@ -260,6 +260,7 @@ void main() {
       address: 'Barangay 9, Cabadbaran City',
       latitude: 9.1229,
       longitude: 125.5346,
+      facilityImage: 'https://example.org/annex.png',
       sources: const [
         LguSource(
           id: 'merge-source',
@@ -280,6 +281,12 @@ void main() {
         .firstWhere((f) => f.id == draft.id);
 
     expect(targetAfter.sources.length, targetBefore.sources.length + 1);
+    expect(targetAfter.facilityImage, 'https://example.org/annex.png');
+    expect(
+      targetAfter.verificationStatus,
+      VerificationStatus.pendingVerification,
+    );
+    expect(targetAfter.requiresReverification, isTrue);
     expect(merged.duplicateOf, targetBefore.id);
     expect(merged.publicationStatus, PublicationStatus.withdrawn);
     expect(merged.verificationStatus, VerificationStatus.rejected);
@@ -358,8 +365,17 @@ void main() {
       verifiedAt: DateTime.now().subtract(const Duration(days: 200)),
       nextReviewAt: DateTime.now().subtract(const Duration(days: 1)),
     );
+    final oldSources = LguFacility(
+      id: 's',
+      officialName: 'Old sources',
+      verifiedAt: DateTime.now(),
+      nextReviewAt: DateTime.now().add(const Duration(days: 100)),
+      lastSourceRetrievedAt:
+          DateTime.now().subtract(const Duration(days: 200)),
+    );
     expect(fresh.freshness, Freshness.fresh);
     expect(overdue.freshness, Freshness.overdue);
+    expect(oldSources.freshness, Freshness.overdue);
 
     final expired = LguProgramme(
       id: 'p',
@@ -376,6 +392,71 @@ void main() {
     );
     expect(expired.publishedIsExpired, isTrue);
     expect(expired.isPublic, isFalse);
+  });
+
+  test('duplicate rules ignore unrelated same-agency programmes', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final draft = LguProgramme(
+      id: newLguId(),
+      programName: 'Burial Assistance',
+      issuingAgency: 'Department of Social Welfare and Development',
+      assistanceCategory: 'financial_assistance',
+      description: 'Burial.',
+      eligibleBeneficiaries: 'Residents.',
+      applicationProcedure: 'Visit.',
+      geographicCoverage: 'Cabadbaran City',
+      officialContact: 'Not published',
+    );
+    final matches = await backend.findProgrammeDuplicates(draft);
+    expect(matches.any((m) => m.id == 'demo-programme-aics'), isFalse);
+  });
+
+  test('a future public deadline is not expired by a working edit', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final programme = LguProgramme(
+      id: newLguId(),
+      programName: 'Future Public Deadline',
+      issuingAgency: 'DSWD',
+      assistanceCategory: 'financial_assistance',
+      description: 'Future.',
+      eligibleBeneficiaries: 'Residents.',
+      applicationProcedure: 'Visit.',
+      benefitCoverage: 'Coverage.',
+      geographicCoverage: 'Cabadbaran City',
+      officialContact: 'Not published',
+      applicationDeadline: DateTime.now().add(const Duration(days: 30)),
+      sources: const [
+        LguSource(
+          id: 'future-source',
+          relatedRecordId: '',
+          recordType: 'assistance',
+          title: 'Future source',
+          url: 'https://example.org/future',
+          sourceType: 'government_agency_website',
+        ),
+      ],
+    );
+    await backend.saveProgramme(programme);
+    await backend.reviewProgramme(programme.id, ReviewAction.submit);
+    await backend.reviewProgramme(programme.id, ReviewAction.approve);
+    await backend.publishProgramme(programme.id);
+
+    final published = (await backend.programmes())
+        .firstWhere((p) => p.id == programme.id);
+    await backend.saveProgramme(
+      published.copyWith(
+        applicationDeadline: DateTime.now().subtract(const Duration(days: 1)),
+      ),
+    );
+
+    final expiredCount = await backend.expireDueAssistance();
+    final after = (await backend.programmes())
+        .firstWhere((p) => p.id == programme.id);
+    expect(expiredCount, 0);
+    expect(after.publicationStatus, PublicationStatus.published);
+    expect(after.publishedIsExpired, isFalse);
   });
 
   test('discovery conflicts are retained after saving', () async {

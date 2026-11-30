@@ -158,6 +158,8 @@ class DemoLguBackend implements LguBackend {
         verificationStatus: VerificationStatus.discovered,
         publicationStatus: PublicationStatus.unpublished,
         lastUpdatedAt: DateTime.now(),
+        lastSourceRetrievedAt:
+            _latestSourceDate(facility.sources) ?? facility.lastSourceRetrievedAt,
         history: [
           LguHistoryEntry(
             action: 'created',
@@ -203,6 +205,8 @@ class DemoLguBackend implements LguBackend {
           ),
         ],
         lastUpdatedAt: DateTime.now(),
+        lastSourceRetrievedAt:
+            _latestSourceDate(facility.sources) ?? existing.lastSourceRetrievedAt,
       );
       _facilities[index] = updated;
     }
@@ -266,6 +270,8 @@ class DemoLguBackend implements LguBackend {
         verificationStatus: VerificationStatus.discovered,
         publicationStatus: PublicationStatus.unpublished,
         lastUpdatedAt: DateTime.now(),
+        lastSourceRetrievedAt:
+            _latestSourceDate(programme.sources) ?? programme.lastSourceRetrievedAt,
         history: [
           LguHistoryEntry(
             action: 'created',
@@ -311,6 +317,8 @@ class DemoLguBackend implements LguBackend {
           ),
         ],
         lastUpdatedAt: DateTime.now(),
+        lastSourceRetrievedAt: _latestSourceDate(programme.sources) ??
+            existing.lastSourceRetrievedAt,
       );
       _programmes[index] = updated;
     }
@@ -324,15 +332,19 @@ class DemoLguBackend implements LguBackend {
     await load();
     _requireAdmin();
     final name = _normalize(facility.officialName);
-    final address = _normalize(facility.address);
+    final address = _normalizeAddress(facility.address);
     final matches = <DuplicateMatch>[];
     for (final candidate in _facilities) {
       if (candidate.id == facility.id || candidate.duplicateOf != null) {
         continue;
       }
-      var score = _similarity(name, _normalize(candidate.officialName));
-      if (address.isNotEmpty &&
-          address == _normalize(candidate.address)) {
+      final candidateName = _effectiveFacilityName(candidate);
+      final candidateAddress = _effectiveFacilityAddress(candidate);
+      var score = _similarity(name, _normalize(candidateName));
+      final addressMatch =
+          address.isNotEmpty && address == _normalizeAddress(candidateAddress);
+      final typeMatch = candidate.facilityType == facility.facilityType;
+      if (addressMatch && typeMatch) {
         score = max(score, 0.85);
       }
       if (facility.latitude != null &&
@@ -348,12 +360,12 @@ class DemoLguBackend implements LguBackend {
               0.15) {
         score = max(score, 0.90);
       }
-      if (score >= 0.55) {
+      if (score >= 0.55 || (addressMatch && typeMatch)) {
         matches.add(
           DuplicateMatch(
             id: candidate.id,
-            name: candidate.officialName,
-            subtitle: candidate.address,
+            name: candidateName,
+            subtitle: candidateAddress,
             score: score,
             recordType: 'facility',
             verificationStatus: candidate.verificationStatus,
@@ -379,17 +391,18 @@ class DemoLguBackend implements LguBackend {
       if (candidate.id == programme.id || candidate.duplicateOf != null) {
         continue;
       }
-      var score = _similarity(name, _normalize(candidate.programName));
-      if (agency.isNotEmpty && agency == _normalize(candidate.issuingAgency)) {
-        score = max(score, 0.85);
-      }
-      if (score >= 0.55) {
+      final candidateName = _effectiveProgrammeName(candidate);
+      final candidateAgency = _effectiveProgrammeAgency(candidate);
+      final nameScore = _similarity(name, _normalize(candidateName));
+      final agencyMatch =
+          agency.isNotEmpty && agency == _normalize(candidateAgency);
+      if (nameScore >= 0.60 || (agencyMatch && nameScore >= 0.40)) {
         matches.add(
           DuplicateMatch(
             id: candidate.id,
-            name: candidate.programName,
-            subtitle: candidate.issuingAgency,
-            score: score,
+            name: candidateName,
+            subtitle: candidateAgency,
+            score: nameScore,
             recordType: 'assistance',
             verificationStatus: candidate.verificationStatus,
             publicationStatus: candidate.publicationStatus,
@@ -437,7 +450,7 @@ class DemoLguBackend implements LguBackend {
         );
       }
     }
-    _facilities[targetIndex] = target.copyWith(
+    final mergedTarget = target.copyWith(
       commonName:
           target.commonName.isEmpty ? source.commonName : target.commonName,
       facilityType:
@@ -485,6 +498,17 @@ class DemoLguBackend implements LguBackend {
       ],
       lastUpdatedAt: DateTime.now(),
     );
+    final targetChanged = _facilityMaterialSignature(target) !=
+        _facilityMaterialSignature(mergedTarget);
+    _facilities[targetIndex] = targetChanged
+        ? mergedTarget.copyWith(
+            verificationStatus:
+                mergedTarget.verificationStatus == VerificationStatus.discovered
+                    ? VerificationStatus.discovered
+                    : VerificationStatus.pendingVerification,
+            requiresReverification: true,
+          )
+        : mergedTarget;
     _facilities[sourceIndex] = source.copyWith(
       duplicateOf: targetId,
       publicationStatus: PublicationStatus.withdrawn,
@@ -541,7 +565,7 @@ class DemoLguBackend implements LguBackend {
         );
       }
     }
-    _programmes[targetIndex] = target.copyWith(
+    final mergedTarget = target.copyWith(
       issuingAgency:
           target.issuingAgency.isEmpty ? source.issuingAgency : target.issuingAgency,
       description: target.description.isEmpty ? source.description : target.description,
@@ -584,6 +608,17 @@ class DemoLguBackend implements LguBackend {
       ],
       lastUpdatedAt: DateTime.now(),
     );
+    final targetChanged = _programmeMaterialSignature(target) !=
+        _programmeMaterialSignature(mergedTarget);
+    _programmes[targetIndex] = targetChanged
+        ? mergedTarget.copyWith(
+            verificationStatus:
+                mergedTarget.verificationStatus == VerificationStatus.discovered
+                    ? VerificationStatus.discovered
+                    : VerificationStatus.pendingVerification,
+            requiresReverification: true,
+          )
+        : mergedTarget;
     _programmes[sourceIndex] = source.copyWith(
       duplicateOf: targetId,
       publicationStatus: PublicationStatus.withdrawn,
@@ -612,7 +647,7 @@ class DemoLguBackend implements LguBackend {
     for (var index = 0; index < _programmes.length; index++) {
       final item = _programmes[index];
       if (item.publicationStatus == PublicationStatus.published &&
-          item.isExpired) {
+          item.publishedIsExpired) {
         _programmes[index] = item.copyWith(
           publicationStatus: PublicationStatus.expired,
           requiresReverification: true,
@@ -790,8 +825,10 @@ class DemoLguBackend implements LguBackend {
           other.id != before.id &&
           other.publicationStatus == PublicationStatus.published &&
           other.duplicateOf == null &&
-          _normalize(other.officialName) == _normalize(before.officialName) &&
-          _normalize(other.address) == _normalize(before.address),
+          _normalize(_effectiveFacilityName(other)) ==
+              _normalize(before.officialName) &&
+          _normalizeAddress(_effectiveFacilityAddress(other)) ==
+              _normalizeAddress(before.address),
     )) {
       throw const LguException(
         'A published facility with the same name and address already exists. '
@@ -1011,8 +1048,10 @@ class DemoLguBackend implements LguBackend {
           other.id != before.id &&
           other.publicationStatus == PublicationStatus.published &&
           other.duplicateOf == null &&
-          _normalize(other.programName) == _normalize(before.programName) &&
-          _normalize(other.issuingAgency) == _normalize(before.issuingAgency),
+          _normalize(_effectiveProgrammeName(other)) ==
+              _normalize(before.programName) &&
+          _normalize(_effectiveProgrammeAgency(other)) ==
+              _normalize(before.issuingAgency),
     )) {
       throw const LguException(
         'A published programme with the same name and agency already exists. '
@@ -1740,6 +1779,44 @@ class DemoLguBackend implements LguBackend {
     programme.applicationDeadline?.toIso8601String(),
     programme.officialContact,
   ].join('|');
+
+  String _normalizeAddress(String value) {
+    var text = value.toLowerCase();
+    text = text.replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+    text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    return text;
+  }
+
+  String _effectiveFacilityName(LguFacility facility) =>
+      facility.publicationStatus == PublicationStatus.published
+          ? '${facility.publishedSnapshot?['official_name'] ?? facility.officialName}'
+          : facility.officialName;
+
+  String _effectiveFacilityAddress(LguFacility facility) =>
+      facility.publicationStatus == PublicationStatus.published
+          ? '${facility.publishedSnapshot?['address'] ?? facility.address}'
+          : facility.address;
+
+  String _effectiveProgrammeName(LguProgramme programme) =>
+      programme.publicationStatus == PublicationStatus.published
+          ? '${programme.publishedSnapshot?['program_name'] ?? programme.programName}'
+          : programme.programName;
+
+  String _effectiveProgrammeAgency(LguProgramme programme) =>
+      programme.publicationStatus == PublicationStatus.published
+          ? '${programme.publishedSnapshot?['issuing_agency'] ?? programme.issuingAgency}'
+          : programme.issuingAgency;
+
+  DateTime? _latestSourceDate(List<LguSource> sources) {
+    DateTime? latest;
+    for (final source in sources) {
+      final value = source.retrievalDate;
+      if (value != null && (latest == null || value.isAfter(latest))) {
+        latest = value;
+      }
+    }
+    return latest;
+  }
 
   String _normalize(String value) {
     var text = value.toLowerCase();

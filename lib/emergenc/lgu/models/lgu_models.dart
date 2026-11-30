@@ -373,9 +373,10 @@ class LguFacility {
   }
 
   Freshness get freshness {
-    final due = nextReviewAt ??
-        verifiedAt?.add(const Duration(days: 180));
-    return _freshness(due);
+    final interval = const Duration(days: 180);
+    final reviewDue = nextReviewAt ?? verifiedAt?.add(interval);
+    final sourceDue = lastSourceRetrievedAt?.add(interval);
+    return _freshness(_earliest(reviewDue, sourceDue));
   }
 
   List<String> get missingFields {
@@ -671,9 +672,10 @@ class LguProgramme {
   }
 
   Freshness get freshness {
-    final due = nextReviewAt ??
-        verifiedAt?.add(const Duration(days: 90));
-    return _freshness(due);
+    final interval = const Duration(days: 90);
+    final reviewDue = nextReviewAt ?? verifiedAt?.add(interval);
+    final sourceDue = lastSourceRetrievedAt?.add(interval);
+    return _freshness(_earliest(reviewDue, sourceDue));
   }
 
   DateTime? get publishedDeadline {
@@ -1122,6 +1124,12 @@ Freshness _freshness(DateTime? due) {
     return Freshness.dueSoon;
   }
   return Freshness.fresh;
+}
+
+DateTime? _earliest(DateTime? a, DateTime? b) {
+  if (a == null) return b;
+  if (b == null) return a;
+  return a.isBefore(b) ? a : b;
 }
 
 class DuplicateMatch {

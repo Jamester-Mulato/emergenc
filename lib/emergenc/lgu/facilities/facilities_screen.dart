@@ -155,8 +155,13 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                         );
                         if (result == null) return;
                         try {
-                          final matches =
-                              await controller.findFacilityDuplicates(result);
+                          var matches = const <DuplicateMatch>[];
+                          try {
+                            matches =
+                                await controller.findFacilityDuplicates(result);
+                          } catch (_) {
+                            matches = const <DuplicateMatch>[];
+                          }
                           if (matches.isNotEmpty) {
                             if (!mounted) return;
                             final choice = await showDuplicateDialog(

@@ -471,9 +471,23 @@ class _FacilityFormDialogState extends State<FacilityFormDialog> {
       ],
       history: existing?.history ?? const [],
       nextReviewAt: existing?.nextReviewAt,
-      lastSourceRetrievedAt: DateTime.now(),
+      lastSourceRetrievedAt:
+          _latestSourceDate(_sources) ?? existing?.lastSourceRetrievedAt,
+      sourceConflicts: existing?.sourceConflicts ?? const [],
+      discoveryMissingFields: existing?.discoveryMissingFields ?? const [],
     );
     Navigator.pop(context, facility);
+  }
+
+  DateTime? _latestSourceDate(List<LguSource> sources) {
+    DateTime? latest;
+    for (final source in sources) {
+      final value = source.retrievalDate;
+      if (value != null && (latest == null || value.isAfter(latest))) {
+        latest = value;
+      }
+    }
+    return latest;
   }
 
   List<LguService> _parseServices(String raw) {

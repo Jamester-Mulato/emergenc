@@ -260,7 +260,12 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
     );
     if (result == null) return;
     try {
-      final matches = await controller.findProgrammeDuplicates(result);
+      var matches = const <DuplicateMatch>[];
+      try {
+        matches = await controller.findProgrammeDuplicates(result);
+      } catch (_) {
+        matches = const <DuplicateMatch>[];
+      }
       if (matches.isNotEmpty) {
         if (!context.mounted) return;
         final choice = await showDuplicateDialog(
@@ -540,6 +545,22 @@ class _AssistanceOverlay extends StatelessWidget {
                               ? null
                               : formatDate(programme.publicationDate),
                         ),
+                        _field(
+                          'Last verified',
+                          programme.verifiedAt == null
+                              ? null
+                              : formatDateTime(programme.verifiedAt),
+                        ),
+                        _field(
+                          'Last updated',
+                          formatDateTime(programme.lastUpdatedAt),
+                        ),
+                        _field(
+                          'Last source retrieval',
+                          programme.lastSourceRetrievedAt == null
+                              ? null
+                              : formatDate(programme.lastSourceRetrievedAt),
+                        ),
                       ],
                     ),
                     _section(
@@ -710,18 +731,7 @@ class _AssistanceOverlay extends StatelessWidget {
             fontSize: 11.5,
             onPressed: controller.busy
                 ? null
-                : () async {
-                    final result = await showDialog<LguProgramme>(
-                      context: context,
-                      builder: (_) => AssistanceFormDialog(existing: programme),
-                    );
-                    if (result == null) return;
-                    try {
-                      await controller.saveProgramme(result);
-                    } catch (_) {
-                      if (context.mounted) _snack(context, controller.error);
-                    }
-                  },
+                : () => _editProgramme(context, controller, programme),
           ),
           if (canSubmit)
             EcButton(
@@ -992,6 +1002,48 @@ class _AssistanceOverlay extends StatelessWidget {
   ) async {
     try {
       await controller.reviewProgramme(id, action);
+    } catch (_) {
+      if (context.mounted) _snack(context, controller.error);
+    }
+  }
+
+  Future<void> _editProgramme(
+    BuildContext context,
+    LguController controller,
+    LguProgramme programme,
+  ) async {
+    final result = await showDialog<LguProgramme>(
+      context: context,
+      builder: (_) => AssistanceFormDialog(existing: programme),
+    );
+    if (result == null) return;
+    try {
+      var matches = const <DuplicateMatch>[];
+      try {
+        matches = await controller.findProgrammeDuplicates(result);
+      } catch (_) {
+        matches = const <DuplicateMatch>[];
+      }
+      if (matches.isNotEmpty && context.mounted) {
+        final choice = await showDuplicateDialog(
+          context,
+          recordLabel: 'assistance programme',
+          matches: matches,
+        );
+        if (choice == null || choice.decision == DuplicateDecision.cancel) {
+          return;
+        }
+        if (choice.decision == DuplicateDecision.openExisting) {
+          if (context.mounted) Navigator.pop(context);
+          return;
+        }
+        if (choice.decision == DuplicateDecision.merge) {
+          await controller.saveProgramme(result);
+          await controller.mergeProgramme(result.id, choice.match!.id);
+          return;
+        }
+      }
+      await controller.saveProgramme(result);
     } catch (_) {
       if (context.mounted) _snack(context, controller.error);
     }

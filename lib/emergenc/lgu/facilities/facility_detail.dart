@@ -627,6 +627,35 @@ class FacilityDetailPanel extends StatelessWidget {
     );
     if (result == null) return;
     try {
+      var matches = const <DuplicateMatch>[];
+      try {
+        matches = await controller.findFacilityDuplicates(result);
+      } catch (_) {
+        matches = const <DuplicateMatch>[];
+      }
+      if (matches.isNotEmpty && context.mounted) {
+        final choice = await showDuplicateDialog(
+          context,
+          recordLabel: 'facility',
+          matches: matches,
+        );
+        if (choice == null || choice.decision == DuplicateDecision.cancel) {
+          return;
+        }
+        if (!context.mounted) return;
+        if (choice.decision == DuplicateDecision.openExisting) {
+          _snack(
+            context,
+            'Open ${choice.match!.name} from the facility list to update it.',
+          );
+          return;
+        }
+        if (choice.decision == DuplicateDecision.merge) {
+          await controller.saveFacility(result);
+          await controller.mergeFacility(result.id, choice.match!.id);
+          return;
+        }
+      }
       await controller.saveFacility(result);
     } catch (_) {
       if (context.mounted) _snack(context, controller.error ?? 'Save failed.');

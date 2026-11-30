@@ -225,6 +225,7 @@ class SupabaseLguBackend implements LguBackend {
       'p_latitude': facility.latitude,
       'p_longitude': facility.longitude,
       'p_exclude': facility.id,
+      'p_facility_type': facility.facilityType,
     });
     return _duplicates(rows, 'facility');
   }
@@ -859,6 +860,10 @@ class SupabaseLguBackend implements LguBackend {
     'available_services':
         facility.availableServices.map((s) => s.toJson()).toList(),
     'emergency_availability': facility.emergencyAvailability,
+    if (facility.sourceConflicts.isNotEmpty)
+      'source_conflicts': facility.sourceConflicts.map((c) => c.toJson()).toList(),
+    if (facility.discoveryMissingFields.isNotEmpty)
+      'discovery_missing_fields': facility.discoveryMissingFields,
     'updated_by': _user.id,
   };
 
@@ -878,6 +883,10 @@ class SupabaseLguBackend implements LguBackend {
         ?.toIso8601String()
         .substring(0, 10),
     'official_contact': programme.officialContact,
+    if (programme.sourceConflicts.isNotEmpty)
+      'source_conflicts': programme.sourceConflicts.map((c) => c.toJson()).toList(),
+    if (programme.discoveryMissingFields.isNotEmpty)
+      'discovery_missing_fields': programme.discoveryMissingFields,
     'updated_by': _user.id,
   };
 
@@ -979,6 +988,13 @@ class SupabaseLguBackend implements LguBackend {
       final message = decoded is Map
           ? '${decoded['message'] ?? decoded['details'] ?? body}'
           : body;
+      if (message.toLowerCase().contains('duplicate key value') ||
+          message.toLowerCase().contains('unique constraint')) {
+        throw const LguException(
+          'A published record with the same identity already exists. '
+          'Open the existing record and update or merge it instead.',
+        );
+      }
       throw LguException(message);
     }
     return decoded;

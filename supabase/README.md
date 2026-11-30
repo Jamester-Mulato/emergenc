@@ -68,16 +68,21 @@ and Storage. The bucket migration is a no-op where the `storage` schema is absen
   recognized healthcare organization, credible third party, other.
 - **Duplicates and merge.** `find_facility_duplicates(...)` and
   `find_programme_duplicates(...)` return similarity-scored candidates using
-  normalized names, addresses, and coordinates. `merge_facility(...)` and
-  `merge_programme(...)` copy non-empty fields and sources into the surviving
-  record, withdraw the merged row, and preserve both histories. Exact published
-  identity is protected by a unique index.
+  normalized names, addresses, facility type, agency, and coordinates. Matching
+  uses the effective published identity when a candidate is public.
+  `merge_facility(...)` and `merge_programme(...)` copy non-empty fields and
+  sources into the surviving record, withdraw the merged row, and preserve both
+  histories. Exact published identity is protected by a unique index over the
+  snapshot identity, with a separate address normalizer that does not strip
+  words such as “center” or “hospital”.
 - **Freshness and expiry.** Facility review is 180 days and assistance is 90
-  days. `private.freshness_state(...)` reports fresh, due soon, overdue, or
-  unknown. `public.expire_due_assistance()` moves past-deadline published
-  programmes to `expired`, requires re-verification, writes history, and removes
-  them from the public view. The LGU engine runs expiry on load and the public
-  view also filters past deadlines.
+  days. Freshness considers both the review date and the newest source retrieval
+  date. `private.freshness_state(...)` reports fresh, due soon, overdue, or
+  unknown. `public.expire_due_assistance()` uses the effective snapshot deadline,
+  moves past-deadline published programmes to `expired`, requires
+  re-verification, writes history, and removes them from the public view. The LGU
+  engine runs expiry on load, the public view filters past deadlines, and
+  `pg_cron` schedules the transition when available.
 - **History.** `verification_history` is append-only. Triggers record created and
   modified events; review and publication actions add their own rows in later
   stages. Client roles have no update or delete grant.

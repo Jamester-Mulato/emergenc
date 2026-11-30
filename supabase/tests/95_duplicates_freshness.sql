@@ -10,6 +10,10 @@ declare
   v_prog_a uuid := '90000007-0000-4000-8000-000000000007';
   v_prog_b uuid := '90000008-0000-4000-8000-000000000008';
   v_expiring uuid := '90000009-0000-4000-8000-000000000009';
+  v_same3 uuid := '9000000a-0000-4000-8000-00000000000a';
+  v_public_future uuid := '9000000b-0000-4000-8000-00000000000b';
+  v_public_past uuid := '9000000c-0000-4000-8000-00000000000c';
+  v_operator uuid := '9000000d-0000-4000-8000-00000000000d';
   v_count integer;
   v_score double precision;
   v_status text;
@@ -24,6 +28,31 @@ begin
 
   perform tests.set_user(v_admin);
 
+  perform tests.assert_true(
+    private.normalize_address('Center Street') <>
+      private.normalize_address('Street'),
+    'address normalization keeps domain words'
+  );
+
+  perform tests.set_user(v_operator);
+  set local role authenticated;
+  select count(*) into v_count
+  from public.find_facility_duplicates(
+    'Cabadbaran Health Centre', 'Dedupe Street, Cabadbaran City',
+    9.1201, 125.5301, null, 'city_health_office'
+  );
+  reset role;
+  perform tests.assert_eq(v_count, 0, 'operator cannot list duplicate candidates');
+  perform tests.assert_true(
+    not has_function_privilege(
+      'anon',
+      'public.find_facility_duplicates(text,text,double precision,double precision,uuid,text)',
+      'EXECUTE'
+    ),
+    'anon cannot execute the duplicate finder'
+  );
+  perform tests.set_user(v_admin);
+
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
      latitude, longitude)
@@ -35,19 +64,27 @@ begin
     (v_c, 'Unrelated Dental Clinic', 'other', 'private',
      'Barangay 2, Cabadbaran City', 9.2000, 125.6000);
 
+  insert into auth.users (id, email)
+  values (v_operator, 'dedupe-operator@emergenc.local');
+  insert into public.profiles
+    (user_id, full_name, email, account_role, assigned_facility_id)
+  values
+    (v_operator, 'Dedupe Operator', 'dedupe-operator@emergenc.local',
+     'facility_operator', v_a);
+
   select count(*) into v_count
   from public.find_facility_duplicates(
     'Cabadbaran Health Centre',
-    'Barangay 9, Cabadbaran City',
-    9.1201, 125.5301, v_b
+    'Dedupe Street, Cabadbaran City',
+    9.1201, 125.5301, v_b, 'city_health_office'
   );
   perform tests.assert_true(v_count >= 1, 'duplicate finder returns a match');
 
   select score into v_score
   from public.find_facility_duplicates(
     'Cabadbaran Health Centre',
-    'Barangay 9, Cabadbaran City',
-    9.1201, 125.5301, v_b
+    'Dedupe Street, Cabadbaran City',
+    9.1201, 125.5301, v_b, 'city_health_office'
   )
   where facility_id = v_a;
   perform tests.assert_true(v_score >= 0.55, 'duplicate score is meaningful');
@@ -55,8 +92,12 @@ begin
   select count(*) into v_count
   from public.find_facility_duplicates(
     'Cabadbaran Health Centre',
-    'Barangay 9, Cabadbaran City',
-    9.1201, 125.5301, v_a
+    'Dedupe Street, Cabadbaran City',
+    9.1201, 125.5301, v_a, 'city_health_office'
+  );
+  perform tests.assert_true(
+    v_count >= 1,
+    'editing excludes only the record itself'
   );
   perform tests.assert_true(
     not exists (
@@ -154,6 +195,30 @@ begin
     (select count(*) from public.public_facilities where facility_id = v_same1),
     1::bigint, 'the last approved snapshot stays public'
   );
+
+  -- The public identity is the snapshot identity. A second record cannot
+  -- publish the identity that is still visible through A's snapshot.
+  insert into public.facilities
+    (facility_id, official_name, facility_type, ownership, address,
+     latitude, longitude)
+  values
+    (v_same3, 'Same Hospital', 'hospital', 'city_government',
+     'Same Address', 9.3002, 125.7002);
+  insert into public.sources
+    (related_record_id, record_type, source_title, source_url, source_type)
+  values
+    (v_same3, 'facility', 'Same 3', 'https://example.org/same3',
+     'government_agency_website');
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.review_facility(v_same3, 'submit');
+  perform public.review_facility(v_same3, 'approve');
+  perform tests.assert_sqlstate(
+    format('select public.publish_facility(%L)', v_same3),
+    '23505', 'the snapshot public identity blocks a second publication'
+  );
+  reset role;
 
   update public.facilities
   set publication_status = 'withdrawn'
@@ -261,4 +326,58 @@ begin
     ),
     'expiry is audited'
   );
+
+  -- Expiry uses the effective public deadline, not the working draft deadline.
+  insert into public.assistance
+    (assistance_id, program_name, issuing_agency, assistance_category,
+     description, eligible_beneficiaries, application_procedure,
+     geographic_coverage, official_contact, application_deadline,
+     verification_status, verified_by, verified_at, publication_status,
+     published_by, published_at, published_version, published_snapshot)
+  values
+    (v_public_future, 'Public Future Programme', 'DSWD',
+     'financial_assistance', 'Future.', 'Residents.', 'Visit.',
+     'Cabadbaran City', 'Not published', current_date - 1, 'verified',
+     v_admin, now(), 'published', v_admin, now(), 1, jsonb_build_object(
+       'program_name', 'Public Future Programme',
+       'issuing_agency', 'DSWD',
+       'assistance_category', 'financial_assistance',
+       'description', 'Future.',
+       'eligible_beneficiaries', 'Residents.',
+       'application_procedure', 'Visit.',
+       'geographic_coverage', 'Cabadbaran City',
+       'official_contact', 'Not published',
+       'application_deadline', (current_date + 30)::text,
+       'required_documents', '[]'::jsonb
+     )),
+    (v_public_past, 'Public Past Programme', 'DSWD',
+     'financial_assistance', 'Past.', 'Residents.', 'Visit.',
+     'Cabadbaran City', 'Not published', current_date + 30, 'verified',
+     v_admin, now(), 'published', v_admin, now(), 1, jsonb_build_object(
+       'program_name', 'Public Past Programme',
+       'issuing_agency', 'DSWD',
+       'assistance_category', 'financial_assistance',
+       'description', 'Past.',
+       'eligible_beneficiaries', 'Residents.',
+       'application_procedure', 'Visit.',
+       'geographic_coverage', 'Cabadbaran City',
+       'official_contact', 'Not published',
+       'application_deadline', (current_date - 1)::text,
+       'required_documents', '[]'::jsonb
+     ));
+
+  perform tests.set_user(v_admin);
+  set local role authenticated;
+  perform public.expire_due_assistance();
+  reset role;
+
+  select publication_status into v_status
+  from public.assistance where assistance_id = v_public_future;
+  perform tests.assert_eq(v_status, 'published',
+    'a future public deadline is not expired by a past working deadline');
+
+  select publication_status into v_status
+  from public.assistance where assistance_id = v_public_past;
+  perform tests.assert_eq(v_status, 'expired',
+    'a past public deadline expires even when the working deadline is future');
 end $$;

@@ -676,6 +676,8 @@ class _ReviewArtifactDialog extends StatelessWidget {
       lastUpdatedAt: now,
       lastSourceRetrievedAt: artifact.retrievalDate ?? now,
       sources: _draftSources(id, 'facility'),
+      sourceConflicts: artifact.conflicts,
+      discoveryMissingFields: artifact.missingFields,
     );
   }
 
@@ -704,6 +706,8 @@ class _ReviewArtifactDialog extends StatelessWidget {
       lastUpdatedAt: now,
       lastSourceRetrievedAt: artifact.retrievalDate ?? now,
       sources: _draftSources(id, 'assistance'),
+      sourceConflicts: artifact.conflicts,
+      discoveryMissingFields: artifact.missingFields,
     );
   }
 
