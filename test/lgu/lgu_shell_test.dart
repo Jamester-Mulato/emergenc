@@ -139,6 +139,36 @@ void main() {
     expect(find.text('Missing or uncertain information'), findsOneWidget);
   });
 
+  testWidgets('adding a likely duplicate shows the duplicate review', (
+    tester,
+  ) async {
+    final controller = await signedIn('cho@emergenc.local');
+    await pumpSurface(tester, controller);
+
+    await tester.tap(find.text('Add facility'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(
+      fields.at(0),
+      'Cabadbaran District Hospital',
+    );
+    await tester.enterText(fields.at(2), 'Barangay 9, Cabadbaran City');
+    await tester.enterText(fields.at(3), '9.1228');
+    await tester.enterText(fields.at(4), '125.5345');
+    await tester.ensureVisible(find.text('Save facility'));
+    await tester.tap(find.text('Save facility'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Possible duplicate facility'), findsOneWidget);
+    expect(find.text('Save and merge'), findsWidgets);
+    expect(find.text('Save as separate record'), findsOneWidget);
+
+    await tester.tap(find.text('Save as separate record'));
+    await tester.pumpAndSettle();
+    expect(controller.facilities.length, greaterThan(3));
+  });
+
   testWidgets('Settings contains account and personalisation only', (
     tester,
   ) async {

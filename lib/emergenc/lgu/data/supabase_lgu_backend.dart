@@ -215,6 +215,72 @@ class SupabaseLguBackend implements LguBackend {
   }
 
   @override
+  Future<List<DuplicateMatch>> findFacilityDuplicates(
+    LguFacility facility,
+  ) async {
+    _requireAdmin();
+    final rows = await _rpc('find_facility_duplicates', {
+      'p_name': facility.officialName,
+      'p_address': facility.address,
+      'p_latitude': facility.latitude,
+      'p_longitude': facility.longitude,
+      'p_exclude': facility.id,
+    });
+    return _duplicates(rows, 'facility');
+  }
+
+  @override
+  Future<List<DuplicateMatch>> findProgrammeDuplicates(
+    LguProgramme programme,
+  ) async {
+    _requireAdmin();
+    final rows = await _rpc('find_programme_duplicates', {
+      'p_name': programme.programName,
+      'p_agency': programme.issuingAgency,
+      'p_exclude': programme.id,
+    });
+    return _duplicates(rows, 'assistance');
+  }
+
+  List<DuplicateMatch> _duplicates(Object? rows, String recordType) {
+    if (rows is! List) return const [];
+    return [
+      for (final row in rows)
+        if (row is Map)
+          DuplicateMatch.fromJson({
+            ...row.cast<String, dynamic>(),
+            'record_type': recordType,
+          }),
+    ];
+  }
+
+  @override
+  Future<void> mergeFacility(String sourceId, String targetId) async {
+    _requireAdmin();
+    await _rpc('merge_facility', {
+      'p_source_id': sourceId,
+      'p_target_id': targetId,
+    });
+  }
+
+  @override
+  Future<void> mergeProgramme(String sourceId, String targetId) async {
+    _requireAdmin();
+    await _rpc('merge_programme', {
+      'p_source_id': sourceId,
+      'p_target_id': targetId,
+    });
+  }
+
+  @override
+  Future<int> expireDueAssistance() async {
+    if (!_isAdmin) return 0;
+    final result = await _rpc('expire_due_assistance', {});
+    if (result is int) return result;
+    return int.tryParse('$result') ?? 0;
+  }
+
+  @override
   Future<void> operatorSubmitFacilityUpdate({
     required String facilityId,
     String? hoursSummary,
@@ -441,6 +507,8 @@ class SupabaseLguBackend implements LguBackend {
         'emergency_availability': fields['emergencyAvailability'],
         'verification_status': 'discovered',
         'publication_status': 'unpublished',
+        'source_conflicts': artifact.conflicts.map((c) => c.toJson()).toList(),
+        'discovery_missing_fields': artifact.missingFields,
         'created_by': _user.id,
         'last_source_retrieved_at': now.toIso8601String(),
       });
@@ -463,6 +531,8 @@ class SupabaseLguBackend implements LguBackend {
         'retrieval_date': now.toIso8601String().substring(0, 10),
         'verification_status': 'discovered',
         'publication_status': 'unpublished',
+        'source_conflicts': artifact.conflicts.map((c) => c.toJson()).toList(),
+        'discovery_missing_fields': artifact.missingFields,
         'created_by': _user.id,
         'last_source_retrieved_at': now.toIso8601String(),
       });

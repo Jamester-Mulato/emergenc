@@ -21,6 +21,8 @@ begin
   insert into public.profiles (user_id, full_name, email, account_role)
   values (v_admin, 'Dedupe Admin', 'dedupe-admin@emergenc.local', 'lgu_admin');
 
+  perform tests.set_user(v_admin);
+
   insert into public.facilities
     (facility_id, official_name, facility_type, ownership, address,
      latitude, longitude)

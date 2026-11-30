@@ -228,4 +228,169 @@ void main() {
       reason: value,
     );
   });
+
+  test('duplicate detection finds a similar facility', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final draft = LguFacility(
+      id: newLguId(),
+      officialName: 'Cabadbaran District Hospital',
+      facilityType: 'district_hospital',
+      ownership: 'provincial_government',
+      address: 'Barangay 9, Cabadbaran City',
+      latitude: 9.1228,
+      longitude: 125.5345,
+    );
+    final matches = await backend.findFacilityDuplicates(draft);
+    expect(matches, isNotEmpty);
+    expect(matches.first.id, 'demo-facility-cdh');
+    expect(matches.first.score, greaterThanOrEqualTo(0.55));
+  });
+
+  test('merge copies sources and withdraws the merged record', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final targetBefore = (await backend.facilities())
+        .firstWhere((f) => f.id == 'demo-facility-cdh');
+    final draft = LguFacility(
+      id: newLguId(),
+      officialName: 'Cabadbaran District Hospital Annex',
+      facilityType: 'district_hospital',
+      ownership: 'provincial_government',
+      address: 'Barangay 9, Cabadbaran City',
+      latitude: 9.1229,
+      longitude: 125.5346,
+      sources: const [
+        LguSource(
+          id: 'merge-source',
+          relatedRecordId: '',
+          recordType: 'facility',
+          title: 'Annex source',
+          url: 'https://example.org/annex',
+          sourceType: 'government_agency_website',
+        ),
+      ],
+    );
+    await backend.saveFacility(draft);
+    await backend.mergeFacility(draft.id, targetBefore.id);
+
+    final targetAfter = (await backend.facilities())
+        .firstWhere((f) => f.id == targetBefore.id);
+    final merged = (await backend.facilities())
+        .firstWhere((f) => f.id == draft.id);
+
+    expect(targetAfter.sources.length, targetBefore.sources.length + 1);
+    expect(merged.duplicateOf, targetBefore.id);
+    expect(merged.publicationStatus, PublicationStatus.withdrawn);
+    expect(merged.verificationStatus, VerificationStatus.rejected);
+    expect(
+      targetAfter.history.map((entry) => entry.remarks),
+      contains('Merged duplicate facility.'),
+    );
+  });
+
+  test('publishing a duplicate identity is blocked', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final first = LguFacility(
+      id: newLguId(),
+      officialName: 'Duplicate Identity Clinic',
+      facilityType: 'city_health_office',
+      ownership: 'city_government',
+      address: 'Same Street, Cabadbaran City',
+      latitude: 9.4,
+      longitude: 125.8,
+      sources: const [
+        LguSource(
+          id: 's1',
+          relatedRecordId: '',
+          recordType: 'facility',
+          title: 'Source 1',
+          url: 'https://example.org/one',
+          sourceType: 'government_agency_website',
+        ),
+      ],
+    );
+    final second = LguFacility(
+      id: newLguId(),
+      officialName: 'Duplicate Identity Clinic',
+      facilityType: 'city_health_office',
+      ownership: 'city_government',
+      address: 'Same Street, Cabadbaran City',
+      latitude: 9.4001,
+      longitude: 125.8001,
+      sources: const [
+        LguSource(
+          id: 's2',
+          relatedRecordId: '',
+          recordType: 'facility',
+          title: 'Source 2',
+          url: 'https://example.org/two',
+          sourceType: 'government_agency_website',
+        ),
+      ],
+    );
+
+    await backend.saveFacility(first);
+    await backend.reviewFacility(first.id, ReviewAction.submit);
+    await backend.reviewFacility(first.id, ReviewAction.approve);
+    await backend.publishFacility(first.id);
+
+    await backend.saveFacility(second);
+    await backend.reviewFacility(second.id, ReviewAction.submit);
+    await backend.reviewFacility(second.id, ReviewAction.approve);
+    expect(
+      () => backend.publishFacility(second.id),
+      throwsA(isA<LguException>()),
+    );
+  });
+
+  test('freshness and expired snapshot are computed honestly', () {
+    final fresh = LguFacility(
+      id: 'f',
+      officialName: 'Fresh',
+      verifiedAt: DateTime.now(),
+      nextReviewAt: DateTime.now().add(const Duration(days: 100)),
+    );
+    final overdue = LguFacility(
+      id: 'o',
+      officialName: 'Overdue',
+      verifiedAt: DateTime.now().subtract(const Duration(days: 200)),
+      nextReviewAt: DateTime.now().subtract(const Duration(days: 1)),
+    );
+    expect(fresh.freshness, Freshness.fresh);
+    expect(overdue.freshness, Freshness.overdue);
+
+    final expired = LguProgramme(
+      id: 'p',
+      programName: 'Expired snapshot',
+      applicationDeadline: DateTime.now(),
+      publishedSnapshot: {
+        'application_deadline': DateTime.now()
+            .subtract(const Duration(days: 2))
+            .toIso8601String(),
+      },
+      verifiedBy: 'admin',
+      verifiedAt: DateTime.now(),
+      publicationStatus: PublicationStatus.published,
+    );
+    expect(expired.publishedIsExpired, isTrue);
+    expect(expired.isPublic, isFalse);
+  });
+
+  test('discovery conflicts are retained after saving', () async {
+    final backend = DemoLguBackend();
+    await backend.signIn('cho@emergenc.local', 'demo1234');
+    final result = await backend.runFacilitySearch(
+      query: 'hospital',
+      location: 'Cabadbaran City',
+    );
+    final artifact = result.artifacts.firstWhere(
+      (item) => item.conflicts.isNotEmpty,
+    );
+    await backend.saveDiscovery(artifact, result.session.id);
+    final saved = (await backend.facilities()).first;
+    expect(saved.sourceConflicts, isNotEmpty);
+    expect(saved.discoveryMissingFields, isNotEmpty);
+  });
 }

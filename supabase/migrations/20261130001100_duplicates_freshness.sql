@@ -109,7 +109,8 @@ as $$
         end
       )::double precision as score
     from public.facilities f
-    where (p_exclude is null or f.facility_id <> p_exclude)
+    where private.is_admin()
+      and (p_exclude is null or f.facility_id <> p_exclude)
       and f.duplicate_of is null
   )
   select s.facility_id, s.official_name, s.address, s.verification_status,
@@ -158,7 +159,8 @@ as $$
         end
       )::double precision as score
     from public.assistance a
-    where (p_exclude is null or a.assistance_id <> p_exclude)
+    where private.is_admin()
+      and (p_exclude is null or a.assistance_id <> p_exclude)
       and a.duplicate_of is null
   )
   select s.assistance_id, s.program_name, s.issuing_agency,
@@ -472,3 +474,20 @@ grant execute on function public.find_programme_duplicates(text, text, uuid)
 grant execute on function public.merge_facility(uuid, uuid) to authenticated;
 grant execute on function public.merge_programme(uuid, uuid) to authenticated;
 grant execute on function public.expire_due_assistance() to authenticated;
+
+-- Schedule expiry when pg_cron is available (hosted Supabase). The LGU engine
+-- also runs expiry on load, and the public view filters past deadlines.
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    if not exists (
+      select 1 from cron.job where jobname = 'emergenc-expire-assistance'
+    ) then
+      perform cron.schedule(
+        'emergenc-expire-assistance',
+        '15 0 * * *',
+        'select private.expire_due_assistance()'
+      );
+    end if;
+  end if;
+end $$;

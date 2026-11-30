@@ -123,6 +123,11 @@ class LguController extends ChangeNotifier {
   }
 
   Future<void> _loadData() async {
+    try {
+      await _backend.expireDueAssistance();
+    } catch (_) {
+      // Expiry is best-effort on load; the public view also filters deadlines.
+    }
     facilities = await _backend.facilities();
     programmes = await _backend.programmes();
     searches = await _backend.searches();
@@ -172,6 +177,26 @@ class LguController extends ChangeNotifier {
     await _backend.saveProgramme(programme);
     banner = 'Assistance record saved.';
   });
+
+  Future<List<DuplicateMatch>> findFacilityDuplicates(LguFacility facility) =>
+      _backend.findFacilityDuplicates(facility);
+
+  Future<List<DuplicateMatch>> findProgrammeDuplicates(
+    LguProgramme programme,
+  ) => _backend.findProgrammeDuplicates(programme);
+
+  Future<void> mergeFacility(String sourceId, String targetId) =>
+      _mutate(() async {
+        await _backend.mergeFacility(sourceId, targetId);
+        banner = 'Duplicate facility merged. Sources and history were preserved.';
+      });
+
+  Future<void> mergeProgramme(String sourceId, String targetId) =>
+      _mutate(() async {
+        await _backend.mergeProgramme(sourceId, targetId);
+        banner =
+            'Duplicate programme merged. Sources and history were preserved.';
+      });
 
   Future<void> reviewFacility(
     String id,

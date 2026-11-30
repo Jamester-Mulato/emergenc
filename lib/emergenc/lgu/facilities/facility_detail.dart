@@ -4,6 +4,7 @@ import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
 import '../../widgets/ec_kit.dart';
 import '../../widgets/ec_widgets.dart';
+import '../duplicates.dart';
 import '../lgu_controller.dart';
 import '../lgu_ui.dart';
 import '../models/lgu_models.dart';
@@ -138,10 +139,54 @@ class FacilityDetailPanel extends StatelessWidget {
                   style: EcTheme.small.copyWith(color: EcColors.amber800),
                 )
               else
-                for (final source in facility.sources)
+                for (final source in ([...facility.sources]..sort(
+                  (a, b) => sourceReliabilityRank(a.sourceType)
+                      .compareTo(sourceReliabilityRank(b.sourceType)),
+                )))
                   _sourceRow(context, source),
             ],
           ),
+          if (facility.sourceConflicts.isNotEmpty ||
+              facility.discoveryMissingFields.isNotEmpty)
+            _section(
+              'Discovery notes',
+              [
+                if (facility.discoveryMissingFields.isNotEmpty) ...[
+                  Text(
+                    'Missing at discovery',
+                    style: EcTheme.body.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 5,
+                    children: [
+                      for (final field in facility.discoveryMissingFields)
+                        EcPill(
+                          label: field,
+                          color: EcColors.amber800,
+                          soft: EcColors.amberSoft,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (facility.sourceConflicts.isNotEmpty) ...[
+                  Text(
+                    'Recorded source conflicts',
+                    style: EcTheme.body.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  for (final conflict in facility.sourceConflicts)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        '${conflict.field}: ${conflict.values.join('  ·  ')}',
+                        style: EcTheme.small,
+                      ),
+                    ),
+                ],
+              ],
+            ),
           _section(
             'Verification history',
             [
@@ -200,6 +245,7 @@ class FacilityDetailPanel extends StatelessWidget {
                       children: [
                         verificationPill(facility.verificationStatus),
                         publicationPill(facility.publicationStatus),
+                        freshnessPill(facility.freshness),
                         if (facility.requiresReverification)
                           const EcPill(
                             label: 'Re-verification required',
@@ -513,6 +559,7 @@ class FacilityDetailPanel extends StatelessWidget {
                     Text(
                       [
                         if (source.organization.isNotEmpty) source.organization,
+                        sourceReliabilityLabel(source.sourceType),
                         source.url,
                         'retrieved ${formatDate(source.retrievalDate)}',
                       ].join(' · '),

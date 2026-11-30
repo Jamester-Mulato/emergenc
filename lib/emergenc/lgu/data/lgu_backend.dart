@@ -26,6 +26,12 @@ abstract class LguBackend {
   Future<void> saveFacility(LguFacility facility);
   Future<void> saveProgramme(LguProgramme programme);
 
+  Future<List<DuplicateMatch>> findFacilityDuplicates(LguFacility facility);
+  Future<List<DuplicateMatch>> findProgrammeDuplicates(LguProgramme programme);
+  Future<void> mergeFacility(String sourceId, String targetId);
+  Future<void> mergeProgramme(String sourceId, String targetId);
+  Future<int> expireDueAssistance();
+
   Future<void> operatorSubmitFacilityUpdate({
     required String facilityId,
     String? hoursSummary,

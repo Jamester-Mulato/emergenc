@@ -76,9 +76,7 @@ extension PublicationStatusX on PublicationStatus {
   };
 }
 
-enum ReviewAction { submit, approve, needsReview, reject, reverify }
-
-extension ReviewActionX on ReviewAction {
+enum ReviewAction { submit, approve, needsReview, reject, reverify }extension ReviewActionX on ReviewAction {
   String get code => switch (this) {
     ReviewAction.submit => 'submit',
     ReviewAction.approve => 'approve',
@@ -93,6 +91,17 @@ extension ReviewActionX on ReviewAction {
     ReviewAction.needsReview => 'Needs review',
     ReviewAction.reject => 'Reject',
     ReviewAction.reverify => 'Re-verify',
+  };
+}
+
+enum Freshness { fresh, dueSoon, overdue, unknown }
+
+extension FreshnessX on Freshness {
+  String get label => switch (this) {
+    Freshness.fresh => 'Fresh',
+    Freshness.dueSoon => 'Review due soon',
+    Freshness.overdue => 'Possibly outdated',
+    Freshness.unknown => 'Not yet reviewed',
   };
 }
 
@@ -303,6 +312,8 @@ class LguFacility {
     this.nextReviewAt,
     this.sources = const [],
     this.history = const [],
+    this.sourceConflicts = const [],
+    this.discoveryMissingFields = const [],
     this.createdAt,
     this.updatedAt,
   });
@@ -340,6 +351,8 @@ class LguFacility {
   final DateTime? nextReviewAt;
   final List<LguSource> sources;
   final List<LguHistoryEntry> history;
+  final List<DiscoveryConflict> sourceConflicts;
+  final List<String> discoveryMissingFields;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -357,6 +370,12 @@ class LguFacility {
   bool get needsReviewSoon {
     final due = nextReviewAt;
     return due != null && due.isBefore(DateTime.now());
+  }
+
+  Freshness get freshness {
+    final due = nextReviewAt ??
+        verifiedAt?.add(const Duration(days: 180));
+    return _freshness(due);
   }
 
   List<String> get missingFields {
@@ -413,6 +432,8 @@ class LguFacility {
     DateTime? nextReviewAt,
     List<LguSource>? sources,
     List<LguHistoryEntry>? history,
+    List<DiscoveryConflict>? sourceConflicts,
+    List<String>? discoveryMissingFields,
   }) {
     return LguFacility(
       id: id,
@@ -449,6 +470,9 @@ class LguFacility {
       nextReviewAt: nextReviewAt ?? this.nextReviewAt,
       sources: sources ?? this.sources,
       history: history ?? this.history,
+      sourceConflicts: sourceConflicts ?? this.sourceConflicts,
+      discoveryMissingFields:
+          discoveryMissingFields ?? this.discoveryMissingFields,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -488,6 +512,8 @@ class LguFacility {
     'nextReviewAt': nextReviewAt?.toIso8601String(),
     'sources': sources.map((s) => s.toJson()).toList(),
     'history': history.map((h) => h.toJson()).toList(),
+    'sourceConflicts': sourceConflicts.map((c) => c.toJson()).toList(),
+    'discoveryMissingFields': discoveryMissingFields,
     'createdAt': createdAt?.toIso8601String(),
     'updatedAt': updatedAt?.toIso8601String(),
   };
@@ -547,6 +573,10 @@ class LguFacility {
     nextReviewAt: _date(json['nextReviewAt'] ?? json['next_review_at']),
     sources: _sources(json['sources']),
     history: _history(json['history']),
+    sourceConflicts: _conflicts(json['sourceConflicts'] ?? json['source_conflicts']),
+    discoveryMissingFields: _strings(
+      json['discoveryMissingFields'] ?? json['discovery_missing_fields'],
+    ),
     createdAt: _date(json['createdAt'] ?? json['created_at']),
     updatedAt: _date(json['updatedAt'] ?? json['updated_at']),
   );
@@ -586,6 +616,8 @@ class LguProgramme {
     this.nextReviewAt,
     this.sources = const [],
     this.history = const [],
+    this.sourceConflicts = const [],
+    this.discoveryMissingFields = const [],
     this.createdAt,
     this.updatedAt,
   });
@@ -622,6 +654,8 @@ class LguProgramme {
   final DateTime? nextReviewAt;
   final List<LguSource> sources;
   final List<LguHistoryEntry> history;
+  final List<DiscoveryConflict> sourceConflicts;
+  final List<String> discoveryMissingFields;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -634,6 +668,12 @@ class LguProgramme {
     final today = DateTime.now();
     return DateTime(deadline.year, deadline.month, deadline.day)
         .isBefore(DateTime(today.year, today.month, today.day));
+  }
+
+  Freshness get freshness {
+    final due = nextReviewAt ??
+        verifiedAt?.add(const Duration(days: 90));
+    return _freshness(due);
   }
 
   DateTime? get publishedDeadline {
@@ -716,6 +756,8 @@ class LguProgramme {
     DateTime? nextReviewAt,
     List<LguSource>? sources,
     List<LguHistoryEntry>? history,
+    List<DiscoveryConflict>? sourceConflicts,
+    List<String>? discoveryMissingFields,
   }) {
     return LguProgramme(
       id: id,
@@ -754,6 +796,9 @@ class LguProgramme {
       nextReviewAt: nextReviewAt ?? this.nextReviewAt,
       sources: sources ?? this.sources,
       history: history ?? this.history,
+      sourceConflicts: sourceConflicts ?? this.sourceConflicts,
+      discoveryMissingFields:
+          discoveryMissingFields ?? this.discoveryMissingFields,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -792,6 +837,8 @@ class LguProgramme {
     'nextReviewAt': nextReviewAt?.toIso8601String(),
     'sources': sources.map((s) => s.toJson()).toList(),
     'history': history.map((h) => h.toJson()).toList(),
+    'sourceConflicts': sourceConflicts.map((c) => c.toJson()).toList(),
+    'discoveryMissingFields': discoveryMissingFields,
     'createdAt': createdAt?.toIso8601String(),
     'updatedAt': updatedAt?.toIso8601String(),
   };
@@ -854,6 +901,10 @@ class LguProgramme {
     nextReviewAt: _date(json['nextReviewAt'] ?? json['next_review_at']),
     sources: _sources(json['sources']),
     history: _history(json['history']),
+    sourceConflicts: _conflicts(json['sourceConflicts'] ?? json['source_conflicts']),
+    discoveryMissingFields: _strings(
+      json['discoveryMissingFields'] ?? json['discovery_missing_fields'],
+    ),
     createdAt: _date(json['createdAt'] ?? json['created_at']),
     updatedAt: _date(json['updatedAt'] ?? json['updated_at']),
   );
@@ -1050,6 +1101,71 @@ List<LguHistoryEntry> _history(Object? value) {
     ];
   }
   return const [];
+}
+
+List<DiscoveryConflict> _conflicts(Object? value) {
+  if (value is List) {
+    return [
+      for (final item in value)
+        if (item is Map)
+          DiscoveryConflict.fromJson(item.cast<String, dynamic>()),
+    ];
+  }
+  return const [];
+}
+
+Freshness _freshness(DateTime? due) {
+  if (due == null) return Freshness.unknown;
+  final now = DateTime.now();
+  if (due.isBefore(now)) return Freshness.overdue;
+  if (due.isBefore(now.add(const Duration(days: 30)))) {
+    return Freshness.dueSoon;
+  }
+  return Freshness.fresh;
+}
+
+class DuplicateMatch {
+  const DuplicateMatch({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.score,
+    required this.recordType,
+    this.verificationStatus = VerificationStatus.discovered,
+    this.publicationStatus = PublicationStatus.unpublished,
+  });
+
+  final String id;
+  final String name;
+  final String subtitle;
+  final double score;
+  final String recordType;
+  final VerificationStatus verificationStatus;
+  final PublicationStatus publicationStatus;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'subtitle': subtitle,
+    'score': score,
+    'recordType': recordType,
+    'verificationStatus': verificationStatus.code,
+    'publicationStatus': publicationStatus.code,
+  };
+
+  factory DuplicateMatch.fromJson(Map<String, dynamic> json) => DuplicateMatch(
+    id: '${json['facility_id'] ?? json['assistance_id'] ?? json['id'] ?? ''}',
+    name: '${json['official_name'] ?? json['program_name'] ?? json['name'] ?? ''}',
+    subtitle: '${json['address'] ?? json['issuing_agency'] ?? json['subtitle'] ?? ''}',
+    score: (json['score'] as num?)?.toDouble() ?? 0,
+    recordType: '${json['record_type'] ?? json['recordType'] ?? ''}',
+    verificationStatus: VerificationStatusX.parse(
+      '${json['verification_status'] ?? json['verificationStatus']}',
+    ),
+    publicationStatus: PublicationStatusX.parse(
+      '${json['publication_status'] ?? json['publicationStatus']}',
+    ),
+  );
 }
 
 String encodeJson(Object value) => const JsonEncoder.withIndent('  ').convert(value);

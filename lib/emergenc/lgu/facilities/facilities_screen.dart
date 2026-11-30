@@ -4,6 +4,7 @@ import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
 import '../../widgets/ec_kit.dart';
 import '../../widgets/ec_widgets.dart';
+import '../duplicates.dart';
 import '../lgu_controller.dart';
 import '../lgu_ui.dart';
 import '../models/lgu_models.dart';
@@ -154,6 +155,40 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
                         );
                         if (result == null) return;
                         try {
+                          final matches =
+                              await controller.findFacilityDuplicates(result);
+                          if (matches.isNotEmpty) {
+                            if (!mounted) return;
+                            final choice = await showDuplicateDialog(
+                              context,
+                              recordLabel: 'facility',
+                              matches: matches,
+                            );
+                            if (choice == null ||
+                                choice.decision == DuplicateDecision.cancel) {
+                              return;
+                            }
+                            if (choice.decision ==
+                                DuplicateDecision.openExisting) {
+                              setState(
+                                () => _selectedId = choice.match!.id,
+                              );
+                              return;
+                            }
+                            if (choice.decision == DuplicateDecision.merge) {
+                              await controller.saveFacility(result);
+                              await controller.mergeFacility(
+                                result.id,
+                                choice.match!.id,
+                              );
+                              if (mounted) {
+                                setState(
+                                  () => _selectedId = choice.match!.id,
+                                );
+                              }
+                              return;
+                            }
+                          }
                           await controller.saveFacility(result);
                           if (mounted) setState(() => _selectedId = result.id);
                         } catch (_) {
@@ -458,6 +493,7 @@ class _FacilityRow extends StatelessWidget {
                       children: [
                         verificationPill(facility.verificationStatus),
                         publicationPill(facility.publicationStatus),
+                        freshnessPill(facility.freshness),
                         if (facility.missingFields.isNotEmpty)
                           EcPill(
                             label: '${facility.missingFields.length} missing',

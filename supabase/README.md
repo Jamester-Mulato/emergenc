@@ -63,7 +63,21 @@ and Storage. The bucket migration is a no-op where the `storage` schema is absen
   from the public view.
 - **Sources.** `sources` stores every original title, URL, issuing organization,
   type, publication date, retrieval date, and reliability note. Multiple sources
-  per record are retained.
+  per record are retained. Source types carry the review priority: official
+  government publication, government agency website, facility publication,
+  recognized healthcare organization, credible third party, other.
+- **Duplicates and merge.** `find_facility_duplicates(...)` and
+  `find_programme_duplicates(...)` return similarity-scored candidates using
+  normalized names, addresses, and coordinates. `merge_facility(...)` and
+  `merge_programme(...)` copy non-empty fields and sources into the surviving
+  record, withdraw the merged row, and preserve both histories. Exact published
+  identity is protected by a unique index.
+- **Freshness and expiry.** Facility review is 180 days and assistance is 90
+  days. `private.freshness_state(...)` reports fresh, due soon, overdue, or
+  unknown. `public.expire_due_assistance()` moves past-deadline published
+  programmes to `expired`, requires re-verification, writes history, and removes
+  them from the public view. The LGU engine runs expiry on load and the public
+  view also filters past deadlines.
 - **History.** `verification_history` is append-only. Triggers record created and
   modified events; review and publication actions add their own rows in later
   stages. Client roles have no update or delete grant.
@@ -117,6 +131,7 @@ and Storage. The bucket migration is a no-op where the `storage` schema is absen
 | `70_rls.sql` | public visibility, anon grants, operator scope, admin reads, RPC |
 | `80_regressions.sql` | snapshot provenance, deadline projection, operator scope, provisioning, source integrity, DeepSearch links, anon denials |
 | `90_lifecycle.sql` | submit, approve, needs review, reject, publish, withdraw, re-verify, expiry |
+| `95_duplicates_freshness.sql` | duplicate scoring, published identity, merge, source/history survival, freshness, expiry |
 | `70_seed.sql` | seed accounts and the unpublished, incomplete seed facility |
 
 ## Stage 1 scope
@@ -125,3 +140,9 @@ This stage replaces the old 27-migration history with the shared database. The
 verification lifecycle RPCs, duplicate detection, freshness transitions, the LGU
 dashboard, the Flutter data path, SOS guidance, and media administration follow
 in Stages 2–9.
+
+## Stage 3 scope
+
+Duplicate detection and merge, source reliability ordering, freshness flags, and
+automatic assistance expiry are implemented on top of the lifecycle. Discovery
+conflicts and missing fields are retained on the record for later review.

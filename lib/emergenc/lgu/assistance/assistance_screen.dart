@@ -4,6 +4,7 @@ import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
 import '../../widgets/ec_kit.dart';
 import '../../widgets/ec_widgets.dart';
+import '../duplicates.dart';
 import '../lgu_controller.dart';
 import '../lgu_ui.dart';
 import '../models/lgu_models.dart';
@@ -259,7 +260,30 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
     );
     if (result == null) return;
     try {
+      final matches = await controller.findProgrammeDuplicates(result);
+      if (matches.isNotEmpty) {
+        if (!context.mounted) return;
+        final choice = await showDuplicateDialog(
+          context,
+          recordLabel: 'assistance programme',
+          matches: matches,
+        );
+        if (choice == null || choice.decision == DuplicateDecision.cancel) {
+          return;
+        }
+        if (choice.decision == DuplicateDecision.openExisting) {
+          if (context.mounted) _openOverlay(context, choice.match!.id);
+          return;
+        }
+        if (choice.decision == DuplicateDecision.merge) {
+          await controller.saveProgramme(result);
+          await controller.mergeProgramme(result.id, choice.match!.id);
+          if (context.mounted) _openOverlay(context, choice.match!.id);
+          return;
+        }
+      }
       await controller.saveProgramme(result);
+      if (context.mounted) _openOverlay(context, result.id);
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -267,6 +291,13 @@ class _AssistanceScreenState extends State<AssistanceScreen> {
         );
       }
     }
+  }
+
+  void _openOverlay(BuildContext context, String programmeId) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => _AssistanceOverlay(programmeId: programmeId),
+    );
   }
 }
 
@@ -332,6 +363,7 @@ class _AssistanceRow extends StatelessWidget {
                       children: [
                         verificationPill(programme.verificationStatus),
                         publicationPill(programme.publicationStatus),
+                        freshnessPill(programme.freshness),
                         if (programme.isExpired)
                           const EcPill(
                             label: 'Expired deadline',
@@ -414,6 +446,7 @@ class _AssistanceOverlay extends StatelessWidget {
                           children: [
                             verificationPill(programme.verificationStatus),
                             publicationPill(programme.publicationStatus),
+                            freshnessPill(programme.freshness),
                             if (programme.requiresReverification)
                               const EcPill(
                                 label: 'Re-verification required',
@@ -518,7 +551,10 @@ class _AssistanceOverlay extends StatelessWidget {
                             style: EcTheme.small.copyWith(color: EcColors.sos),
                           )
                         else
-                          for (final source in programme.sources)
+                          for (final source in ([...programme.sources]..sort(
+                            (a, b) => sourceReliabilityRank(a.sourceType)
+                                .compareTo(sourceReliabilityRank(b.sourceType)),
+                          )))
                             _source(context, source),
                         const SizedBox(height: 6),
                         Text(
@@ -528,6 +564,53 @@ class _AssistanceOverlay extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (programme.sourceConflicts.isNotEmpty ||
+                        programme.discoveryMissingFields.isNotEmpty)
+                      _section(
+                        'Discovery notes',
+                        [
+                          if (programme.discoveryMissingFields.isNotEmpty) ...[
+                            Text(
+                              'Missing at discovery',
+                              style: EcTheme.body.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 5,
+                              runSpacing: 5,
+                              children: [
+                                for (final field
+                                    in programme.discoveryMissingFields)
+                                  EcPill(
+                                    label: field,
+                                    color: EcColors.amber800,
+                                    soft: EcColors.amberSoft,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          if (programme.sourceConflicts.isNotEmpty) ...[
+                            Text(
+                              'Recorded source conflicts',
+                              style: EcTheme.body.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            for (final conflict in programme.sourceConflicts)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  '${conflict.field}: '
+                                  '${conflict.values.join('  ·  ')}',
+                                  style: EcTheme.small,
+                                ),
+                              ),
+                          ],
+                        ],
+                      ),
                     if (programme.missingFields.isNotEmpty)
                       _section(
                         'Missing or uncertain information',
@@ -856,8 +939,9 @@ class _AssistanceOverlay extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${source.organization} · ${source.url} · '
-                    'retrieved ${formatDate(source.retrievalDate)}',
+                    '${source.organization} · '
+                    '${sourceReliabilityLabel(source.sourceType)} · '
+                    '${source.url} · retrieved ${formatDate(source.retrievalDate)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EcTheme.tiny.copyWith(fontSize: 9),

@@ -185,6 +185,12 @@ class DemoLguBackend implements LguBackend {
         publishedVersion: existing.publishedVersion,
         publishedSnapshot: existing.publishedSnapshot,
         sources: facility.sources.isEmpty ? existing.sources : facility.sources,
+        sourceConflicts: facility.sourceConflicts.isEmpty
+            ? existing.sourceConflicts
+            : facility.sourceConflicts,
+        discoveryMissingFields: facility.discoveryMissingFields.isEmpty
+            ? existing.discoveryMissingFields
+            : facility.discoveryMissingFields,
         history: [
           ...existing.history,
           LguHistoryEntry(
@@ -287,6 +293,12 @@ class DemoLguBackend implements LguBackend {
         publishedVersion: existing.publishedVersion,
         publishedSnapshot: existing.publishedSnapshot,
         sources: programme.sources.isEmpty ? existing.sources : programme.sources,
+        sourceConflicts: programme.sourceConflicts.isEmpty
+            ? existing.sourceConflicts
+            : programme.sourceConflicts,
+        discoveryMissingFields: programme.discoveryMissingFields.isEmpty
+            ? existing.discoveryMissingFields
+            : programme.discoveryMissingFields,
         history: [
           ...existing.history,
           LguHistoryEntry(
@@ -303,6 +315,322 @@ class DemoLguBackend implements LguBackend {
       _programmes[index] = updated;
     }
     await _persist();
+  }
+
+  @override
+  Future<List<DuplicateMatch>> findFacilityDuplicates(
+    LguFacility facility,
+  ) async {
+    await load();
+    _requireAdmin();
+    final name = _normalize(facility.officialName);
+    final address = _normalize(facility.address);
+    final matches = <DuplicateMatch>[];
+    for (final candidate in _facilities) {
+      if (candidate.id == facility.id || candidate.duplicateOf != null) {
+        continue;
+      }
+      var score = _similarity(name, _normalize(candidate.officialName));
+      if (address.isNotEmpty &&
+          address == _normalize(candidate.address)) {
+        score = max(score, 0.85);
+      }
+      if (facility.latitude != null &&
+          facility.longitude != null &&
+          candidate.latitude != null &&
+          candidate.longitude != null &&
+          _distanceKm(
+                facility.latitude!,
+                facility.longitude!,
+                candidate.latitude!,
+                candidate.longitude!,
+              ) <=
+              0.15) {
+        score = max(score, 0.90);
+      }
+      if (score >= 0.55) {
+        matches.add(
+          DuplicateMatch(
+            id: candidate.id,
+            name: candidate.officialName,
+            subtitle: candidate.address,
+            score: score,
+            recordType: 'facility',
+            verificationStatus: candidate.verificationStatus,
+            publicationStatus: candidate.publicationStatus,
+          ),
+        );
+      }
+    }
+    matches.sort((a, b) => b.score.compareTo(a.score));
+    return matches;
+  }
+
+  @override
+  Future<List<DuplicateMatch>> findProgrammeDuplicates(
+    LguProgramme programme,
+  ) async {
+    await load();
+    _requireAdmin();
+    final name = _normalize(programme.programName);
+    final agency = _normalize(programme.issuingAgency);
+    final matches = <DuplicateMatch>[];
+    for (final candidate in _programmes) {
+      if (candidate.id == programme.id || candidate.duplicateOf != null) {
+        continue;
+      }
+      var score = _similarity(name, _normalize(candidate.programName));
+      if (agency.isNotEmpty && agency == _normalize(candidate.issuingAgency)) {
+        score = max(score, 0.85);
+      }
+      if (score >= 0.55) {
+        matches.add(
+          DuplicateMatch(
+            id: candidate.id,
+            name: candidate.programName,
+            subtitle: candidate.issuingAgency,
+            score: score,
+            recordType: 'assistance',
+            verificationStatus: candidate.verificationStatus,
+            publicationStatus: candidate.publicationStatus,
+          ),
+        );
+      }
+    }
+    matches.sort((a, b) => b.score.compareTo(a.score));
+    return matches;
+  }
+
+  @override
+  Future<void> mergeFacility(String sourceId, String targetId) async {
+    await load();
+    _requireAdmin();
+    if (sourceId == targetId) {
+      throw const LguException('A record cannot be merged into itself.');
+    }
+    final sourceIndex = _facilities.indexWhere((item) => item.id == sourceId);
+    final targetIndex = _facilities.indexWhere((item) => item.id == targetId);
+    if (sourceIndex < 0 || targetIndex < 0) {
+      throw const LguException('Facility not found.');
+    }
+    final source = _facilities[sourceIndex];
+    final target = _facilities[targetIndex];
+    final sources = [...target.sources];
+    for (final item in source.sources) {
+      if (!sources.any(
+        (existing) =>
+            existing.url == item.url && existing.title == item.title,
+      )) {
+        sources.add(
+          LguSource(
+            id: _id(),
+            relatedRecordId: targetId,
+            recordType: 'facility',
+            title: item.title,
+            url: item.url,
+            organization: item.organization,
+            sourceType: item.sourceType,
+            publicationDate: item.publicationDate,
+            retrievalDate: item.retrievalDate,
+            reliabilityNotes: item.reliabilityNotes,
+          ),
+        );
+      }
+    }
+    _facilities[targetIndex] = target.copyWith(
+      commonName:
+          target.commonName.isEmpty ? source.commonName : target.commonName,
+      facilityType:
+          target.facilityType == 'other' ? source.facilityType : target.facilityType,
+      ownership:
+          target.ownership == 'unknown' ? source.ownership : target.ownership,
+      address: target.address.isEmpty ? source.address : target.address,
+      latitude: target.latitude ?? source.latitude,
+      longitude: target.longitude ?? source.longitude,
+      entranceLatitude: target.entranceLatitude ?? source.entranceLatitude,
+      entranceLongitude: target.entranceLongitude ?? source.entranceLongitude,
+      entranceAccessNote: target.entranceAccessNote.isEmpty
+          ? source.entranceAccessNote
+          : target.entranceAccessNote,
+      hoursSummary:
+          target.hoursSummary.isEmpty ? source.hoursSummary : target.hoursSummary,
+      mainContactNumber: target.mainContactNumber.isEmpty
+          ? source.mainContactNumber
+          : target.mainContactNumber,
+      facilityDescription: target.facilityDescription.isEmpty
+          ? source.facilityDescription
+          : target.facilityDescription,
+      facilityImage:
+          target.facilityImage.isEmpty ? source.facilityImage : target.facilityImage,
+      availableServices: target.availableServices.isEmpty
+          ? source.availableServices
+          : target.availableServices,
+      emergencyAvailability: target.emergencyAvailability.isEmpty
+          ? source.emergencyAvailability
+          : target.emergencyAvailability,
+      sources: sources,
+      sourceConflicts: [...target.sourceConflicts, ...source.sourceConflicts],
+      discoveryMissingFields: [
+        ...target.discoveryMissingFields,
+        ...source.discoveryMissingFields,
+      ],
+      history: [
+        ...target.history,
+        LguHistoryEntry(
+          action: 'modified',
+          remarks: 'Merged duplicate facility.',
+          responsibleUser: _user.id,
+          createdAt: DateTime.now(),
+        ),
+      ],
+      lastUpdatedAt: DateTime.now(),
+    );
+    _facilities[sourceIndex] = source.copyWith(
+      duplicateOf: targetId,
+      publicationStatus: PublicationStatus.withdrawn,
+      verificationStatus: VerificationStatus.rejected,
+      rejectionReason: 'Merged into another facility.',
+      requiresReverification: true,
+      history: [
+        ...source.history,
+        LguHistoryEntry(
+          action: 'rejected',
+          remarks: 'Merged into another facility.',
+          responsibleUser: _user.id,
+          createdAt: DateTime.now(),
+        ),
+      ],
+      lastUpdatedAt: DateTime.now(),
+    );
+    await _persist();
+  }
+
+  @override
+  Future<void> mergeProgramme(String sourceId, String targetId) async {
+    await load();
+    _requireAdmin();
+    if (sourceId == targetId) {
+      throw const LguException('A record cannot be merged into itself.');
+    }
+    final sourceIndex = _programmes.indexWhere((item) => item.id == sourceId);
+    final targetIndex = _programmes.indexWhere((item) => item.id == targetId);
+    if (sourceIndex < 0 || targetIndex < 0) {
+      throw const LguException('Programme not found.');
+    }
+    final source = _programmes[sourceIndex];
+    final target = _programmes[targetIndex];
+    final sources = [...target.sources];
+    for (final item in source.sources) {
+      if (!sources.any(
+        (existing) =>
+            existing.url == item.url && existing.title == item.title,
+      )) {
+        sources.add(
+          LguSource(
+            id: _id(),
+            relatedRecordId: targetId,
+            recordType: 'assistance',
+            title: item.title,
+            url: item.url,
+            organization: item.organization,
+            sourceType: item.sourceType,
+            publicationDate: item.publicationDate,
+            retrievalDate: item.retrievalDate,
+            reliabilityNotes: item.reliabilityNotes,
+          ),
+        );
+      }
+    }
+    _programmes[targetIndex] = target.copyWith(
+      issuingAgency:
+          target.issuingAgency.isEmpty ? source.issuingAgency : target.issuingAgency,
+      description: target.description.isEmpty ? source.description : target.description,
+      eligibleBeneficiaries: target.eligibleBeneficiaries.isEmpty
+          ? source.eligibleBeneficiaries
+          : target.eligibleBeneficiaries,
+      eligibilityConditions: target.eligibilityConditions.isEmpty
+          ? source.eligibilityConditions
+          : target.eligibilityConditions,
+      requiredDocuments: target.requiredDocuments.isEmpty
+          ? source.requiredDocuments
+          : target.requiredDocuments,
+      applicationProcedure: target.applicationProcedure.isEmpty
+          ? source.applicationProcedure
+          : target.applicationProcedure,
+      benefitCoverage:
+          target.benefitCoverage.isEmpty ? source.benefitCoverage : target.benefitCoverage,
+      benefitAmount: target.benefitAmount ?? source.benefitAmount,
+      geographicCoverage: target.geographicCoverage.isEmpty
+          ? source.geographicCoverage
+          : target.geographicCoverage,
+      applicationDeadline:
+          target.applicationDeadline ?? source.applicationDeadline,
+      officialContact:
+          target.officialContact.isEmpty ? source.officialContact : target.officialContact,
+      sources: sources,
+      sourceConflicts: [...target.sourceConflicts, ...source.sourceConflicts],
+      discoveryMissingFields: [
+        ...target.discoveryMissingFields,
+        ...source.discoveryMissingFields,
+      ],
+      history: [
+        ...target.history,
+        LguHistoryEntry(
+          action: 'modified',
+          remarks: 'Merged duplicate programme.',
+          responsibleUser: _user.id,
+          createdAt: DateTime.now(),
+        ),
+      ],
+      lastUpdatedAt: DateTime.now(),
+    );
+    _programmes[sourceIndex] = source.copyWith(
+      duplicateOf: targetId,
+      publicationStatus: PublicationStatus.withdrawn,
+      verificationStatus: VerificationStatus.rejected,
+      rejectionReason: 'Merged into another programme.',
+      requiresReverification: true,
+      history: [
+        ...source.history,
+        LguHistoryEntry(
+          action: 'rejected',
+          remarks: 'Merged into another programme.',
+          responsibleUser: _user.id,
+          createdAt: DateTime.now(),
+        ),
+      ],
+      lastUpdatedAt: DateTime.now(),
+    );
+    await _persist();
+  }
+
+  @override
+  Future<int> expireDueAssistance() async {
+    await load();
+    if (_session?.user.role != LguRole.lguAdmin) return 0;
+    var count = 0;
+    for (var index = 0; index < _programmes.length; index++) {
+      final item = _programmes[index];
+      if (item.publicationStatus == PublicationStatus.published &&
+          item.isExpired) {
+        _programmes[index] = item.copyWith(
+          publicationStatus: PublicationStatus.expired,
+          requiresReverification: true,
+          lastUpdatedAt: DateTime.now(),
+          history: [
+            ...item.history,
+            LguHistoryEntry(
+              action: 'expired',
+              remarks: 'Application deadline passed.',
+              createdAt: DateTime.now(),
+            ),
+          ],
+        );
+        count++;
+      }
+    }
+    if (count > 0) await _persist();
+    return count;
   }
 
   @override
@@ -455,6 +783,19 @@ class DemoLguBackend implements LguBackend {
     if (before.sources.isEmpty) {
       throw const LguException(
         'Add at least one supporting source before publication.',
+      );
+    }
+    if (_facilities.any(
+      (other) =>
+          other.id != before.id &&
+          other.publicationStatus == PublicationStatus.published &&
+          other.duplicateOf == null &&
+          _normalize(other.officialName) == _normalize(before.officialName) &&
+          _normalize(other.address) == _normalize(before.address),
+    )) {
+      throw const LguException(
+        'A published facility with the same name and address already exists. '
+        'Update or merge that record instead.',
       );
     }
     final after = before.copyWith(
@@ -665,6 +1006,19 @@ class DemoLguBackend implements LguBackend {
         'Add at least one supporting source before publication.',
       );
     }
+    if (_programmes.any(
+      (other) =>
+          other.id != before.id &&
+          other.publicationStatus == PublicationStatus.published &&
+          other.duplicateOf == null &&
+          _normalize(other.programName) == _normalize(before.programName) &&
+          _normalize(other.issuingAgency) == _normalize(before.issuingAgency),
+    )) {
+      throw const LguException(
+        'A published programme with the same name and agency already exists. '
+        'Update or merge that record instead.',
+      );
+    }
     final after = before.copyWith(
       publicationStatus: PublicationStatus.published,
       publishedBy: _user.id,
@@ -804,6 +1158,8 @@ class DemoLguBackend implements LguBackend {
           lastUpdatedAt: now,
           lastSourceRetrievedAt: artifact.retrievalDate ?? now,
           sources: sources,
+          sourceConflicts: artifact.conflicts,
+          discoveryMissingFields: artifact.missingFields,
           history: [
             LguHistoryEntry(
               action: 'created',
@@ -845,6 +1201,8 @@ class DemoLguBackend implements LguBackend {
           lastUpdatedAt: now,
           lastSourceRetrievedAt: artifact.retrievalDate ?? now,
           sources: sources,
+          sourceConflicts: artifact.conflicts,
+          discoveryMissingFields: artifact.missingFields,
           history: [
             LguHistoryEntry(
               action: 'created',
@@ -1382,6 +1740,45 @@ class DemoLguBackend implements LguBackend {
     programme.applicationDeadline?.toIso8601String(),
     programme.officialContact,
   ].join('|');
+
+  String _normalize(String value) {
+    var text = value.toLowerCase();
+    text = text.replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+    text = text.replaceAll(
+      RegExp(r'\b(hospital|center|centre|incorporated|inc|corp|corporation)\b'),
+      ' ',
+    );
+    text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    text = text.replaceFirst(RegExp(r'^city of '), '');
+    return text;
+  }
+
+  double _similarity(String a, String b) {
+    if (a.isEmpty || b.isEmpty) return 0;
+    if (a == b) return 1;
+    final left = _trigrams(a);
+    final right = _trigrams(b);
+    final intersection = left.intersection(right).length;
+    final union = left.union(right).length;
+    return union == 0 ? 0 : intersection / union;
+  }
+
+  Set<String> _trigrams(String value) {
+    if (value.length < 3) return {value};
+    return {
+      for (var index = 0; index <= value.length - 3; index++)
+        value.substring(index, index + 3),
+    };
+  }
+
+  double _distanceKm(double lat1, double lng1, double lat2, double lng2) {
+    const radius = 6371.0;
+    final dLat = (lat2 - lat1) * pi / 180;
+    final dLng = (lng2 - lng1) * pi / 180;
+    final a = pow(sin(dLat / 2), 2) +
+        cos(lat1 * pi / 180) * cos(lat2 * pi / 180) * pow(sin(dLng / 2), 2);
+    return radius * 2 * asin(min(1, sqrt(a)));
+  }
 
   String _id() {
     final stamp = DateTime.now().microsecondsSinceEpoch;
