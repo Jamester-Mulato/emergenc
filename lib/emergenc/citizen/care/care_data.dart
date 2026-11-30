@@ -1,5 +1,6 @@
 import '../../data/healthcare_data.dart';
 import '../../data/repository.dart';
+import '../../data/supabase_healthcare_repository.dart';
 import '../location/puck_engine.dart' show haversineKm;
 import 'care_models.dart';
 
@@ -15,10 +16,12 @@ class CareData {
   static const centerLat = 9.1224;
   static const centerLng = 125.5347;
 
-  static List<CareFacility> _facilities = sampleFacilities
-      .where((record) => record.publication != PublicationState.archived)
-      .map(_toCare)
-      .toList(growable: false);
+  static List<CareFacility> _facilities = healthcareRepository.isSampleData
+      ? sampleFacilities
+            .where((record) => record.publication != PublicationState.archived)
+            .map(_toCare)
+            .toList(growable: false)
+      : const [];
 
   /// True once the live published catalogue replaced the sample list.
   static bool live = false;
@@ -33,6 +36,7 @@ class CareData {
 
   static String get dataLabel {
     if (healthcareRepository.isSampleData) return 'Sample catalogue';
+    if (!live) return 'No published records loaded';
     if (cached) {
       final at = lastSyncedAt;
       return at == null
@@ -43,23 +47,44 @@ class CareData {
     return at == null ? 'Published records' : 'Updated ${_dateLabel(at)}';
   }
 
+  /// Load the last device cache immediately, before the network attempt.
+  static Future<bool> loadCache() async {
+    final repository = healthcareRepository;
+    if (repository is! SupabaseHealthcareRepository) return false;
+    final records = await repository.facilities(preferCache: true);
+    if (records.isEmpty) return false;
+    _facilities = records
+        .where((record) => record.publication != PublicationState.archived)
+        .map(_toCare)
+        .toList(growable: false);
+    live = true;
+    cached = true;
+    lastSyncedAt = repository.facilitiesSyncedAt;
+    return true;
+  }
+
   /// Replace the sample catalogue with the live published records when the app
-  /// is configured for Supabase. A failure keeps the last cached records when
-  /// available and leaves [cached] true so every screen can label it honestly.
+  /// is configured for Supabase. A failure keeps the last loaded/cached records
+  /// and marks the catalogue offline.
   static Future<bool> loadLive() async {
     if (healthcareRepository.isSampleData) return false;
     try {
       final records = await healthcareRepository.facilities();
-      if (records.isEmpty) return false;
       _facilities = records
           .where((record) => record.publication != PublicationState.archived)
           .map(_toCare)
           .toList(growable: false);
       live = true;
-      cached = healthcareRepository.usingCache;
-      lastSyncedAt = healthcareRepository.lastSyncedAt;
-      return true;
+      final repository = healthcareRepository;
+      cached = repository is SupabaseHealthcareRepository
+          ? repository.facilitiesUsingCache
+          : repository.usingCache;
+      lastSyncedAt = repository is SupabaseHealthcareRepository
+          ? repository.facilitiesSyncedAt
+          : repository.lastSyncedAt;
+      return !cached;
     } catch (_) {
+      cached = _facilities.isNotEmpty;
       return false;
     }
   }

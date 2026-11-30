@@ -31,6 +31,11 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
   @override
   DateTime? lastSyncedAt;
 
+  bool facilitiesUsingCache = false;
+  DateTime? facilitiesSyncedAt;
+  bool programmesUsingCache = false;
+  DateTime? programmesSyncedAt;
+
   Map<String, String> get _headers => {
     'apikey': anonKey,
     'Authorization': 'Bearer $anonKey',
@@ -44,7 +49,19 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
   bool get isSampleData => false;
 
   @override
-  Future<List<FacilityRecord>> facilities() async {
+  Future<List<FacilityRecord>> facilities({bool preferCache = false}) async {
+    if (preferCache) {
+      final cached = await CitizenStore.loadFacilities();
+      if (cached == null) return const [];
+      facilitiesUsingCache = true;
+      facilitiesSyncedAt = await CitizenStore.lastFacilitySync();
+      usingCache = true;
+      lastSyncedAt = facilitiesSyncedAt;
+      return [
+        for (final row in cached.whereType<Map<String, dynamic>>())
+          facilityFromRow(row),
+      ];
+    }
     try {
       final response = await _client
           .get(
@@ -65,18 +82,22 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
       await CitizenStore.saveFacilities(rows, now);
       usingCache = false;
       lastSyncedAt = now;
+      facilitiesUsingCache = false;
+      facilitiesSyncedAt = now;
       return [
         for (final row in rows.whereType<Map<String, dynamic>>())
-          _facilityFromJson(row),
+          facilityFromRow(row),
       ];
     } catch (error) {
       final cached = await CitizenStore.loadFacilities();
       if (cached != null) {
         usingCache = true;
         lastSyncedAt = await CitizenStore.lastFacilitySync();
+        facilitiesUsingCache = true;
+        facilitiesSyncedAt = lastSyncedAt;
         return [
           for (final row in cached.whereType<Map<String, dynamic>>())
-            _facilityFromJson(row),
+            facilityFromRow(row),
         ];
       }
       throw error is HealthcareDataException
@@ -86,7 +107,21 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
   }
 
   @override
-  Future<List<AssistanceProgramme>> programmes() async {
+  Future<List<AssistanceProgramme>> programmes({
+    bool preferCache = false,
+  }) async {
+    if (preferCache) {
+      final cached = await CitizenStore.loadProgrammes();
+      if (cached == null) return const [];
+      programmesUsingCache = true;
+      programmesSyncedAt = await CitizenStore.lastProgrammeSync();
+      usingCache = true;
+      lastSyncedAt = programmesSyncedAt;
+      return [
+        for (final row in cached.whereType<Map<String, dynamic>>())
+          programmeFromRow(row),
+      ];
+    }
     try {
       final response = await _client
           .get(
@@ -107,18 +142,22 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
       await CitizenStore.saveProgrammes(rows, now);
       usingCache = false;
       lastSyncedAt = now;
+      programmesUsingCache = false;
+      programmesSyncedAt = now;
       return [
         for (final row in rows.whereType<Map<String, dynamic>>())
-          _programmeFromJson(row),
+          programmeFromRow(row),
       ];
     } catch (error) {
       final cached = await CitizenStore.loadProgrammes();
       if (cached != null) {
         usingCache = true;
         lastSyncedAt = await CitizenStore.lastProgrammeSync();
+        programmesUsingCache = true;
+        programmesSyncedAt = lastSyncedAt;
         return [
           for (final row in cached.whereType<Map<String, dynamic>>())
-            _programmeFromJson(row),
+            programmeFromRow(row),
         ];
       }
       throw error is HealthcareDataException
@@ -144,7 +183,7 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
     );
   }
 
-  FacilityRecord _facilityFromJson(Map<String, dynamic> json) {
+  static FacilityRecord facilityFromRow(Map<String, dynamic> json) {
     final services = _list(json['available_services']);
     final sources = _list(json['sources']);
     final contact = '${json['main_contact_number'] ?? ''}'.trim();
@@ -204,7 +243,7 @@ class SupabaseHealthcareRepository implements HealthcareRepository {
     );
   }
 
-  AssistanceProgramme _programmeFromJson(Map<String, dynamic> json) {
+  static AssistanceProgramme programmeFromRow(Map<String, dynamic> json) {
     final documents = _strings(json['required_documents']);
     final sources = _list(json['sources']);
     final amount = '${json['benefit_amount'] ?? ''}'.trim();

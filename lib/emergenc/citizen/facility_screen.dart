@@ -266,6 +266,40 @@ class _CareFacilityScreenState extends State<CareFacilityScreen> {
                     ),
                   ),
                 ],
+                if (CareData.cached) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: EcColors.amberSoft,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: EcColors.amberLine),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          size: 16,
+                          color: EcColors.amber800,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Offline. ${CareData.dataLabel}. '
+                            'Call ahead and confirm details before travelling.',
+                            style: EcTheme.tiny.copyWith(
+                              fontSize: 10,
+                              height: 1.45,
+                              color: EcColors.amber800,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _MapSection(
                   facility: facility,

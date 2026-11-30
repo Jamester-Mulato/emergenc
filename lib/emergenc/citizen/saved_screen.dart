@@ -46,6 +46,9 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
   double? _deviceLng;
   DateTime? _lastRouteAt;
   List<AssistanceProgramme> _programmes = const [];
+  bool _programmesUsingCache = false;
+  bool _programmesSample = false;
+  int _seenDataVersion = -1;
   Timer? _clock;
   int _lastTab = 0;
 
@@ -71,6 +74,8 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
         _programmes = list
             .where((item) => item.publication == PublicationState.published)
             .toList(growable: false);
+        _programmesUsingCache = healthcareRepository.usingCache;
+        _programmesSample = healthcareRepository.isSampleData;
       });
     } catch (_) {
       // Saved facilities still work; the Assistance screen reports sync errors.
@@ -81,6 +86,12 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final state = EcScope.of(context);
+    if (state.dataVersion != _seenDataVersion) {
+      _seenDataVersion = state.dataVersion;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadProgrammes();
+      });
+    }
     final tab = state.citizenTab;
     if (tab == 2 && _lastTab != 2) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -255,11 +266,15 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
     );
   }
 
-  void _saveOfflinePack(EcAppState state) {
-    state.saveOfflinePack();
+  Future<void> _saveOfflinePack(EcAppState state) async {
+    await state.refreshCitizenData();
+    if (!mounted) return;
+    setState(() {});
     ecSnack(
       context,
-      'Offline care pack saved: facilities, guides and contacts are ready.',
+      CareData.cached
+          ? 'Offline. ${CareData.dataLabel}. Existing cached records were kept.'
+          : 'Published facilities and assistance refreshed. ${CareData.dataLabel}.',
     );
   }
 
@@ -486,6 +501,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
               ? EcPressable(
                   onTap: () {
                     EcHaptics.tap();
+                    Navigator.of(context).maybePop();
                     state.setCitizenTab(1);
                   },
                   child: Row(
@@ -539,13 +555,24 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
           child: KeyedSubtree(
             key: ValueKey(_tab),
             child: switch (_tab) {
-              'Assistance' => _assistanceTab(state, savedProgrammes),
+              'Assistance' => _assistanceTab(
+                state,
+                savedProgrammes,
+                onTab: (index) {
+                  Navigator.of(context).maybePop();
+                  state.setCitizenTab(index);
+                },
+              ),
               'Guides' => _guidesTab(state),
               'Contacts' => _contactsTab(state),
               _ => _facilitiesTab(
                 state,
                 allItems: allItems,
                 visibleItems: visibleItems,
+                onFindCare: () {
+                  Navigator.of(context).maybePop();
+                  state.setCitizenTab(0);
+                },
               ),
             },
           ),
@@ -597,6 +624,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
     EcAppState state, {
     required List<_SavedItem> allItems,
     required List<_SavedItem> visibleItems,
+    required VoidCallback onFindCare,
   }) {
     if (allItems.isEmpty) {
       return _EmptySaved(
@@ -604,7 +632,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
         message:
             'Tap the bookmark on a care result to keep it here for a bad day.',
         actionLabel: 'Find care',
-        onAction: () => state.setCitizenTab(0),
+        onAction: onFindCare,
       );
     }
     return Column(
@@ -684,24 +712,46 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
 
   Widget _assistanceTab(
     EcAppState state,
-    List<AssistanceProgramme> programmes,
-  ) {
+    List<AssistanceProgramme> programmes, {
+    required void Function(int) onTab,
+  }) {
     if (programmes.isEmpty) {
       return _EmptySaved(
         title: 'No saved programmes yet',
         message:
             'Save an assistance programme from the Assistance tab to keep it here.',
         actionLabel: 'Find assistance',
-        onAction: () => state.setCitizenTab(2),
+        onAction: () => onTab(2),
       );
     }
     return Column(
       children: [
+        if (_programmesSample || _programmesUsingCache)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: EcColors.amberSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                _programmesSample
+                    ? 'Sample programmes. These are demo records, not live LGU publications.'
+                    : 'Offline. Showing saved programmes from the last sync.',
+                style: EcTheme.tiny.copyWith(
+                  fontSize: 9.5,
+                  height: 1.4,
+                  color: EcColors.amber800,
+                ),
+              ),
+            ),
+          ),
         for (final programme in programmes)
           Padding(
             padding: const EdgeInsets.only(bottom: 9),
             child: EcPressable(
-              onTap: () => state.setCitizenTab(2),
+              onTap: () => onTab(2),
               child: Container(
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
@@ -775,7 +825,7 @@ class _CitizenSavedScreenState extends State<CitizenSavedScreen> {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
-            onPressed: () => state.setCitizenTab(2),
+            onPressed: () => onTab(2),
             icon: const Icon(Icons.arrow_forward_rounded, size: 15),
             label: const Text('Open Assistance'),
           ),
@@ -1197,7 +1247,11 @@ class _SavedIdentityHero extends StatelessWidget {
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            'OFFLINE READY',
+                            CareData.cached
+                                ? 'OFFLINE DATA'
+                                : CareData.live
+                                    ? 'PUBLISHED DATA'
+                                    : 'SAMPLE DATA',
                             style: EcTheme.tiny.copyWith(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,

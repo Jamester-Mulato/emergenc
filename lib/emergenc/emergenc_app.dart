@@ -35,8 +35,10 @@ class _EmergenCAppState extends State<EmergenCApp> {
   }
 
   Future<void> _loadCatalogue() async {
-    final live = await CareData.loadLive();
-    if (live && mounted) setState(() {});
+    final hadCache = await CareData.loadCache();
+    if (hadCache && mounted) setState(() {});
+    await CareData.loadLive();
+    if (mounted) setState(() {});
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/healthcare_data.dart';
 import '../../data/repository.dart';
+import '../../data/supabase_healthcare_repository.dart';
 import '../../state/ec_app_state.dart';
 import '../../theme/ec_colors.dart';
 import '../../theme/ec_theme.dart';
@@ -32,6 +33,8 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
   bool _usingCache = false;
   bool _sample = false;
   DateTime? _lastSync;
+  bool _loadedCache = false;
+  int _seenDataVersion = -1;
 
   @override
   void initState() {
@@ -40,6 +43,23 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
   }
 
   Future<void> _load() async {
+    if (!_loadedCache) {
+      _loadedCache = true;
+      final cached = await healthcareRepository.programmes(preferCache: true);
+      if (cached.isNotEmpty && mounted) {
+        final repository = healthcareRepository;
+        setState(() {
+          _all = cached
+              .where((p) => p.publication == PublicationState.published)
+              .toList();
+          _usingCache = true;
+          _lastSync = repository is SupabaseHealthcareRepository
+              ? repository.programmesSyncedAt
+              : repository.lastSyncedAt;
+          _loading = false;
+        });
+      }
+    }
     try {
       final list = await healthcareRepository.programmes();
       if (!mounted) return;
@@ -47,16 +67,20 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
         _all = list
             .where((p) => p.publication == PublicationState.published)
             .toList();
-        _usingCache = healthcareRepository.usingCache;
-        _sample = healthcareRepository.isSampleData;
-        _lastSync = healthcareRepository.lastSyncedAt;
+        final repository = healthcareRepository;
+        _usingCache = repository is SupabaseHealthcareRepository
+            ? repository.programmesUsingCache
+            : repository.usingCache;
+        _sample = repository.isSampleData;
+        _lastSync = repository is SupabaseHealthcareRepository
+            ? repository.programmesSyncedAt
+            : repository.lastSyncedAt;
         _error = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _all = const [];
         _error = '$error';
         _loading = false;
       });
@@ -92,7 +116,14 @@ class _CitizenAssistanceScreenState extends State<CitizenAssistanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final savedIds = EcScope.of(context).savedProgrammeIds;
+    final appState = EcScope.of(context);
+    if (appState.dataVersion != _seenDataVersion) {
+      _seenDataVersion = appState.dataVersion;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
+    }
+    final savedIds = appState.savedProgrammeIds;
     final categories = [
       ..._categories,
       if (savedIds.isNotEmpty) 'Saved',
@@ -552,7 +583,6 @@ class _ProgrammeSheet extends StatelessWidget {
               _block('Coverage', programme.coverage),
               _block('Where to apply', programme.applicationAt),
               _block('Official contact', programme.contact),
-              _block('Official source', programme.sourceUrl),
               _block(
                 'Application deadline',
                 programme.applicationDeadline == null
@@ -643,10 +673,19 @@ class _ProgrammeSheet extends StatelessWidget {
                       height: 44,
                       onPressed: programme.contact.isEmpty
                           ? null
-                          : () => ecSnack(
-                              context,
-                              'Calling ${programme.contact} (sample).',
-                            ),
+                          : () async {
+                              final uri = Uri(
+                                scheme: 'tel',
+                                path: programme.contact,
+                              );
+                              final opened = await launchUrl(uri);
+                              if (!opened && context.mounted) {
+                                ecSnack(
+                                  context,
+                                  'Could not open the phone dialer.',
+                                );
+                              }
+                            },
                     ),
                   ),
                 ],
@@ -667,7 +706,8 @@ class _ProgrammeSheet extends StatelessWidget {
     }
   }
 
-  Widget _block(String label, String value) {    return Padding(
+  Widget _block(String label, String value) {
+    return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

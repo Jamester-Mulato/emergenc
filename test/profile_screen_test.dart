@@ -46,6 +46,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Refresh published data'));
     await settle(tester);
+    expect(state.dataVersion, 1);
     expect(find.text('Saved & offline'), findsOneWidget);
 
     await tester.scrollUntilVisible(

@@ -415,8 +415,8 @@ extension SourceHealthX on SourceHealth {
 /// Read side of the backend. The sample implementation is honest about being
 /// sample data; a Supabase-backed implementation can replace it at runtime.
 abstract class HealthcareRepository {
-  Future<List<FacilityRecord>> facilities();
-  Future<List<AssistanceProgramme>> programmes();
+  Future<List<FacilityRecord>> facilities({bool preferCache = false});
+  Future<List<AssistanceProgramme>> programmes({bool preferCache = false});
   Future<List<AssistanceSource>> assistanceSources();
   Future<void> saveFacility(FacilityRecord record);
   Future<void> saveProgramme(AssistanceProgramme programme);
@@ -436,12 +436,13 @@ class SampleHealthcareRepository implements HealthcareRepository {
   );
 
   @override
-  Future<List<FacilityRecord>> facilities() async =>
+  Future<List<FacilityRecord>> facilities({bool preferCache = false}) async =>
       List<FacilityRecord>.unmodifiable(_facilities);
 
   @override
-  Future<List<AssistanceProgramme>> programmes() async =>
-      List<AssistanceProgramme>.unmodifiable(_programmes);
+  Future<List<AssistanceProgramme>> programmes({
+    bool preferCache = false,
+  }) async => List<AssistanceProgramme>.unmodifiable(_programmes);
 
   @override
   Future<List<AssistanceSource>> assistanceSources() async =>

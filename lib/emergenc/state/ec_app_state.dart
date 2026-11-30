@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/ec_saved_models.dart';
 import '../citizen/care/care_data.dart';
+import '../data/repository.dart';
 
 enum EcSurface { citizen, lgu }
 
@@ -84,6 +85,7 @@ class EcAppState extends ChangeNotifier {
   String emergencyContactPhone = '+63 9••• ••• 204';
   DateTime? profileUpdatedAt = DateTime.now();
   DateTime? offlinePackSavedAt;
+  int dataVersion = 0;
 
   String? primaryContactId;
 
@@ -134,14 +136,14 @@ class EcAppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveOfflinePack() {
-    offlinePackSavedAt = DateTime.now();
-    unawaited(_persistSaved());
-    notifyListeners();
-  }
-
   Future<void> refreshCitizenData() async {
     await CareData.loadLive();
+    try {
+      await healthcareRepository.programmes();
+    } catch (_) {
+      // The assistance screen surfaces the failure; keep any existing cache.
+    }
+    dataVersion++;
     if (CareData.lastSyncedAt != null) {
       offlinePackSavedAt = CareData.lastSyncedAt;
       unawaited(_persistSaved());

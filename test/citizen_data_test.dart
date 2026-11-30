@@ -138,6 +138,7 @@ void main() {
       }),
     );
     await online.facilities();
+    final facilitySyncAt = online.facilitiesSyncedAt;
     await online.programmes();
 
     final offline = SupabaseHealthcareRepository(
@@ -151,8 +152,50 @@ void main() {
     final programmes = await offline.programmes();
 
     expect(offline.usingCache, isTrue);
-    expect(offline.lastSyncedAt, isNotNull);
+    expect(offline.facilitiesUsingCache, isTrue);
+    expect(offline.programmesUsingCache, isTrue);
+    expect(offline.facilitiesSyncedAt, facilitySyncAt);
     expect(facilities.single.name, 'Published Hospital');
     expect(programmes.single.name, 'Published Assistance');
+  });
+
+  test('cache can be read before the network attempt', () async {
+    final online = SupabaseHealthcareRepository(
+      baseUrl: baseUrl,
+      anonKey: anonKey,
+      client: MockClient((request) async {
+        if (request.url.path == '/rest/v1/public_facilities') {
+          return jsonResponse([facilityRow()]);
+        }
+        return jsonResponse({'message': 'unexpected'}, status: 500);
+      }),
+    );
+    await online.facilities();
+
+    final cacheOnly = SupabaseHealthcareRepository(
+      baseUrl: baseUrl,
+      anonKey: anonKey,
+      client: MockClient(
+        (request) async => jsonResponse({'message': 'offline'}, status: 503),
+      ),
+    );
+    final cached = await cacheOnly.facilities(preferCache: true);
+
+    expect(cached.single.name, 'Published Hospital');
+    expect(cacheOnly.facilitiesUsingCache, isTrue);
+    expect(cacheOnly.facilitiesSyncedAt, isNotNull);
+  });
+
+  test('an empty published catalogue is a successful sync, not a failure', () async {
+    final repository = SupabaseHealthcareRepository(
+      baseUrl: baseUrl,
+      anonKey: anonKey,
+      client: MockClient(
+        (request) async => jsonResponse(const []),
+      ),
+    );
+    final facilities = await repository.facilities();
+    expect(facilities, isEmpty);
+    expect(repository.facilitiesUsingCache, isFalse);
   });
 }
