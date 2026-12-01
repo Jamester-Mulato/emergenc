@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../theme/ec_v2_tokens.dart';
+import '../theme/ec_colors.dart';
+import '../theme/ec_theme.dart';
 
 /// One header hierarchy for every citizen tab and detail record.
 ///
 /// [eyebrow] is the small uppercase context, [title] is the screen title, and
 /// [subtitle] is the one-line explanation. Leading controls and actions keep
-/// the same size and spacing on Home, Saved, You and facility records.
+/// the same size and spacing on Home, Saved, Profile and facility records.
 class EcScreenHeader extends StatelessWidget {
   const EcScreenHeader({
     super.key,
@@ -15,7 +16,7 @@ class EcScreenHeader extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.actions = const <Widget>[],
-    this.titleSize = 24,
+    this.titleSize = 22,
     this.maxTitleLines = 1,
   });
 
@@ -43,22 +44,28 @@ class EcScreenHeader extends StatelessWidget {
                 eyebrow.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EcV2Type.eyebrow,
+                style: EcTheme.eyebrow.copyWith(fontSize: 10.5),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
                 title,
                 maxLines: maxTitleLines,
                 overflow: TextOverflow.ellipsis,
-                style: EcV2Type.screenTitle.copyWith(fontSize: titleSize),
+                style: EcTheme.h2.copyWith(
+                  fontSize: titleSize,
+                  letterSpacing: -.6,
+                ),
               ),
               if (subtitle != null) ...[
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
                   subtitle!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EcV2Type.caption,
+                  style: EcTheme.caption.copyWith(
+                    fontSize: 11.5,
+                    color: EcColors.muted,
+                  ),
                 ),
               ],
             ],

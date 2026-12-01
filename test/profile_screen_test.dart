@@ -8,12 +8,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Widget harness(EcAppState state) => EcScope(
-    state: state,
-    child: MaterialApp(
-      theme: EcTheme.light,
-      home: const Scaffold(body: CitizenProfileScreen()),
-    ),
-  );
+        state: state,
+        child: MaterialApp(
+          theme: EcTheme.light,
+          home: const Scaffold(body: CitizenProfileScreen()),
+        ),
+      );
 
   Future<void> settle(WidgetTester tester) async {
     await tester.pump();
@@ -22,7 +22,7 @@ void main() {
     expect(error, isNull, reason: 'Unexpected build/layout error: $error');
   }
 
-  testWidgets('profile builds a small profile, contacts and privacy', (
+  testWidgets('profile builds emergency identity, ICE and assistance readiness', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -33,46 +33,52 @@ void main() {
     await tester.pumpWidget(harness(state));
     await settle(tester);
 
-    expect(find.text('You'), findsOneWidget);
-    expect(find.text('Emergency contacts'), findsOneWidget);
-    expect(find.text('Saved & offline'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Emergency actions'), findsOneWidget);
+    expect(find.text('Medical ID'), findsWidgets);
 
     await tester.scrollUntilVisible(
-      find.text('Refresh published data'),
+      find.text('People to call'),
       320,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 20,
     );
     await settle(tester);
-    await tester.tap(find.text('Refresh published data'));
-    await settle(tester);
-    expect(state.dataVersion, 1);
-    expect(find.text('Saved & offline'), findsOneWidget);
+    expect(find.text('People to call'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Privacy & permissions'),
+      find.text('Benefits & coverage'),
       320,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 20,
     );
     await settle(tester);
-    expect(find.text('Privacy & permissions'), findsOneWidget);
+    expect(find.text('Benefits & coverage'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('About EmergenC'),
+      find.text('Offline care pack'),
       320,
       scrollable: find.byType(Scrollable).first,
       maxScrolls: 20,
     );
     await settle(tester);
-    expect(find.text('About EmergenC'), findsOneWidget);
-    expect(
-      find.textContaining('does not receive requests'),
-      findsOneWidget,
+    expect(find.text('Offline care pack'), findsOneWidget);
+
+    await tester.tap(find.text('Save offline pack'));
+    await settle(tester);
+    expect(state.offlinePackSavedAt, isNotNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Call the right desk'),
+      320,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 20,
     );
+    await settle(tester);
+    expect(find.text('Call the right desk'), findsOneWidget);
   });
 
-  testWidgets('profile can add a personal emergency contact', (tester) async {
+  testWidgets('profile can add an ICE contact', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -81,9 +87,16 @@ void main() {
     await tester.pumpWidget(harness(state));
     await settle(tester);
 
-    await tester.tap(find.text('Add'));
+    await tester.scrollUntilVisible(
+      find.text('+ Add'),
+      320,
+      scrollable: find.byType(Scrollable).first,
+      maxScrolls: 20,
+    );
     await settle(tester);
-    expect(find.text('Add a contact'), findsOneWidget);
+    await tester.tap(find.text('+ Add'));
+    await settle(tester);
+    expect(find.text('Add emergency contact'), findsOneWidget);
 
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Maya');
@@ -93,5 +106,6 @@ void main() {
 
     expect(state.personalContacts.length, 1);
     expect(state.personalContacts.first.name, 'Maya');
+    expect(state.primaryContactId, state.personalContacts.first.id);
   });
 }

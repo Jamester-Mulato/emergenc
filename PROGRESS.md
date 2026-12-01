@@ -1,0 +1,23 @@
+# PROGRESS
+
+- [x] STEP 0 | audit, token extraction, architecture, progress | next: STEP 1 foundation
+- [x] STEP 1 | foundation: config, CSS, primitives, data, store, PWA | next: STEP 2 shells
+- [ ] STEP 2 | TabShell, StackShell, AdminShell, route transitions | next: STEP 3 Care
+- [ ] STEP 3 | Care screen `/` | next: STEP 4 Map
+- [ ] STEP 4 | Map screen `/map` | next: STEP 5 Assistance
+- [ ] STEP 5 | Assistance screen `/assistance` | next: STEP 6 Saved
+- [ ] STEP 6 | Saved screen `/saved` | next: STEP 7 SOS
+- [ ] STEP 7 | SOS screen `/sos` | next: STEP 8 CPR
+- [ ] STEP 8 | CPR screen `/sos/cpr` | next: STEP 9 Facility detail
+- [ ] STEP 9 | Facility detail `/facility/:id` | next: STEP 10 Directions
+- [ ] STEP 10 | Directions `/facility/:id/directions` | next: STEP 11 Programme detail
+- [ ] STEP 11 | Programme detail `/assistance/:id` | next: STEP 12 Saved records
+- [ ] STEP 12 | Saved records `/saved/records` | next: STEP 13 Admin facilities
+- [ ] STEP 13 | Admin facilities `/admin/facilities` | next: STEP 14 Admin record
+- [ ] STEP 14 | Admin facility record `/admin/facilities/:id` | next: STEP 15 DeepSearch
+- [ ] STEP 15 | Admin DeepSearch `/admin/deepsearch` | next: STEP 16 Duplicates
+- [ ] STEP 16 | Admin duplicates `/admin/duplicates` | next: STEP 17 Admin programmes
+- [ ] STEP 17 | Admin programmes `/admin/programmes` | next: STEP 18 Settings
+- [ ] STEP 18 | Admin settings `/admin/settings` | next: STEP 19 Polish
+- [ ] STEP 19 | Polish, accessibility, performance | next: STEP 20 Verification
+- [ ] STEP 20 | Final verification + README | next: done
