@@ -13,7 +13,7 @@
 - [x] STEP 10 | Directions `/facility/:id/directions` | next: STEP 11 Programme detail
 - [x] STEP 11 | Programme detail `/assistance/:id` | next: STEP 12 Saved records
 - [x] STEP 12 | Saved records `/saved/records` | next: STEP 13 Admin facilities
-- [ ] STEP 13 | Admin facilities `/admin/facilities` | next: STEP 14 Admin record
+- [x] STEP 13 | Admin facilities `/admin/facilities` | next: STEP 14 Admin record
 - [ ] STEP 14 | Admin facility record `/admin/facilities/:id` | next: STEP 15 DeepSearch
 - [ ] STEP 15 | Admin DeepSearch `/admin/deepsearch` | next: STEP 16 Duplicates
 - [ ] STEP 16 | Admin duplicates `/admin/duplicates` | next: STEP 17 Admin programmes
