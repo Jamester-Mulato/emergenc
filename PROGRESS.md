@@ -6,7 +6,7 @@
 - [x] STEP 3 | Care screen `/` | next: STEP 4 Map
 - [x] STEP 4 | Map screen `/map` | next: STEP 5 Assistance
 - [x] STEP 5 | Assistance screen `/assistance` | next: STEP 6 Saved
-- [ ] STEP 6 | Saved screen `/saved` | next: STEP 7 SOS
+- [x] STEP 6 | Saved screen `/saved` | next: STEP 7 SOS
 - [ ] STEP 7 | SOS screen `/sos` | next: STEP 8 CPR
 - [ ] STEP 8 | CPR screen `/sos/cpr` | next: STEP 9 Facility detail
 - [ ] STEP 9 | Facility detail `/facility/:id` | next: STEP 10 Directions
