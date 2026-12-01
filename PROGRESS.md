@@ -5,7 +5,7 @@
 - [x] STEP 2 | TabShell, StackShell, AdminShell, route transitions | next: STEP 3 Care
 - [x] STEP 3 | Care screen `/` | next: STEP 4 Map
 - [x] STEP 4 | Map screen `/map` | next: STEP 5 Assistance
-- [ ] STEP 5 | Assistance screen `/assistance` | next: STEP 6 Saved
+- [x] STEP 5 | Assistance screen `/assistance` | next: STEP 6 Saved
 - [ ] STEP 6 | Saved screen `/saved` | next: STEP 7 SOS
 - [ ] STEP 7 | SOS screen `/sos` | next: STEP 8 CPR
 - [ ] STEP 8 | CPR screen `/sos/cpr` | next: STEP 9 Facility detail
