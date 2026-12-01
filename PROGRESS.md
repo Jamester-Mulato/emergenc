@@ -3,7 +3,7 @@
 - [x] STEP 0 | audit, token extraction, architecture, progress | next: STEP 1 foundation
 - [x] STEP 1 | foundation: config, CSS, primitives, data, store, PWA | next: STEP 2 shells
 - [x] STEP 2 | TabShell, StackShell, AdminShell, route transitions | next: STEP 3 Care
-- [ ] STEP 3 | Care screen `/` | next: STEP 4 Map
+- [x] STEP 3 | Care screen `/` | next: STEP 4 Map
 - [ ] STEP 4 | Map screen `/map` | next: STEP 5 Assistance
 - [ ] STEP 5 | Assistance screen `/assistance` | next: STEP 6 Saved
 - [ ] STEP 6 | Saved screen `/saved` | next: STEP 7 SOS
