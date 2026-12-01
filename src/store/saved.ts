@@ -8,6 +8,7 @@ type SavedState = {
   lastSync: string
   toggleFacility: (id: string) => void
   toggleProgramme: (id: string) => void
+  clearAll: () => void
   syncPack: () => void
   setPackProgress: (value: number) => void
 }
@@ -31,6 +32,7 @@ export const useSavedStore = create<SavedState>()(
             ? state.programmes.filter((item) => item !== id)
             : [...state.programmes, id],
         })),
+      clearAll: () => set({ facilities: [], programmes: [] }),
       syncPack: () => set({ packProgress: 1, lastSync: 'Today 08:30 AM • LGU Direct' }),
       setPackProgress: (value) => set({ packProgress: Math.min(1, Math.max(0, value)) }),
     }),
