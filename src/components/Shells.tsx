@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { CitizenShell } from './CitizenShell'
 
-export function TabShell({ title, subtitle, children, avatar = false }: { title: string; subtitle?: string; children: ReactNode; avatar?: boolean }) {
+export function TabShell({ title, subtitle, children, avatar = false, flush = false }: { title: string; subtitle?: string; children: ReactNode; avatar?: boolean; flush?: boolean }) {
   return (
-    <CitizenShell title={title} subtitle={subtitle} avatar={avatar}>
+    <CitizenShell title={title} subtitle={subtitle} avatar={avatar} flush={flush}>
       {children}
     </CitizenShell>
   )
