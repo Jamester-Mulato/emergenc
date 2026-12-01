@@ -47,7 +47,7 @@ export function TopBar({ title, subtitle = 'City of Pasig — Verified Care Port
         </div>
 
         {avatar && (
-          <Link to="/you" aria-label="Open profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-container text-white">
+          <Link to="/saved" aria-label="Open profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-container text-white">
             <Icon name="person" size={19} fill />
           </Link>
         )}

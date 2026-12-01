@@ -4,13 +4,24 @@ import { Link, useLocation } from 'react-router-dom'
 import { Icon } from './Icon'
 
 const nav = [
-  { icon: 'local_hospital', label: 'Facilities', to: '/console/facilities', match: '/console' },
-  { icon: 'emergency', label: 'Assistance', to: '/assistance', match: '/assistance' },
-  { icon: 'settings', label: 'Settings', to: '/console/settings', match: '/console/settings' },
+  { icon: 'local_hospital', label: 'Facilities', to: '/admin/facilities', match: '/admin' },
+  { icon: 'emergency', label: 'Assistance', to: '/admin/programmes', match: '/admin/programmes' },
+  { icon: 'settings', label: 'Settings', to: '/admin/settings', match: '/admin/settings' },
 ]
 
+function isNavActive(item: (typeof nav)[number], pathname: string) {
+  if (item.to === '/admin/facilities') {
+    return (
+      pathname.startsWith('/admin/facilities') ||
+      pathname.startsWith('/admin/deepsearch') ||
+      pathname.startsWith('/admin/duplicates')
+    )
+  }
+  return pathname.startsWith(item.to)
+}
+
 function SidebarLink({ item, pathname }: { item: (typeof nav)[number]; pathname: string }) {
-  const active = pathname === item.match || (item.match !== '/console/settings' && pathname.startsWith(item.match))
+  const active = isNavActive(item, pathname)
   return (
     <Link
       to={item.to}
@@ -107,7 +118,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </header>
         <nav className="fixed left-0 right-0 top-16 z-30 flex gap-1 overflow-x-auto border-b border-hairline bg-surface px-3 py-2 lg:hidden" aria-label="Console navigation">
           {nav.map((item) => {
-            const active = pathname === item.match || pathname.startsWith(item.match)
+            const active = isNavActive(item, pathname)
             return (
               <Link
                 key={item.to}

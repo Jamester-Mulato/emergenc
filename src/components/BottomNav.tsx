@@ -7,7 +7,7 @@ const items = [
   { icon: 'local_hospital', label: 'Care', to: '/' },
   { icon: 'distance', label: 'Map', to: '/map' },
   { icon: 'health_and_safety', label: 'Assistance', to: '/assistance' },
-  { icon: 'shield_person', label: 'You', to: '/you' },
+  { icon: 'shield_person', label: 'You', to: '/saved' },
 ]
 
 function isActive(path: string, to: string) {
