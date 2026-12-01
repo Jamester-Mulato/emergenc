@@ -21,7 +21,7 @@ export function StackShell({
   onBack?: () => void
 }) {
   return (
-    <CitizenShell title={title} subtitle={subtitle} back onBack={onBack}>
+    <CitizenShell title={title} subtitle={subtitle} back onBack={onBack} hideNav>
       {children}
     </CitizenShell>
   )
