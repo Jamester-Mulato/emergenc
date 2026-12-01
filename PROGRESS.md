@@ -10,7 +10,7 @@
 - [x] STEP 7 | SOS screen `/sos` | next: STEP 8 CPR
 - [x] STEP 8 | CPR screen `/sos/cpr` | next: STEP 9 Facility detail
 - [x] STEP 9 | Facility detail `/facility/:id` | next: STEP 10 Directions
-- [ ] STEP 10 | Directions `/facility/:id/directions` | next: STEP 11 Programme detail
+- [x] STEP 10 | Directions `/facility/:id/directions` | next: STEP 11 Programme detail
 - [ ] STEP 11 | Programme detail `/assistance/:id` | next: STEP 12 Saved records
 - [ ] STEP 12 | Saved records `/saved/records` | next: STEP 13 Admin facilities
 - [ ] STEP 13 | Admin facilities `/admin/facilities` | next: STEP 14 Admin record
