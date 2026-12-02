@@ -18,6 +18,6 @@
 - [x] STEP 15 | Admin DeepSearch `/admin/deepsearch` | next: STEP 16 Duplicates
 - [x] STEP 16 | Admin duplicates `/admin/duplicates` | next: STEP 17 Admin programmes
 - [x] STEP 17 | Admin programmes `/admin/programmes` | next: STEP 18 Settings
-- [ ] STEP 18 | Admin settings `/admin/settings` | next: STEP 19 Polish
+- [x] STEP 18 | Admin settings `/admin/settings` | next: STEP 19 Polish
 - [ ] STEP 19 | Polish, accessibility, performance | next: STEP 20 Verification
 - [ ] STEP 20 | Final verification + README | next: done
