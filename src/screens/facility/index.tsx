@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Button } from '../../components/Button'
@@ -101,7 +101,7 @@ export default function FacilityScreen() {
               <span className="flex-1" />
               <button type="button" onClick={share} aria-label="Share facility record" className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary-container shadow-tier1"><Icon name="share" size={16} /></button>
               <button type="button" onClick={save} aria-label={saved ? 'Remove from saved' : 'Save facility'} className={`flex h-8 w-8 items-center justify-center rounded-full shadow-tier1 ${saved ? 'bg-tertiary-fixed text-ink' : 'bg-white text-primary-container'}`}>
-                <Icon name={saved ? 'bookmark_heart' : 'bookmark'} size={16} fill={saved} />
+                <Icon name={saved ? 'bookmark' : 'bookmark'} size={16} fill={saved} />
               </button>
             </div>
 
@@ -135,7 +135,7 @@ export default function FacilityScreen() {
               <a href={`tel:${facility.phone.replace(/[^0-9+]/g, '')}`} className="flex-1"><Button variant="secondary" icon="call" full>Call</Button></a>
               <Link to={`/facility/${facility.id}/directions`} className="flex-1"><Button icon="directions" full>Directions</Button></Link>
               <button type="button" onClick={save} aria-label={saved ? 'Remove from saved' : 'Save facility'} className={`flex h-[52px] w-[52px] items-center justify-center rounded-2xl ${saved ? 'bg-tertiary-fixed text-ink' : 'bg-surface-container text-primary-container'}`}>
-                <Icon name={saved ? 'bookmark_heart' : 'bookmark'} size={21} fill={saved} />
+                <Icon name={saved ? 'bookmark' : 'bookmark'} size={21} fill={saved} />
               </button>
             </div>
           </motion.div>

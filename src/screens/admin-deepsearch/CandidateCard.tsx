@@ -55,7 +55,7 @@ export function CandidateCard({
         </div>
       )}
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <Button size="sm" variant={imported ? 'secondary' : 'primary'} icon={imported ? 'check' : 'file_download'} onClick={onImport} disabled={imported}>
+        <Button size="sm" variant={imported ? 'secondary' : 'primary'} icon={imported ? 'check' : 'download'} onClick={onImport} disabled={imported}>
           {imported ? 'Draft imported' : 'Import as Draft'}
         </Button>
         <Button size="sm" variant="secondary" icon="open_in_new" onClick={onInspect}>Inspect Source Record</Button>

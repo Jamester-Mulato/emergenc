@@ -41,7 +41,7 @@ export const cprSections = [
     verb: 'Mode',
     title: 'Breaths vs Hands-Only',
     rows: [
-      { icon: 'lungs', title: 'Untrained', detail: 'Continuous hands-only' },
+      { icon: 'air', title: 'Untrained', detail: 'Continuous hands-only' },
       { icon: 'medical_services', title: 'Certified', detail: '30 pushes / 2 breaths' },
     ],
   },
@@ -50,7 +50,7 @@ export const cprSections = [
     verb: 'Avoid',
     title: 'Critical "DO NOTs"',
     rows: [
-      { icon: 'do_not_disturb', title: 'Never pause', detail: 'Until AED arrives' },
+      { icon: 'block', title: 'Never pause', detail: 'Until AED arrives' },
       { icon: 'cancel', title: 'Do not lean', detail: 'Allow full recoil' },
       { icon: 'cancel', title: 'Do not fear ribs', detail: 'Action saves lives' },
     ],

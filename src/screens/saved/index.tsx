@@ -1,9 +1,10 @@
 ﻿import { AnimatePresence } from 'framer-motion'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Icon } from '../../components/Icon'
 import { TabShell } from '../../components/Shells'
 import { useMockLoad, useOnline } from '../../lib/useMockLoad'
-import { DeviceFooter, OfflinePack, PrivacyBanner, SyncToast, useTextSize } from './Sections'
+import { CitizenProfile, DeviceFooter, OfflinePack, PrivacyBanner, SyncToast, useTextSize } from './Sections'
 import { SavedHub } from './SavedHub'
 import { SavedEmpty, SavedError, SavedSkeleton } from './states'
 
@@ -42,6 +43,14 @@ export default function SavedScreen() {
             </div>
           )}
           <PrivacyBanner />
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-[22px] font-extrabold tracking-[-.02em] text-on-surface">Saved & Offline</h1>
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2 py-1 text-[9px] font-bold text-secondary">
+              <Icon name="person" size={12} fill />
+              Guest Mode
+            </span>
+          </div>
+          <CitizenProfile />
           <OfflinePack onToast={notify} />
           <SavedHub size={size} setSize={setSize} />
           <DeviceFooter />

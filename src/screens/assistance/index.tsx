@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { ProgrammeCard } from '../../components/ProgrammeCard'
@@ -121,7 +121,7 @@ export default function AssistanceScreen() {
             </span>
           </motion.div>
 
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence initial={false}>
             {demo === 'empty' || filtered.length === 0 ? (
               <motion.div key="empty" variants={fadeUp} initial="initial" animate="animate" exit="exit">
                 <AssistanceEmpty onReset={() => { setQuery(''); setCategory('All Aid') }} />

@@ -19,7 +19,7 @@ export function BottomNav() {
   const { pathname } = useLocation()
   return (
     <nav
-      className="fixed bottom-0 left-1/2 z-50 w-full max-w-[430px] -translate-x-1/2 border-t border-hairline bg-white/95 pb-[max(env(safe-area-inset-bottom),0px)] shadow-[0_-8px_24px_-12px_rgba(10,107,61,.22)] backdrop-blur-xl lg:max-w-[390px] lg:rounded-t-[26px] lg:border-x"
+      className="fixed bottom-0 left-1/2 z-50 w-full max-w-[430px] -translate-x-1/2 border-t border-hairline bg-white pb-[max(env(safe-area-inset-bottom),0px)] shadow-[0_-8px_24px_-12px_rgba(10,107,61,.22)] lg:max-w-[390px] lg:rounded-t-[26px] lg:border-x"
       aria-label="Primary"
     >
       <div className="flex h-[66px] items-stretch justify-around px-2">

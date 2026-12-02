@@ -27,7 +27,7 @@ export function ContactDesk() {
             <a href="tel:86431111" className="flex-1">
               <Button variant="lime" icon="call" full size="md">One-Tap Call Desk</Button>
             </a>
-            <Button variant="secondary" icon="help_outline" size="md" onClick={() => setOpen(true)}>FAQs</Button>
+            <Button variant="secondary" icon="help" size="md" onClick={() => setOpen(true)}>FAQs</Button>
           </div>
         </div>
       </section>

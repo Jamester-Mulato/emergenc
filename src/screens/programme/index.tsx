@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Icon } from '../../components/Icon'
@@ -80,7 +80,7 @@ export default function ProgrammeScreen() {
         <div className="fixed bottom-0 left-1/2 z-50 w-full max-w-[430px] -translate-x-1/2 border-t border-hairline bg-white/95 px-3 pb-[max(env(safe-area-inset-bottom),.75rem)] pt-2.5 shadow-[0_-8px_24px_-12px_rgba(10,107,61,.22)] backdrop-blur-xl lg:max-w-[390px]">
           <div className="flex items-center gap-2">
             <button type="button" onClick={save} className={`flex h-[52px] items-center gap-2 rounded-2xl px-4 text-[10px] font-bold ${saved ? 'bg-tertiary-fixed text-ink' : 'bg-surface-container text-primary-container'}`}>
-              <Icon name={saved ? 'bookmark_heart' : 'bookmark'} size={18} fill={saved} />
+              <Icon name={saved ? 'bookmark' : 'bookmark'} size={18} fill={saved} />
               {saved ? 'Saved' : 'Save'}
             </button>
             <a href="tel:0286430000" className="flex-1">

@@ -99,7 +99,7 @@ export function FacilityCard({ facility, index = 0 }: { facility: Facility; inde
           onClick={(e) => { e.stopPropagation(); toggle(facility.id) }}
           className={clsx('flex h-9 w-9 items-center justify-center rounded-xl transition-colors', saved ? 'bg-tertiary-fixed text-ink' : 'bg-surface-container-low text-muted')}
         >
-          <Icon name={saved ? 'bookmark_heart' : 'bookmark'} size={17} fill={saved} />
+          <Icon name={saved ? 'bookmark' : 'bookmark'} size={17} fill={saved} />
         </motion.button>
       </div>
     </motion.article>

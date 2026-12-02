@@ -20,4 +20,4 @@
 - [x] STEP 17 | Admin programmes `/admin/programmes` | next: STEP 18 Settings
 - [x] STEP 18 | Admin settings `/admin/settings` | next: STEP 19 Polish
 - [x] STEP 19 | Polish, accessibility, performance | next: STEP 20 Verification
-- [ ] STEP 20 | Final verification + README | next: done
+- [x] STEP 20 | Final verification + README | next: done

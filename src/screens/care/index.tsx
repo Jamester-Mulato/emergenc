@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BottomSheet } from '../../components/BottomSheet'
@@ -173,7 +173,7 @@ export default function CareScreen() {
             {isEmpty ? (
               <CareEmpty onClear={() => { setQuery(''); setFilter('All') }} />
             ) : (
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence>
                 {list.map((facility, index) => <FacilityCard key={facility.id} facility={facility} index={index} />)}
               </AnimatePresence>
             )}

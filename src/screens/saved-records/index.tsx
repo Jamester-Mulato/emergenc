@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -149,7 +149,7 @@ export default function SavedRecordsScreen() {
                     <h2 className="flex-1 text-[13px] font-bold text-on-surface">Priority Triage & Care</h2>
                     <span className="text-[8px] font-bold text-muted">{facilityItems.length} pinned</span>
                   </div>
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence>
                     {facilityItems.map((facility) => (
                       <motion.div key={facility.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }}>
                         <SwipeCard onRemove={() => removeFacility(facility)}>
@@ -184,7 +184,7 @@ export default function SavedRecordsScreen() {
                     <h2 className="flex-1 text-[13px] font-bold text-on-surface">LGU Subsidies & Benefits</h2>
                     <span className="text-[8px] font-bold text-muted">{programmeItems.length} pinned</span>
                   </div>
-                  <AnimatePresence mode="popLayout">
+                  <AnimatePresence>
                     {programmeItems.map((programme) => (
                       <motion.div key={programme.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }}>
                         <SwipeCard onRemove={() => removeProgramme(programme)}>

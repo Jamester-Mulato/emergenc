@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminShell } from '../../components/AdminShell'
@@ -96,7 +96,7 @@ export default function AdminDeepsearchScreen() {
             <DeepSearchEmpty onRun={() => { setFilter('All (6)'); setList(candidates) }} />
           ) : (
             <div className="grid gap-3 xl:grid-cols-2">
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence>
                 {filtered.map((candidate, index) => (
                   <CandidateCard
                     key={candidate.id}
@@ -128,7 +128,7 @@ export default function AdminDeepsearchScreen() {
                 { icon: 'location_on', label: 'Address', value: inspect.address },
                 { icon: 'call', label: 'Phone', value: inspect.phone },
                 { icon: 'schedule', label: 'Hours', value: inspect.hours },
-                { icon: 'source', label: 'Source', value: inspect.source },
+                { icon: 'link', label: 'Source', value: inspect.source },
               ].map((row) => (
                 <div key={row.label} className="flex items-start gap-2 rounded-xl border border-hairline p-2.5">
                   <Icon name={row.icon} size={15} className="mt-0.5 text-primary" />
@@ -139,7 +139,7 @@ export default function AdminDeepsearchScreen() {
             </div>
             {inspect.conflict && <div className="rounded-xl bg-error-container/50 p-3 text-[10px] leading-relaxed text-on-surface">{inspect.conflict}</div>}
             <div className="flex gap-2">
-              <Button className="flex-1" icon="file_download" onClick={() => { importCandidate(inspect); setInspect(null) }}>Import draft</Button>
+              <Button className="flex-1" icon="download" onClick={() => { importCandidate(inspect); setInspect(null) }}>Import draft</Button>
               <Button variant="secondary" className="flex-1" icon="delete" onClick={() => { discard(inspect); setInspect(null) }}>Discard</Button>
             </div>
           </div>

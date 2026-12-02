@@ -26,7 +26,7 @@ export function CompareCards({ merged }: { merged: boolean }) {
         <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
           {[
             { icon: 'pin_drop', label: 'Address', value: 'Pasig Blvd, Brgy. Pineda, Pasig City' },
-            { icon: 'gps_fixed', label: 'Geographic anchor', value: '14.5684° N, 121.0667° E' },
+            { icon: 'my_location', label: 'Geographic anchor', value: '14.5684° N, 121.0667° E' },
             { icon: 'sensor_door', label: 'ER access gate', value: 'Trauma Bay East Ramp' },
             { icon: 'call', label: 'Emergency phone', value: '+63 2 8671-9740 (24/7)' },
           ].map((row) => (
@@ -73,7 +73,7 @@ export function CompareCards({ merged }: { merged: boolean }) {
           <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
             {[
               { icon: 'pin_drop', label: 'Address', value: 'Pasig Boulevard Cor Shaw, Pineda, Pasig' },
-              { icon: 'gps_fixed', label: 'Geographic anchor', value: '14.5682° N, 121.0670° E' },
+              { icon: 'my_location', label: 'Geographic anchor', value: '14.5682° N, 121.0670° E' },
               { icon: 'sensor_door', label: 'ER access gate', value: 'Unspecified (Main Gate Only)' },
               { icon: 'call', label: 'Emergency phone', value: '+63 917 555 0192 (Unvetted)' },
             ].map((row) => (

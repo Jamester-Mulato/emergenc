@@ -8,7 +8,7 @@ import { facilities } from '../../data/facilities'
 import { programmes } from '../../data/programmes'
 import { iceContacts } from '../../data/emergency'
 import { useSavedStore } from '../../store/saved'
-import { AccessibilityCard, CitizenProfile, TextSizeControl } from './Sections'
+import { AccessibilityCard } from './Sections'
 
 type Contact = { name: string; relation: string; number: string; icon: string }
 
@@ -40,16 +40,6 @@ export function SavedHub({ size, setSize }: { size: 'A' | 'A+'; setSize: (size: 
 
   return (
     <div className="space-y-3.5">
-      <div className="flex items-center gap-2">
-        <h1 className="font-display text-[22px] font-extrabold tracking-[-.02em] text-on-surface">Saved & Offline</h1>
-        <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2 py-1 text-[9px] font-bold text-secondary">
-          <Icon name="person" size={12} fill />
-          Guest Mode
-        </span>
-      </div>
-
-      <CitizenProfile />
-
       <div className="flex items-center justify-between">
         <p className="text-[9px] font-extrabold uppercase tracking-[.1em] text-on-surface-variant">Saved Locally & Emergency Hub</p>
         <span className="text-[9px] font-bold text-secondary">{activeCards} Active Cards</span>
@@ -65,7 +55,7 @@ export function SavedHub({ size, setSize }: { size: 'A' | 'A+'; setSize: (size: 
       ) : (
         <div className="space-y-2">
           <Link to="/saved/records" className="flex items-center gap-2.5 rounded-2xl border border-hairline bg-white p-3.5 shadow-tier1 transition-transform active:scale-[.99]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface-container-low text-primary-container"><Icon name="bookmark_heart" size={23} fill /></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface-container-low text-primary-container"><Icon name="bookmark" size={23} fill /></span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5">
                 <span className="text-[14px] font-bold text-on-surface">Saved Care Facilities</span>

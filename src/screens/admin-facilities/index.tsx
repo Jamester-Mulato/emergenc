@@ -1,5 +1,5 @@
 ﻿import { AnimatePresence, motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AdminShell } from '../../components/AdminShell'
 import { BottomSheet } from '../../components/BottomSheet'
@@ -21,6 +21,7 @@ export default function AdminFacilitiesScreen() {
   const [selected, setSelected] = useState<string[]>([])
   const [params] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') ?? '')
+  const [page, setPage] = useState(1)
   const [type, setType] = useState(TYPES[0])
   const [verification, setVerification] = useState('All Status')
   const [visibility, setVisibility] = useState('All States')
@@ -46,6 +47,13 @@ export default function AdminFacilitiesScreen() {
     if (type === 'Barangay Health Center (33)' && !row.ownership.includes('Barangay')) return false
     return true
   }), [query, rows, type, verification, visibility])
+
+  useEffect(() => setPage(1), [query, type, verification, visibility])
+
+  const pageSize = 6
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const pageRows = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   const togglePublish = (id: string) => {
     setRows((list) => list.map((row) => row.id === id ? { ...row, published: !row.published } : row))
@@ -178,16 +186,28 @@ export default function AdminFacilitiesScreen() {
           {filtered.length === 0 ? (
             <AdminFacilitiesEmpty onReset={() => { setQuery(''); setType(TYPES[0]); setVerification('All Status'); setVisibility('All States') }} />
           ) : (
-            <FacilityTable
-              rows={filtered}
-              selected={selected}
-              onSelect={(id) => setSelected((list) => list.includes(id) ? list.filter((value) => value !== id) : [...list, id])}
-              onSelectAll={() => setSelected((list) => list.length === filtered.length ? [] : filtered.map((row) => row.id))}
-              onTogglePublish={togglePublish}
-              onArchive={archive}
-            />
+            <>
+              <FacilityTable
+                rows={pageRows}
+                selected={selected}
+                onSelect={(id) => setSelected((list) => list.includes(id) ? list.filter((value) => value !== id) : [...list, id])}
+                onSelectAll={() => setSelected((list) => list.length === pageRows.length ? [] : pageRows.map((row) => row.id))}
+                onTogglePublish={togglePublish}
+                onArchive={archive}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white px-3 py-2.5 shadow-tier1">
+                <p className="text-[9px] text-muted">Showing {filtered.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filtered.length)} of {filtered.length} records in Pasig City</p>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => setPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1} aria-label="Previous page" className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container text-on-surface disabled:opacity-40"><Icon name="chevron_left" size={16} /></button>
+                  {Array.from({ length: totalPages }).map((_, index) => (
+                    <button key={index} type="button" onClick={() => setPage(index + 1)} aria-label={`Page ${index + 1}`} aria-current={currentPage === index + 1 ? 'page' : undefined} className={`tnum flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[10px] font-bold ${currentPage === index + 1 ? 'bg-primary-container text-white' : 'bg-surface-container text-on-surface'}`}>{index + 1}</button>
+                  ))}
+                  <button type="button" onClick={() => setPage(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages} aria-label="Next page" className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container text-on-surface disabled:opacity-40"><Icon name="chevron_right" size={16} /></button>
+                </div>
+              </div>
+            </>
           )}
-          <p className="text-center text-[9px] text-outline">Showing {filtered.length} of {rows.length} tracked records • Supabase RLS active • Audit trail immutable</p>
+          <p className="text-center text-[9px] text-outline">Records cryptographically stamped to the CHO immutable health ledger • DOH NHFR compliant • Protocol v4.8</p>
         </div>
       )}
 
