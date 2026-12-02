@@ -21,7 +21,7 @@ export function FacilityTable({ rows, selected, onSelect, onSelectAll, onToggleP
           <thead>
             <tr className="border-b border-surface-container bg-surface-container-low text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
               <th className="w-10 px-3 py-2.5">
-                <input type="checkbox" aria-label="Select all facilities" checked={rows.length > 0 && selected.length === rows.length} onChange={onSelectAll} className="h-4 w-4 rounded border-outline accent-[#0A6B3D]" />
+                <input type="checkbox" aria-label="Select all facilities" checked={rows.length > 0 && selected.length === rows.length} onChange={onSelectAll} className="h-4 w-4 rounded border-outline accent-primary-container" />
               </th>
               <th className="px-3 py-2.5">Facility / Location</th>
               <th className="px-3 py-2.5">Tier & Ownership</th>
@@ -42,7 +42,7 @@ export function FacilityTable({ rows, selected, onSelect, onSelectAll, onToggleP
                 className="group text-[12px] text-on-surface transition-colors hover:bg-surface-container-low/60"
               >
                 <td className="px-3 py-3">
-                  <input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.includes(row.id)} onChange={() => onSelect(row.id)} className="h-4 w-4 rounded border-outline accent-[#0A6B3D]" />
+                  <input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.includes(row.id)} onChange={() => onSelect(row.id)} className="h-4 w-4 rounded border-outline accent-primary-container" />
                 </td>
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-2.5">

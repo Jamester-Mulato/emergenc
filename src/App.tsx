@@ -1,4 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Suspense, lazy, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { Icon } from './components/Icon'
@@ -44,8 +44,29 @@ function Boot() {
 
 export default function App() {
   const location = useLocation()
+  useEffect(() => {
+    const path = location.pathname
+    const title =
+      path === '/' ? 'Care Feed' :
+      path === '/map' ? 'Health Map' :
+      path === '/assistance' ? 'Civic Aid' :
+      path === '/saved' ? 'Saved & Offline' :
+      path === '/saved/records' ? 'Saved Items' :
+      path === '/sos' ? 'SOS Dispatch' :
+      path === '/sos/cpr' ? 'CPR Protocol' :
+      path.startsWith('/facility/') ? 'Facility Record' :
+      path.startsWith('/assistance/') ? 'Programme Detail' :
+      path === '/admin/facilities' ? 'Facilities Workspace' :
+      path.startsWith('/admin/facilities/') ? 'Facility Record Console' :
+      path === '/admin/deepsearch' ? 'DeepSearch' :
+      path === '/admin/duplicates' ? 'Duplicate Review' :
+      path === '/admin/programmes' ? 'Programmes Registry' :
+      path === '/admin/settings' ? 'Governance Settings' : 'Pasig City Care'
+    document.title = `${title} — EmergenC`
+  }, [location.pathname])
+
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <ScrollToTop />
       <Suspense fallback={<Boot />}>
         <AnimatePresence mode="wait" initial={false}>
@@ -71,6 +92,6 @@ export default function App() {
           </PageTransition>
         </AnimatePresence>
       </Suspense>
-    </>
+    </MotionConfig>
   )
 }

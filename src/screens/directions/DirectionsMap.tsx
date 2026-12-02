@@ -11,7 +11,7 @@ export function DirectionsMap() {
           <path d="M-20 78c72-22 124 8 196 2s116-26 234-6" fill="none" className="stroke-white" strokeWidth="28" strokeLinecap="round" />
           <path d="M78 -20c6 84 36 130 18 300" fill="none" className="stroke-white" strokeWidth="18" strokeLinecap="round" />
           <path d="M312 -20c-20 74-8 132 8 300" fill="none" className="stroke-white" strokeWidth="14" strokeLinecap="round" />
-          <path d="M-10 40c72-8 110 6 168-2s106 6 230 2" fill="none" className="stroke-[#BFD9E8]" strokeWidth="9" strokeLinecap="round" opacity=".65" />
+          <path d="M-10 40c72-8 110 6 168-2s106 6 230 2" fill="none" className="stroke-map-water" strokeWidth="9" strokeLinecap="round" opacity=".65" />
           <path d="M48 220c46-40 74-52 122-86 22-16 44-34 66-64" fill="none" className="stroke-primary-container" strokeWidth="4" strokeDasharray="8 7" strokeLinecap="round" />
           <circle cx="48" cy="220" r="8" className="fill-primary" />
           <circle cx="48" cy="220" r="8" fill="none" className="stroke-white" strokeWidth="3" />

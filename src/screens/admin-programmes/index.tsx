@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AdminShell } from '../../components/AdminShell'
@@ -155,13 +155,13 @@ export default function AdminProgrammesScreen() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[980px] text-left">
                   <thead><tr className="border-b border-hairline bg-surface-container-low text-[8px] font-bold uppercase tracking-wider text-on-surface-variant">
-                    <th className="w-9 px-3 py-2.5"><input type="checkbox" aria-label="Select all programmes" checked={selected.length === filtered.length && filtered.length > 0} onChange={() => setSelected(selected.length === filtered.length ? [] : filtered.map((row) => row.id))} className="h-4 w-4 accent-[#0A6B3D]" /></th>
+                    <th className="w-9 px-3 py-2.5"><input type="checkbox" aria-label="Select all programmes" checked={selected.length === filtered.length && filtered.length > 0} onChange={() => setSelected(selected.length === filtered.length ? [] : filtered.map((row) => row.id))} className="h-4 w-4 accent-primary-container" /></th>
                     <th className="px-3 py-2.5">Programme & LGU agency</th><th className="px-3 py-2.5">Category</th><th className="px-3 py-2.5">Benefit ceiling</th><th className="px-3 py-2.5">Cycle / deadline</th><th className="px-3 py-2.5">Citizen app live</th><th className="px-3 py-2.5 text-right">Actions</th>
                   </tr></thead>
                   <tbody className="divide-y divide-hairline">
                     {filtered.map((row, index) => (
                       <motion.tr key={row.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.03, 0.25) }} className="group text-[11px] hover:bg-surface-container-low/50">
-                        <td className="px-3 py-3"><input type="checkbox" aria-label={`Select ${row.title}`} checked={selected.includes(row.id)} onChange={() => setSelected((list) => list.includes(row.id) ? list.filter((id) => id !== row.id) : [...list, row.id])} className="h-4 w-4 accent-[#0A6B3D]" /></td>
+                        <td className="px-3 py-3"><input type="checkbox" aria-label={`Select ${row.title}`} checked={selected.includes(row.id)} onChange={() => setSelected((list) => list.includes(row.id) ? list.filter((id) => id !== row.id) : [...list, row.id])} className="h-4 w-4 accent-primary-container" /></td>
                         <td className="px-3 py-3"><div className="flex items-center gap-2"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon name={row.icon} size={18} /></span><div className="min-w-0"><p className="truncate text-[12px] font-bold text-on-surface">{row.title}</p><p className="truncate text-[9px] text-muted">{row.agency}</p><p className="flex items-center gap-1 text-[8px] text-outline"><Icon name="verified" size={10} fill />{row.verified}</p></div></div></td>
                         <td className="px-3 py-3"><span className="rounded-full bg-surface-container px-2 py-1 text-[8px] font-bold text-on-surface-variant">{row.category}</span></td>
                         <td className="px-3 py-3"><p className="tnum font-bold text-on-surface">{row.ceiling}</p><p className="text-[8px] text-outline">Per approved case</p></td>

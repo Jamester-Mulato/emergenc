@@ -1,6 +1,6 @@
 ﻿import { AnimatePresence, motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AdminShell } from '../../components/AdminShell'
 import { BottomSheet } from '../../components/BottomSheet'
 import { Button } from '../../components/Button'
@@ -19,7 +19,8 @@ export default function AdminFacilitiesScreen() {
   const online = useOnline()
   const [rows, setRows] = useState<AdminFacility[]>(adminFacilities)
   const [selected, setSelected] = useState<string[]>([])
-  const [query, setQuery] = useState('')
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState(params.get('q') ?? '')
   const [type, setType] = useState(TYPES[0])
   const [verification, setVerification] = useState('All Status')
   const [visibility, setVisibility] = useState('All States')

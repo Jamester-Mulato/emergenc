@@ -86,7 +86,7 @@ export function RunPanel({ onComplete }: { onComplete: () => void }) {
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container">
           <motion.div animate={{ scaleX: progress }} transition={{ type: 'spring', stiffness: 200, damping: 30 }} className="h-full origin-left rounded-full bg-primary-container" />
         </div>
-        <div ref={logRef} className="mt-2 max-h-32 space-y-1 overflow-y-auto rounded-xl bg-ink p-2.5 font-mono text-[9px] leading-relaxed text-[#B8F7CC]">
+        <div ref={logRef} className="mt-2 max-h-32 space-y-1 overflow-y-auto rounded-xl bg-ink p-2.5 font-mono text-[9px] leading-relaxed text-terminal-lime">
           {logs.map((log, index) => <p key={`${log}-${index}`}><span className="text-white/40">›</span> {log}</p>)}
           {running && <p className="animate-pulse">▍streaming</p>}
         </div>

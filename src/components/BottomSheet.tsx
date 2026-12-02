@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Icon } from './Icon'
 
 type Props = {
@@ -13,14 +13,38 @@ type Props = {
 }
 
 export function BottomSheet({ open, onClose, title, eyebrow, children, tall = false }: Props) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  const previousFocus = useRef<Element | null>(null)
+
   useEffect(() => {
     if (!open) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    previousFocus.current = document.activeElement
+    const panel = panelRef.current
+    panel?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab' || !panel) return
+      const focusables = panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      if (!focusables.length) return
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      if (previousFocus.current instanceof HTMLElement) previousFocus.current.focus()
     }
   }, [open, onClose])
 
@@ -38,6 +62,8 @@ export function BottomSheet({ open, onClose, title, eyebrow, children, tall = fa
         >
           <button type="button" aria-label="Close sheet" className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]" onClick={onClose} />
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             drag="y"
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.5 }}

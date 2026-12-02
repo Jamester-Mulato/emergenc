@@ -47,7 +47,7 @@ export function TopBar({ title, subtitle = 'City of Pasig — Verified Care Port
         </div>
 
         {avatar && (
-          <Link to="/saved" aria-label="Open profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-container text-white">
+          <Link to="/saved" aria-label="Open profile" className="tap-target flex h-9 w-9 items-center justify-center rounded-full bg-primary-container text-white">
             <Icon name="person" size={19} fill />
           </Link>
         )}
@@ -55,7 +55,7 @@ export function TopBar({ title, subtitle = 'City of Pasig — Verified Care Port
         <Link
           to="/sos"
           aria-label="Open SOS emergency dispatch"
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-emergency/20 bg-error-container/70 px-2.5 shadow-[0_4px_12px_-4px_rgba(220,38,38,.45)] transition-transform active:scale-95"
+          className="tap-target inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-emergency/20 bg-error-container/70 px-2.5 shadow-[0_4px_12px_-4px_rgba(220,38,38,.45)] transition-transform active:scale-95"
         >
           <Icon name="emergency" size={18} fill className="text-emergency" />
           <span className="text-[10px] font-extrabold tracking-[.08em] text-emergency">SOS</span>

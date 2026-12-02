@@ -14,7 +14,7 @@ function MapArt() {
       <path d="M-10 36C50 25 92 58 150 57s94-16 152-5 84 2 84 2" fill="none" className="stroke-white" strokeWidth="24" strokeLinecap="round" />
       <path d="M42 -10c14 46 31 82 24 166" fill="none" className="stroke-white" strokeWidth="17" strokeLinecap="round" />
       <path d="M292 -10c-20 46-13 88 10 166" fill="none" className="stroke-white" strokeWidth="14" strokeLinecap="round" />
-      <path d="M-8 20c68-10 96 4 156-2s96 7 218 3" fill="none" className="stroke-[#BFD9E8]" strokeWidth="8" strokeLinecap="round" opacity=".7" />
+      <path d="M-8 20c68-10 96 4 156-2s96 7 218 3" fill="none" className="stroke-map-water" strokeWidth="8" strokeLinecap="round" opacity=".7" />
       <path d="M54 126c38-28 68-48 114-65 24-9 42-16 58-30" fill="none" className="stroke-primary-container" strokeWidth="3.5" strokeDasharray="7 7" strokeLinecap="round" />
       <circle cx="54" cy="126" r="7" className="fill-primary" />
       <circle cx="54" cy="126" r="7" fill="none" className="stroke-white" strokeWidth="2.5" />

@@ -105,6 +105,16 @@
     @apply animate-shimmer rounded-lg;
   }
 
+  .tap-target {
+    position: relative;
+  }
+
+  .tap-target::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
   .card-surface {
     @apply rounded-3xl border border-hairline bg-white shadow-tier1;
   }

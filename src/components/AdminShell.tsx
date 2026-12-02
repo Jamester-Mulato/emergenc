@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import type { ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import type { FormEvent, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Icon } from './Icon'
 
 const nav = [
@@ -87,8 +88,30 @@ export function AdminSidebar() {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [search, setSearch] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchRef.current?.focus()
+      }
+      if (event.key === 'Escape') searchRef.current?.blur()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    navigate(`/admin/facilities?q=${encodeURIComponent(search.trim())}`)
+  }
+
   return (
     <div className="min-h-dvh bg-canvas">
+      <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-label-md focus:text-white">Skip to console content</a>
       <AdminSidebar />
       <div className="lg:pl-[280px]">
         <header className="fixed left-0 right-0 top-0 z-40 flex h-16 items-center justify-between border-b border-white/60 bg-surface/85 px-4 backdrop-blur-xl lg:left-[280px] lg:px-10">
@@ -96,11 +119,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-container text-white lg:hidden">
               <Icon name="shield" size={17} fill />
             </span>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 shadow-tier1">
+            <form onSubmit={submit} className="flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 shadow-tier1" role="search">
               <Icon name="search" size={18} className="text-outline" />
-              <span className="max-w-[160px] truncate text-[11px] text-outline sm:max-w-none">Search records, facilities, or ID...</span>
+              <input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search records, facilities, or ID..." aria-label="Search the LGU registry" className="w-[150px] bg-transparent text-[11px] text-on-surface placeholder:text-outline focus:outline-none sm:w-[230px]" />
               <kbd className="hidden rounded bg-surface-container px-1.5 py-0.5 text-[9px] font-bold text-on-surface-variant sm:inline">⌘K</kbd>
-            </div>
+            </form>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1.5 shadow-tier1 md:flex">
@@ -131,7 +154,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             )
           })}
         </nav>
-        <main className="mx-auto w-full max-w-[1280px] px-4 pb-10 pt-[7.5rem] lg:px-10 lg:pt-24">{children}</main>
+        <main id="admin-content" className="mx-auto w-full max-w-[1280px] px-4 pb-10 pt-[7.5rem] lg:px-10 lg:pt-24">{children}</main>
       </div>
     </div>
   )

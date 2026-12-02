@@ -4,7 +4,7 @@ import type { ChipTone } from '../data/facilities'
 const styles: Record<ChipTone, { bg: string; text: string; dot: string }> = {
   verified: { bg: 'bg-verified/10', text: 'text-primary-container', dot: 'bg-verified' },
   urgent: { bg: 'bg-tertiary-fixed', text: 'text-ink', dot: 'bg-ink' },
-  caution: { bg: 'bg-caution/10', text: 'text-[#B45309]', dot: 'bg-caution' },
+  caution: { bg: 'bg-caution/10', text: 'text-caution-ink', dot: 'bg-caution' },
   emergency: { bg: 'bg-emergency/10', text: 'text-emergency', dot: 'bg-emergency' },
   neutral: { bg: 'bg-surface-container', text: 'text-on-surface-variant', dot: 'bg-outline' },
 }

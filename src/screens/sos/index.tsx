@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BottomSheet } from '../../components/BottomSheet'
@@ -57,7 +57,7 @@ export default function SosScreen() {
             </span>
           </div>
 
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#D21F1F] to-[#9B0007] p-5 text-white shadow-tier3">
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-emergency-bright to-emergency-deep p-5 text-white shadow-tier3">
             <Icon name="emergency" size={150} className="pointer-events-none absolute -right-5 -top-7 text-white/10" />
             <p className="text-[9px] font-extrabold uppercase tracking-[.14em] text-white/75">Emergency voice line • 24/7 free</p>
             <div className="mt-1 flex items-end gap-3">

@@ -4,16 +4,16 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 const variants = {
-  primary: 'bg-primary-container text-white shadow-[0_8px_20px_-8px_rgba(10,107,61,.55)] hover:bg-[#085430]',
+  primary: 'bg-primary-container text-white shadow-[0_8px_20px_-8px_rgba(10,107,61,.55)] hover:bg-primary-pressed',
   secondary: 'bg-white text-on-surface border border-hairline hover:bg-surface-container-low shadow-tier1',
-  emergency: 'bg-emergency text-white shadow-[0_8px_20px_-8px_rgba(220,38,38,.5)] hover:bg-[#B91C1C]',
-  lime: 'bg-tertiary-fixed text-ink hover:bg-[#BCE55A]',
+  emergency: 'bg-emergency text-white shadow-[0_8px_20px_-8px_rgba(220,38,38,.5)] hover:bg-emergency-pressed',
+  lime: 'bg-tertiary-fixed text-ink hover:bg-lime-pressed',
   ghost: 'bg-transparent text-primary-container hover:bg-primary-container/5',
-  dark: 'bg-ink text-white hover:bg-[#13291E]',
+  dark: 'bg-ink text-white hover:bg-ink-raised',
 }
 
 const sizes = {
-  sm: 'h-9 px-3 text-label-md rounded-xl gap-1.5',
+  sm: 'h-11 px-3 text-label-md rounded-xl gap-1.5',
   md: 'h-12 px-4 text-label-lg rounded-2xl gap-2',
   lg: 'h-[52px] px-5 text-label-lg rounded-2xl gap-2',
 }
