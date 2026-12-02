@@ -15,7 +15,7 @@
 - [x] STEP 12 | Saved records `/saved/records` | next: STEP 13 Admin facilities
 - [x] STEP 13 | Admin facilities `/admin/facilities` | next: STEP 14 Admin record
 - [x] STEP 14 | Admin facility record `/admin/facilities/:id` | next: STEP 15 DeepSearch
-- [ ] STEP 15 | Admin DeepSearch `/admin/deepsearch` | next: STEP 16 Duplicates
+- [x] STEP 15 | Admin DeepSearch `/admin/deepsearch` | next: STEP 16 Duplicates
 - [ ] STEP 16 | Admin duplicates `/admin/duplicates` | next: STEP 17 Admin programmes
 - [ ] STEP 17 | Admin programmes `/admin/programmes` | next: STEP 18 Settings
 - [ ] STEP 18 | Admin settings `/admin/settings` | next: STEP 19 Polish
