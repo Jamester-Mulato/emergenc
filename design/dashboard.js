@@ -882,52 +882,11 @@
   }
 
   function restoreSession() {
+    /* Every load starts at the tagline and waits for a user action.
+       Cached sessions are discarded so a refresh can never auto-open,
+       swipe, or advance the walkthrough. */
     updateControls();
-    if (new URLSearchParams(location.search).get('reset') === '1') {
-      clearSession();
-      return;
-    }
-    const saved = readSession();
-    if (!saved) return;
-
-    if (saved.phase === 'complete') {
-      state.step = STEPS.length - 1;
-      state.feature = 0;
-      state.stepDone = true;
-      state.running = false;
-      state.autoplay = false;
-      state.paused = false;
-      document.body.classList.add('is-formed', 'is-ready', 'is-complete');
-      document.body.classList.remove('is-forming', 'is-sequence');
-      setPhase('complete');
-      prepareSurface(state.step);
-      setCopy(state.step);
-      updateControls();
-      primeOutroScreensSoon();
-      return;
-    }
-
-    if (saved.step === 0 && saved.phase === 'lgu') {
-      openLguOnLaunch();
-      return;
-    }
-
-    state.step = Math.max(0, Math.min(STEPS.length - 1, Number(saved.step) || 0));
-    /* Restore the view only — never resume autoplay on load.
-       The walkthrough always waits for an explicit user action. */
-    state.autoplay = false;
-    state.paused = false;
-    state.stepDone = Boolean(saved.stepDone);
-    state.running = true;
-    state.busy = false;
-
-    document.body.classList.add('is-formed', 'is-ready', 'is-sequence');
-    document.body.classList.remove('is-forming');
-    setPhase(state.step < 6 ? 'lgu' : state.step === 6 ? 'morph' : 'citizen');
-    prepareSurface(state.step);
-    setCopy(state.step);
-    updateControls();
-    saveSession();
+    clearSession();
   }
 
   function resetSequence() {
