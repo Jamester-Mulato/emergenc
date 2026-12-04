@@ -35,7 +35,7 @@
     stepDone: false,
     programmatic: 0,
   };
-  const SESSION_KEY = 'emergenc-demo-v3';
+  const SESSION_KEY = 'emergenc-demo-v4';
   const pos = { x: innerWidth * 0.6, y: innerHeight * 0.42 };
 
   let toastTimer;
@@ -913,8 +913,10 @@
     }
 
     state.step = Math.max(0, Math.min(STEPS.length - 1, Number(saved.step) || 0));
-    state.autoplay = Boolean(saved.autoplay);
-    state.paused = Boolean(saved.paused);
+    /* Restore the view only — never resume autoplay on load.
+       The walkthrough always waits for an explicit user action. */
+    state.autoplay = false;
+    state.paused = false;
     state.stepDone = Boolean(saved.stepDone);
     state.running = true;
     state.busy = false;
@@ -925,13 +927,7 @@
     prepareSurface(state.step);
     setCopy(state.step);
     updateControls();
-
-    if (state.autoplay && !state.paused) {
-      const next = state.stepDone ? Math.min(state.step + 1, STEPS.length) : state.step;
-      setTimeout(() => {
-        if (state.running && state.autoplay && !state.paused) playStep(next);
-      }, 700);
-    }
+    saveSession();
   }
 
   function resetSequence() {
