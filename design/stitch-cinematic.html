@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — The reference film</title>
+<meta name="description" content="A cinematic walkthrough of the EmergenC LGU console and citizen app reference designs.">
+<link rel="stylesheet" href="stitch-cinematic.css">
+</head>
+<body class="sc-page">
+<div class="sc-gate" data-gate>
+  <div class="sc-gate-card">
+    <img src="assets/brand/emergenc_app_icon.svg" alt="">
+    <span class="sc-gate-kicker">EmergenC · Reference film</span>
+    <h1>One record.<br><em>Both surfaces.</em></h1>
+    <p>A cursor-led tour of every tab and every important feature in the real LGU console and citizen app references — from the city desk to the phone in hand.</p>
+    <button type="button" class="sc-gate-go" data-gate-go>Play the film</button>
+    <button type="button" class="sc-gate-skip" data-gate-skip>View inline</button>
+    <span class="sc-gate-note">Best in fullscreen · about 2 minutes · click to begin</span>
+  </div>
+</div>
+
+<div class="sc-shell is-forming" data-shell data-phase="intro">
+  <div class="sc-ambient" aria-hidden="true"></div>
+  <div class="sc-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="sc-grid" aria-hidden="true"></div>
+  <div class="sc-noise" aria-hidden="true"></div>
+
+  <header class="sc-top">
+    <div class="sc-brand">
+      <img src="assets/brand/emergenc_app_icon.svg" alt="">
+      <span>EmergenC</span>
+      <span class="sc-chip">Reference film</span>
+    </div>
+    <div class="sc-phase-label" data-phase-label><i></i><span>Reference film</span></div>
+    <div class="sc-tools">
+      <span class="sc-counter" data-counter hidden>01 / 13</span>
+      <button type="button" class="sc-tool" data-pause aria-label="Pause the film" title="Pause (Space)" hidden>
+        <span class="sc-pause-icon" aria-hidden="true"><i></i><i></i></span>
+      </button>
+      <button type="button" class="sc-tool" data-replay aria-label="Replay the film" title="Replay (R)" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6a5.5 5.5 0 1 1-.2 4.2M3 2v4h4"/></svg>
+      </button>
+      <button type="button" class="sc-tool" data-fullscreen aria-label="Fullscreen" title="Fullscreen (F)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>
+      </button>
+    </div>
+    <div class="sc-progress" aria-hidden="true"><i data-progress></i></div>
+  </header>
+
+  <main class="sc-stage">
+    <section class="sc-hero" data-hero>
+      <div class="sc-hero-top">
+        <p class="sc-eyebrow">The LGU console and the citizen app · one verified record</p>
+        <span class="sc-hero-rule" aria-hidden="true"></span>
+        <p class="sc-hero-thin">A reference film built from the real LGU console and citizen app screens: facilities, records, search, assistance, and the resident in hand.</p>
+      </div>
+      <h1 class="sc-hero-title"><span>One city.</span><em>Two surfaces.</em></h1>
+      <p class="sc-hero-note">A cursor walkthrough of every tab and every important feature — not a mockup, and not a redesign.</p>
+      <button type="button" class="sc-start" data-start aria-label="Begin the film">
+        <span class="sc-start-line" aria-hidden="true"></span>
+        <span class="sc-start-icon" aria-hidden="true">↑</span>
+        <span class="sc-start-label">Begin</span>
+      </button>
+    </section>
+
+    <section class="sc-film" data-film aria-live="polite">
+      <aside class="sc-copy" data-copy>
+        <p class="sc-kicker"><span data-kicker>LGU · Facilities</span><i data-count>01 / 12</i></p>
+        <h2 data-title>Facilities master registry</h2>
+        <div class="sc-feature-row" data-feature-row>
+          <span class="sc-feature-dot" aria-hidden="true"></span>
+          <b data-feature>Catch drift first</b>
+          <i data-feature-count>01 / 03</i>
+        </div>
+        <p data-body>The priority desk surfaces phone and hours conflicts before a resident does.</p>
+        <div class="sc-copy-rule" aria-hidden="true"><i data-copy-progress></i></div>
+        <span class="sc-copy-hint">Cursor walkthrough · every tab, every feature</span>
+      </aside>
+
+      <div class="sc-devices" data-devices>
+        <div class="sc-device-glow" aria-hidden="true"></div>
+
+        <div class="sc-browser" data-browser>
+          <span class="sc-device-label sc-device-label--lgu">City Health Office</span>
+          <div class="sc-chrome" aria-hidden="true">
+            <span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span>
+            <span class="sc-address"><span class="lock"></span>cho.cabadbaran.gov.ph</span>
+            <span class="sc-live"><i></i>LIVE REFERENCE</span>
+          </div>
+          <div class="sc-browser-view">
+            <img data-lgu src="assets/references/lgu-registry.png" alt="LGU facilities master registry reference">
+            <span class="sc-sheen" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="sc-phone" data-phone>
+          <span class="sc-device-label sc-device-label--phone">Citizen app</span>
+          <span class="sc-phone-button left" aria-hidden="true"></span>
+          <span class="sc-phone-button right" aria-hidden="true"></span>
+          <div class="sc-bezel">
+            <div class="sc-phone-view">
+              <iframe data-citizen-frame src="references/citizen/care_emergency_health_triage/code.html" title="EmergenC citizen app reference" loading="eager"></iframe>
+              <span class="sc-glare" aria-hidden="true"></span>
+              <div class="sc-spot" data-spot-citizen aria-hidden="true"></div>
+              <div class="sc-cursor" data-cursor-citizen><i></i><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc-flare" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <div class="sc-end" data-end hidden>
+      <span class="sc-end-kicker">The reference film</span>
+      <h2>One verified record.<br><em>Two calm surfaces.</em></h2>
+      <p>The city keeps it true. The resident keeps it close.</p>
+      <button type="button" class="sc-end-replay" data-replay-cta>Replay the film</button>
+    </div>
+  </main>
+
+  <div class="sc-fin" aria-hidden="true"><span></span><i></i><span></span></div>
+</div>
+
+<script src="stitch-cinematic.js"></script>
+</body>
+</html>

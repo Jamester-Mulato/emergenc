@@ -1,275 +1,383 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
-import '../core/ec_emergency.dart';
-import '../data/care_data.dart';
-import '../core/ec_tone.dart';
-import '../design/ec_components.dart';
-import '../design/ec_icons.dart';
-import '../design/ec_motion.dart';
-import '../design/ec_tokens.dart';
+import '../data.dart';
+import '../theme.dart';
+import '../widgets.dart';
 
 class SosScreen extends StatelessWidget {
   const SosScreen({
     super.key,
-    required this.onClose,
-    required this.onOpenGuidance,
-    required this.onOpenRoute,
+    required this.onBack,
+    required this.onOpenCpr,
+    required this.onOpenDirections,
   });
 
-  final VoidCallback onClose;
-  final ValueChanged<Guidance> onOpenGuidance;
-  final ValueChanged<Facility> onOpenRoute;
+  final VoidCallback onBack;
+  final VoidCallback onOpenCpr;
+  final VoidCallback onOpenDirections;
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    final er = CareData.facilityById('cdh');
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: EcColors.canvas,
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFFFDF3F2), EcColors.canvas],
-              stops: [0, 0.34],
+    return EcShell(
+      title: 'SOS Dispatch',
+      subtitle: 'Pasig Health Network',
+      onBack: onBack,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: EcColors.errorContainer.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                const Icon(Symbols.warning, size: 18, color: EcColors.error, fill: 1),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    'Direct Dial Only • Not GPS Tracked',
+                    style: EcType.labelMd.copyWith(fontSize: 11, color: EcColors.error),
+                  ),
+                ),
+                const EcPill(label: 'Live', tone: EcTone.red, dot: true),
+              ],
             ),
           ),
-          child: SafeArea(
-            top: false,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16, top + 8, 16, 36),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      EcRoundButton(
-                        icon: Icons.close_rounded,
-                        onTap: onClose,
-                        semanticLabel: 'Close SOS',
-                      ),
-                      const Spacer(),
-                      EcPill(
-                        label: 'Emergency',
-                        tone: EcTone.red,
-                        icon: Icons.warning_amber_rounded,
-                      ),
-                      const Spacer(),
-                      const SizedBox(width: 32),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'CALL FIRST',
-                    style: EcTheme.eyebrow.copyWith(color: EcColors.red),
-                  ),
-                  const SizedBox(height: 5),
-                  Text('Emergency?', style: EcTheme.display),
-                  Text('Call 911.', style: EcTheme.display.copyWith(color: EcColors.red)),
-                  const SizedBox(height: 7),
-                  Text(
-                    'EmergenC does not receive the call, dispatch anyone, or '
-                    'track a response. Call 911, then use the guidance below.',
-                    style: EcTheme.body.copyWith(fontSize: 9.5, height: 1.5),
-                  ),
-                  const SizedBox(height: 12),
-                  _Call911Button(onTap: () => confirmAndCall911(context)),
-                  const SizedBox(height: 7),
-                  Center(
-                    child: Text(
-                      'Opens your phone dialer after confirmation.',
-                      style: EcTheme.small.copyWith(fontSize: 7.5),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  EcCard(
-                    padding: const EdgeInsets.all(11),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('Nearest published ER', style: EcTheme.h3.copyWith(fontSize: 11)),
-                            ),
-                            EcPill(label: er.distance, tone: EcTone.green, icon: Icons.near_me_rounded),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            const EcIconBubble(
-                              icon: Icons.local_hospital_rounded,
-                              tone: EcTone.red,
-                              size: 38,
-                              iconSize: 18,
-                            ),
-                            const SizedBox(width: 9),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(er.name, style: EcTheme.smallStrong.copyWith(fontSize: 10)),
-                                  Text(
-                                    '${er.er} · ${er.address}',
-                                    style: EcTheme.small.copyWith(fontSize: 8),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            EcRoundButton(
-                              icon: Icons.directions_rounded,
-                              onTap: () => onOpenRoute(er),
-                              semanticLabel: 'Directions to ${er.name}',
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  EcSectionHeader(
-                    title: 'Guided first aid',
-                    trailing: 'Offline',
-                    onTap: () {},
-                  ),
-                  const SizedBox(height: 8),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6,
-                    childAspectRatio: 2.35,
-                    children: [
-                      for (final guidance in CareData.guidance)
-                        _GuidanceTile(
-                          guidance: guidance,
-                          onTap: () => onOpenGuidance(guidance),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  EcCard(
-                    padding: const EdgeInsets.all(11),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('Approved video', style: EcTheme.h3.copyWith(fontSize: 11)),
-                            ),
-                            const EcPill(label: 'Offline ready', tone: EcTone.gray, icon: Icons.download_rounded),
-                          ],
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          'No approved offline video published yet. Written '
-                          'guidance works without internet.',
-                          style: EcTheme.small.copyWith(fontSize: 8, height: 1.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: EcColors.error,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(color: Color(0x3DDC2626), blurRadius: 24, offset: Offset(0, 10)),
+              ],
             ),
+            child: Column(
+              children: [
+                Text(
+                  'EMERGENCY VOICE LINE • 24/7 FREE',
+                  style: EcType.labelSm.copyWith(fontSize: 9, color: Colors.white.withValues(alpha: 0.8), letterSpacing: 0.7),
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Symbols.call, size: 26, color: Colors.white, fill: 1),
+                    const SizedBox(width: 7),
+                    Text(
+                      '911',
+                      style: EcType.headlineXl.copyWith(
+                        color: Colors.white,
+                        fontSize: 40,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Tap for Immediate Rescue',
+                  style: EcType.labelMd.copyWith(fontSize: 11, color: Colors.white.withValues(alpha: 0.85)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          EcPrimaryButton(
+            label: 'Pasig Rescue (02) 8643-0000',
+            icon: Symbols.domain,
+            height: 46,
+            background: EcColors.surfaceHigh,
+            foreground: EcColors.onSurface,
+            onTap: () {},
+          ),
+          const SizedBox(height: 14),
+          EcCard(
+            radius: 20,
+            padding: const EdgeInsets.all(13),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Symbols.local_hospital, size: 19, color: EcColors.error, fill: 1),
+                    const SizedBox(width: 6),
+                    Text('Nearest ER Beacon', style: EcType.headlineSm.copyWith(fontSize: 15)),
+                    const Spacer(),
+                    const EcPill(label: 'Open • Ready', tone: EcTone.green, dot: true),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text('Pasig City General', style: EcType.headlineSm.copyWith(fontSize: 15)),
+                    const Spacer(),
+                    Text('1.2 km • 4m', style: EcType.labelSm.copyWith(fontSize: 9, color: EcColors.muted)),
+                  ],
+                ),
+                Text('Trauma Bay Direct Entrance', style: EcType.labelSm.copyWith(fontSize: 9, color: EcColors.muted)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: EcPrimaryButton(
+                        label: 'Route ER',
+                        icon: Symbols.directions,
+                        height: 42,
+                        onTap: onOpenDirections,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: EcPrimaryButton(
+                        label: 'Call Triage',
+                        icon: Symbols.call,
+                        height: 42,
+                        background: EcColors.surfaceHigh,
+                        foreground: EcColors.onSurface,
+                        onTap: () {},
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          EcCard(
+            radius: 20,
+            padding: const EdgeInsets.all(14),
+            color: EcColors.primary,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Symbols.cardiology, size: 19, color: EcColors.secondaryContainer, fill: 1),
+                    const SizedBox(width: 6),
+                    Text(
+                      'CPR Pacer',
+                      style: EcType.headlineSm.copyWith(fontSize: 15, color: Colors.white),
+                    ),
+                    const Spacer(),
+                    const EcPill(label: 'Offline', tone: EcTone.lime, icon: Symbols.offline_bolt),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Symbols.music_note, size: 16, color: EcColors.onPrimaryContainer, fill: 1),
+                    const SizedBox(width: 5),
+                    Text(
+                      '100-120 BPM Beat',
+                      style: EcType.labelMd.copyWith(fontSize: 10, color: EcColors.onPrimaryContainer),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '110 BPM',
+                      style: EcType.headlineSm.copyWith(fontSize: 16, color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _beatBar(0.7),
+                    const SizedBox(width: 4),
+                    _beatBar(0.9),
+                    const SizedBox(width: 4),
+                    _beatBar(0.5),
+                    const SizedBox(width: 8),
+                    EcPrimaryButton(
+                      label: 'Start Beat',
+                      icon: Symbols.play_arrow,
+                      height: 34,
+                      expand: false,
+                      background: EcColors.secondaryContainer,
+                      foreground: EcColors.onSecondaryContainer,
+                      onTap: onOpenCpr,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: const [
+              Expanded(child: _CprStep('1', 'Check Response', 'Tap shoulders')),
+              SizedBox(width: 6),
+              Expanded(child: _CprStep('2', 'Call 911 & AED', 'Speaker active')),
+              SizedBox(width: 6),
+              Expanded(child: _CprStep('3', '30 Compressions', 'Hard & fast 2"')),
+              SizedBox(width: 6),
+              Expanded(child: _CprStep('4', '2 Breaths', 'Chest rise')),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text('Offline Emergency Guidance', style: EcType.headlineSm.copyWith(fontSize: 17)),
+              const Spacer(),
+              const EcPill(label: 'v4.2', tone: EcTone.green, icon: Symbols.verified),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Medical Board Reviewed • Immediate Action Protocols',
+            style: EcType.labelSm.copyWith(fontSize: 9, color: EcColors.muted),
+          ),
+          const SizedBox(height: 9),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 7,
+            crossAxisSpacing: 7,
+            childAspectRatio: 2.6,
+            children: [
+              for (final item in EcData.emergencyGuidance)
+                _GuidanceTile(
+                  icon: _symbol(item.$1),
+                  tone: item.$2,
+                  title: item.$3,
+                  detail: item.$4,
+                  onTap: item.$3 == 'No Breath' ? onOpenCpr : () {},
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Symbols.health_and_safety, size: 15, color: EcColors.muted, fill: 1),
+              const SizedBox(width: 4),
+              Text(
+                'Pasig Health & Philippine Red Cross Approved',
+                style: EcType.labelSm.copyWith(fontSize: 9, color: EcColors.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  Widget _beatBar(double factor) {
+    return Expanded(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(99),
+        child: SizedBox(
+          height: 8,
+          child: Stack(
+            children: [
+              Container(color: Colors.white.withValues(alpha: 0.16)),
+              FractionallySizedBox(
+                widthFactor: factor,
+                child: Container(color: EcColors.secondaryContainer),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  IconData _symbol(String name) => switch (name) {
+        'cardiology' => Symbols.cardiology,
+        'bloodtype' => Symbols.bloodtype,
+        'air' => Symbols.air,
+        'ecg_heart' => Symbols.ecg_heart,
+        'psychology' => Symbols.psychology,
+        'mode_heat' => Symbols.mode_heat,
+        _ => Symbols.medical_services,
+      };
 }
 
-class _Call911Button extends StatelessWidget {
-  const _Call911Button({required this.onTap});
-
-  final VoidCallback onTap;
+class _CprStep extends StatelessWidget {
+  const _CprStep(this.number, this.title, this.detail);
+  final String number;
+  final String title;
+  final String detail;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        EcSosPulse(
-          child: Container(
-            height: 58,
-            decoration: BoxDecoration(
-              color: EcColors.redSoft,
-              borderRadius: BorderRadius.circular(18),
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: EcColors.surfaceLowest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: EcColors.line),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 20,
+            height: 20,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: EcColors.primary, shape: BoxShape.circle),
+            child: Text(
+              number,
+              style: EcType.labelSm.copyWith(fontSize: 9, color: Colors.white),
             ),
           ),
-        ),
-        EcPrimaryButton(
-          label: 'Call 911 now',
-          icon: Icons.call_rounded,
-          tone: EcTone.red,
-          height: 58,
-          onTap: onTap,
-        ),
-      ],
+          const SizedBox(height: 4),
+          Text(title, textAlign: TextAlign.center, style: EcType.labelSm.copyWith(fontSize: 8, color: EcColors.onSurface)),
+          Text(detail, textAlign: TextAlign.center, style: EcType.labelSm.copyWith(fontSize: 7, color: EcColors.muted)),
+        ],
+      ),
     );
   }
 }
 
 class _GuidanceTile extends StatelessWidget {
-  const _GuidanceTile({required this.guidance, required this.onTap});
+  const _GuidanceTile({
+    required this.icon,
+    required this.tone,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
 
-  final Guidance guidance;
+  final IconData icon;
+  final String tone;
+  final String title;
+  final String detail;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return EcPressable(
+    final critical = tone.toLowerCase() == 'critical';
+    return GestureDetector(
       onTap: onTap,
-      semanticLabel: guidance.title,
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: EcColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          color: EcColors.surfaceLowest,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: EcColors.line),
-          boxShadow: EcShadows.soft,
         ),
         child: Row(
           children: [
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: EcColors.redSoft,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                ecGuidanceIcon(guidance.icon),
-                size: 15,
-                color: EcColors.red,
-              ),
-            ),
+            Icon(icon, size: 20, color: critical ? EcColors.error : EcColors.secondary, fill: 1),
             const SizedBox(width: 7),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    guidance.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: EcTheme.smallStrong.copyWith(fontSize: 8, height: 1.15),
+                    tone,
+                    style: EcType.labelSm.copyWith(
+                      fontSize: 8,
+                      color: critical ? EcColors.error : EcColors.secondary,
+                      letterSpacing: 0.5,
+                    ),
                   ),
-                  Text(
-                    guidance.sub,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: EcTheme.small.copyWith(fontSize: 6.8),
-                  ),
+                  Text(title, style: EcType.headlineSm.copyWith(fontSize: 10, fontWeight: FontWeight.w700)),
+                  Text(detail, style: EcType.labelSm.copyWith(fontSize: 8, color: EcColors.muted)),
                 ],
               ),
             ),
@@ -279,4 +387,3 @@ class _GuidanceTile extends StatelessWidget {
     );
   }
 }
-

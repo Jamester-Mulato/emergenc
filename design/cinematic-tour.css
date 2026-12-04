@@ -1,0 +1,231 @@
+/* Cinematic tour overlay. Presentation only — no design changes to the pages. */
+:root {
+  --ct-ink: #f4f7f4;
+  --ct-dim: rgba(244, 247, 244, 0.72);
+  --ct-accent: #c7f26a;
+  --ct-bar: 54px;
+}
+.ct-letterbox-top,
+.ct-letterbox-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #050b08;
+  z-index: 9000;
+  transition: height 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.ct-letterbox-top { top: 0; }
+.ct-letterbox-bottom { bottom: 0; }
+body.ct-cinema .ct-letterbox-top,
+body.ct-cinema .ct-letterbox-bottom { height: var(--ct-bar); }
+
+.ct-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 8999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3, 8, 6, 0.42) 100%);
+}
+body.ct-cinema .ct-vignette { opacity: 1; }
+
+.ct-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 9001;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+.ct-caption {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  bottom: calc(var(--ct-bar) + 14px);
+  z-index: 9002;
+  width: min(560px, calc(100vw - 32px));
+  color: var(--ct-ink);
+  background: rgba(6, 13, 10, 0.78);
+  border: 1px solid rgba(199, 242, 106, 0.22);
+  border-radius: 16px;
+  padding: 12px 14px 11px;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+body.ct-cinema .ct-caption { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ct-caption .ct-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ct-accent);
+  font-weight: 800;
+}
+.ct-caption .ct-kicker .ct-scene { color: var(--ct-dim); letter-spacing: 0.08em; }
+.ct-caption h2 {
+  margin: 6px 0 4px;
+  font-size: clamp(18px, 2.6vw, 24px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.ct-caption p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ct-dim); }
+.ct-caption .ct-progress {
+  margin-top: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(244, 247, 244, 0.16);
+  overflow: hidden;
+}
+.ct-caption .ct-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ct-accent);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ct-controls {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 9003;
+  display: none;
+  gap: 8px;
+  align-items: center;
+}
+body.ct-cinema .ct-controls { display: flex; }
+.ct-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 247, 244, 0.2);
+  background: rgba(6, 13, 10, 0.78);
+  color: var(--ct-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 8px 13px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.ct-controls button:hover { border-color: var(--ct-accent); }
+.ct-controls button .material-icons { font-size: 16px; }
+
+.ct-launch {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 8998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 242, 106, 0.4);
+  background: rgba(6, 13, 10, 0.85);
+  color: #f4f7f4;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 10px 15px;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(3, 8, 6, 0.4);
+  backdrop-filter: blur(8px);
+}
+.ct-launch .material-icons { font-size: 17px; color: var(--ct-accent); }
+.ct-launch:hover { transform: translateY(-1px); }
+body.ct-cinema .ct-launch { display: none; }
+
+.ct-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9004;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+body.ct-cinema .ct-cursor { opacity: 1; }
+.ct-cursor .ct-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ct-accent);
+  border: 2px solid #06110b;
+  box-shadow: 0 0 0 6px rgba(199, 242, 106, 0.25), 0 4px 14px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%);
+}
+.ct-cursor .ct-tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--ct-accent);
+  color: #0a1a10;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.ct-cursor.is-clicking .ct-dot { transform: translate(-50%, -50%) scale(0.72); }
+
+.ct-spot {
+  position: relative;
+  z-index: 8997;
+  outline: 2px solid rgba(199, 242, 106, 0.9) !important;
+  outline-offset: 3px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px rgba(199, 242, 106, 0.18), 0 18px 50px rgba(3, 8, 6, 0.35);
+  transition: box-shadow 0.5s ease;
+}
+.ct-dim-rest body.ct-cinema main,
+.ct-dim-rest body.ct-cinema .phone-stage,
+.ct-dim-rest body.ct-cinema .lgu-shell { filter: none; }
+
+/* Gentle cinematic drift on hero maps while the tour runs. */
+body.ct-cinema .map-art,
+body.ct-cinema .map-band svg,
+body.ct-cinema .full-map svg {
+  animation: ct-drift 14s ease-in-out infinite alternate;
+  transform-origin: 50% 40%;
+}
+@keyframes ct-drift {
+  from { transform: scale(1) translateY(0); }
+  to { transform: scale(1.07) translateY(-8px); }
+}
+
+.ct-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  pointer-events: auto;
+  border-radius: 999px;
+  background: var(--ct-accent);
+  color: #0a1a10;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 9px 14px;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+.ct-cta .material-icons { font-size: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-letterbox-top, .ct-letterbox-bottom, .ct-caption, .ct-vignette { transition: none; }
+  body.ct-cinema .map-art, body.ct-cinema .map-band svg, body.ct-cinema .full-map svg { animation: none; }
+}
+@media (max-width: 640px) {
+  :root { --ct-bar: 40px; }
+  .ct-caption { bottom: calc(var(--ct-bar) + 10px); }
+}

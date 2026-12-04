@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — Care. Nearby. Anytime.</title>
+<meta name="description" content="A cinematic presentation of the EmergenC citizen app and LGU console.">
+<link rel="stylesheet" href="redesign/tokens.css">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="dashboard-page is-forming">
+<div class="studio dashboard" data-dashboard data-phase="intro">
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="dash-aurora" aria-hidden="true">
+    <span class="aurora a"></span><span class="aurora b"></span><span class="aurora c"></span><span class="aurora d"></span>
+  </div>
+  <div class="dash-grid" aria-hidden="true"></div>
+  <div class="dash-noise" aria-hidden="true"></div>
+
+  <div class="dash-utility">
+    <button type="button" class="util-icon" data-action="fullscreen" aria-label="Fullscreen">
+      <span class="material-icons">fullscreen</span>
+    </button>
+    <button type="button" class="util-icon util-replay" data-action="replay" aria-label="Replay the film">
+      <span class="material-icons">replay</span>
+    </button>
+  </div>
+
+  <main class="hero-stage">
+    <section class="hero" aria-labelledby="dash-title">
+      <div class="hero-top">
+        <div class="brand-lock">
+          <img src="assets/brand/emergenc_app_icon.svg" alt="">
+          <span>EmergenC</span>
+        </div>
+        <span class="hero-rule" aria-hidden="true"></span>
+        <p class="thin">Verified care, navigation, and assistance for Cabadbaran City.</p>
+      </div>
+      <h1 id="dash-title" class="catchphrase">
+        <span class="line">Care. Nearby.</span>
+        <span class="line accent">Anytime.</span>
+      </h1>
+    </section>
+
+    <section class="screen-stage" data-devices aria-label="EmergenC surfaces">
+      <aside class="tour-copy" data-tour-copy aria-live="polite">
+        <div class="tour-kicker" data-tour-kicker>LGU · The desk</div>
+        <h2 data-tour-title>The city desk</h2>
+        <p data-tour-body>One verified record, kept current by the City Health Office.</p>
+        <div class="tour-count" data-tour-count>01 / 13</div>
+        <div class="tour-actions" data-tour-actions>
+          <button type="button" class="tour-btn tour-btn--primary" data-action="autoplay">
+            <span class="material-icons" data-autoplay-icon>play_arrow</span>
+            <span data-autoplay-label>Autoplay</span>
+          </button>
+          <button type="button" class="tour-btn" data-action="next">
+            <span class="material-icons">skip_next</span>Next
+          </button>
+          <button type="button" class="tour-btn tour-btn--wide" data-action="to-citizen">
+            <span class="material-icons">smartphone</span>Switch to citizen app
+          </button>
+        </div>
+      </aside>
+
+      <div class="device-area">
+        <div class="device-glow" aria-hidden="true"></div>
+        <div class="dash-light" aria-hidden="true"></div>
+        <div class="dash-sweep" aria-hidden="true"></div>
+
+        <div class="browser-shell dash-browser" data-surface="lgu">
+          <span class="frame-label frame-label--lgu">City Health Office</span>
+          <div class="browser-chrome" aria-hidden="true">
+            <span class="traffic red"></span><span class="traffic amber"></span><span class="traffic green"></span>
+            <span class="browser-address"><span class="material-icons">lock</span> cho.cabadbaran.gov.ph</span>
+            <span class="browser-live"><i></i> LIVE</span>
+            <span class="browser-menu"><span class="material-icons">more_horiz</span></span>
+          </div>
+          <div class="browser-body dash-browser-body">
+            <iframe id="lgu-frame" title="Cabadbaran City LGU information console" src="lgu.html?embed=1" loading="eager"></iframe>
+            <div class="device-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="phone-shell dash-phone" data-surface="citizen">
+          <span class="frame-label frame-label--phone">Citizen app</span>
+          <div class="phone-bezel">
+            <div class="phone-screen dash-phone-screen">
+              <iframe id="citizen-frame" title="EmergenC citizen app" src="citizen.html?embed=1" loading="eager"></iframe>
+              <div class="phone-glare" aria-hidden="true"></div>
+            </div>
+          </div>
+          <span class="phone-button left" aria-hidden="true"></span>
+          <span class="phone-button right" aria-hidden="true"></span>
+        </div>
+
+        <div class="morph-flare" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <button type="button" class="scroll-arrow" data-action="advance" aria-label="Begin the manual walkthrough">
+      <span class="arrow-line" aria-hidden="true"></span>
+      <span class="material-icons" aria-hidden="true">keyboard_arrow_up</span>
+    </button>
+
+    <button type="button" class="hero-autoplay" data-action="autoplay" aria-pressed="false">
+      <span class="material-icons" data-autoplay-icon>play_arrow</span>
+      <span data-autoplay-label>Autoplay the walkthrough</span>
+    </button>
+
+    <div class="phase-progress" aria-hidden="true">
+      <span data-phase-one></span>
+      <span data-phase-two></span>
+    </div>
+
+    <section class="outro" data-outro aria-label="Walkthrough complete">
+      <div class="outro-stage">
+        <div class="outro-lgu" aria-label="LGU console">
+          <span class="outro-lgu-ground" aria-hidden="true"></span>
+          <div class="outro-lgu-browser">
+            <div class="outro-lgu-chrome" aria-hidden="true">
+              <span class="traffic red"></span><span class="traffic amber"></span><span class="traffic green"></span>
+              <span class="outro-lgu-address">
+                <span class="material-icons">lock</span>cho.cabadbaran.gov.ph
+              </span>
+              <span class="outro-lgu-live"><i></i>LIVE</span>
+            </div>
+            <div class="outro-lgu-body">
+              <iframe id="outro-lgu-frame" title="Cabadbaran City LGU information console" src="lgu.html?embed=1"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="outro-phone-3d" aria-label="EmergenC citizen app">
+          <div class="outro-phone-frame" id="outro-phone-frame">
+            <div class="outro-phone-screen">
+              <iframe id="outro-phone-app" title="EmergenC citizen app" src="citizen.html?embed=1"></iframe>
+            </div>
+            <img src="assets/outro/phone-frame.png" alt="" draggable="false">
+          </div>
+        </div>
+
+        <div class="outro-copy">
+          <div class="outro-brand">
+            <img src="assets/brand/emergenc_app_icon.svg" alt="">
+            <span>EmergenC</span>
+          </div>
+          <p class="outro-eyebrow">The walkthrough is complete</p>
+          <h2 class="outro-headline">Care, verified by the city.<br><span class="soft">Nearby,</span> <em>any time.</em></h2>
+          <p class="outro-lede">The same city record — kept true at the desk, kept close in hand.</p>
+        </div>
+
+        <div class="outro-actions">
+          <button type="button" class="outro-btn" data-action="replay">
+            <span class="material-icons">replay</span>Replay the walkthrough
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="walkthrough-cursor" data-cursor aria-hidden="true">
+    <span class="cursor-ring"></span>
+    <span class="cursor-dot"></span>
+    <span class="cursor-label" data-cursor-label>Guide</span>
+  </div>
+  <div class="cursor-glow" data-cursor-glow aria-hidden="true"></div>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</div>
+<script src="dashboard.js"></script>
+</body>
+</html>

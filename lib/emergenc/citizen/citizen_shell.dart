@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 import '../state/ec_app_state.dart';
 import '../theme/ec_colors.dart';
 import '../widgets/ec_kit.dart';
-import '../widgets/v2/ec_v2_ambient.dart';
-import '../widgets/v2/ec_v2_nav.dart';
 import 'home_screen.dart';
 import 'map_screen.dart';
 import 'profile_screen.dart';
@@ -31,7 +29,7 @@ class CitizenShell extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const EcV2Ambient(),
+          const EcAmbient(),
           Scaffold(
             extendBody: true,
             resizeToAvoidBottomInset: false,
@@ -66,7 +64,7 @@ class CitizenShell extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            child: EcV2BottomNav(
+            child: EcBottomNav(
               index: state.citizenTab,
               onChanged: state.setCitizenTab,
               onSos: () => Navigator.of(context).push(

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EmergenC — LGU information console</title>
 <link rel="stylesheet" href="lgu-web.css">
+<link rel="stylesheet" href="deepsearch.css">
+<link rel="stylesheet" href="cinematic-tour.css">
 </head>
 <body>
 
@@ -84,7 +86,7 @@
       <section class="lgu-view is-active" data-panel-view="facilities" data-title="Facilities">
         <div class="page-head">
           <div><div class="eyebrow">Verified care records</div><h1>Facilities</h1><p>42 published · 3 need review · 2 live statuses stale. Edit the record, not a report.</p></div>
-          <div class="head-actions"><button class="btn btn-outline" data-toast="Directory exported (sample)."><span class="material-icons">download</span>Export</button><button class="btn btn-primary" data-panel="new-facility"><span class="material-icons">add_location_alt</span>Add facility</button></div>
+          <div class="head-actions"><button class="btn btn-outline" data-ds-open><span class="material-icons">travel_explore</span>DeepSearch</button><button class="btn btn-outline" data-toast="Directory exported (sample)."><span class="material-icons">download</span>Export</button><button class="btn btn-primary" data-panel="new-facility"><span class="material-icons">add_location_alt</span>Add facility</button></div>
         </div>
 
         <div class="grid-12">
@@ -164,6 +166,135 @@
           </div>
         </div>
       </section>
+
+      <!-- DEEPSEARCH -->
+      <div class="ds-modal" data-ds-modal hidden>
+        <div class="ds-modal-backdrop" data-ds-close></div>
+        <div class="ds-modal-panel" role="dialog" aria-modal="true" aria-label="DeepSearch — facilities and assistance">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Discovery workspace · Rule 41-B</div>
+            <h1>DeepSearch</h1>
+            <p>Search facilities and assistance together. Candidates enter a draft queue — never the public app — until an officer verifies them.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline" data-toast="Discovery report exported (sample)."><span class="material-icons">download</span>Export</button>
+            <span class="pill pill-green">24 sources online</span>
+            <button class="icon-btn ds-close" data-ds-close aria-label="Close DeepSearch"><span class="material-icons">close</span></button>
+          </div>
+        </div>
+
+        <div class="grid-12">
+          <div class="col-8">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Discovery query</h2><p>Cabadbaran LGU + 2 km buffer · evidence attached</p></div>
+                <span class="ds-status" data-ds-status><i></i> Ready to crawl</span>
+              </div>
+              <div class="panel-body">
+                <div class="ds-query-row">
+                  <div class="search"><span class="material-icons">search</span><input data-ds-query type="search" placeholder="Facility, service, or barangay" aria-label="DeepSearch query"></div>
+                  <button class="select-pill" type="button">DOH · PhilHealth · OSM</button>
+                  <button class="btn btn-primary" data-ds-run><span class="material-icons">travel_explore</span>Run DeepSearch</button>
+                </div>
+                <div class="ds-progress" data-ds-progress><span></span></div>
+
+                <div class="ds-empty" data-ds-empty>
+                  <span class="material-icons">radar</span>
+                  <strong>Search facilities and assistance</strong>
+                  <span>Run a query across the DOH NHFR, PhilHealth provider registry, OpenStreetMap, and the LGU assistance desk. Everything stays a draft.</span>
+                </div>
+
+                <div class="ds-results" data-ds-results>
+                  <table class="table">
+                    <thead><tr><th>Candidate</th><th>Source</th><th>Match</th><th>Review</th><th></th></tr></thead>
+                    <tbody>
+                      <tr hidden data-ds-kind="facility">
+                        <td><div class="record-id">Cabadbaran Medical Center</div><div class="record-sub">Facility · Private · Poblacion 4 · dialysis</div></td>
+                        <td>DOH NHFR v2</td>
+                        <td><span class="pill pill-green ds-conf">94%</span></td>
+                        <td><span class="pill pill-amber" data-ds-review>Hours conflict</span></td>
+                        <td><button class="btn btn-ghost btn-sm ds-import" data-ds-import>Import draft</button></td>
+                      </tr>
+                      <tr hidden data-ds-kind="facility">
+                        <td><div class="record-id">Barangay 9 Birthing Home</div><div class="record-sub">Facility · LGU · Poblacion 9 · maternal</div></td>
+                        <td>LGU FB dispatch</td>
+                        <td><span class="pill pill-green ds-conf">88%</span></td>
+                        <td><span class="pill pill-amber" data-ds-review>Missing gate</span></td>
+                        <td><button class="btn btn-ghost btn-sm ds-import" data-ds-import>Import draft</button></td>
+                      </tr>
+                      <tr hidden data-ds-kind="assistance">
+                        <td><div class="record-id">Medical assistance (CSWDO)</div><div class="record-sub">Assistance · hospital and medicine costs</div></td>
+                        <td>CSWDO registry</td>
+                        <td><span class="pill pill-green ds-conf">100%</span></td>
+                        <td><span class="pill pill-green" data-ds-review>Published</span></td>
+                        <td><button class="btn btn-ghost btn-sm ds-import" data-ds-open-programme>Open</button></td>
+                      </tr>
+                      <tr hidden data-ds-kind="assistance">
+                        <td><div class="record-id">PhilHealth enrolment</div><div class="record-sub">Assistance · coverage and contributions</div></td>
+                        <td>PhilHealth</td>
+                        <td><span class="pill pill-green ds-conf">100%</span></td>
+                        <td><span class="pill pill-green" data-ds-review>Published</span></td>
+                        <td><button class="btn btn-ghost btn-sm ds-import" data-ds-open-programme>Open</button></td>
+                      </tr>
+                      <tr hidden data-ds-kind="facility">
+                        <td><div class="record-id">Rosario Health Station</div><div class="record-sub">Facility · Public · Rosario · primary care</div></td>
+                        <td>OpenStreetMap</td>
+                        <td><span class="pill pill-neutral ds-conf">76%</span></td>
+                        <td><span class="pill pill-neutral" data-ds-review>Needs review</span></td>
+                        <td><button class="btn btn-ghost btn-sm ds-import" data-ds-import>Import draft</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel ds-panel-gap">
+              <div class="panel-head"><div><h2>Live crawl log</h2><p>Worker-crawl-sea-09 · bounded request</p></div><span class="pill pill-neutral">Sample</span></div>
+              <div class="panel-body">
+                <div class="ds-log" data-ds-log>
+                  <p><span class="ds-log-time">--:--</span> Worker standing by · 24 sources indexed</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Source integrity</h2><p>Provenance is mandatory</p></div></div>
+              <div class="panel-body">
+                <div class="ds-source-grid">
+                  <div class="ds-source"><strong><i></i>DOH NHFR v2</strong><span>Official registry</span></div>
+                  <div class="ds-source"><strong><i></i>PhilHealth</strong><span>Provider DB</span></div>
+                  <div class="ds-source"><strong><i></i>OpenStreetMap</strong><span>Geospatial layer</span></div>
+                  <div class="ds-source"><strong><i></i>Google Places</strong><span>Address hints</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel ds-panel-gap">
+              <div class="panel-head"><div><h2>Candidate summary</h2><p>Waiting for an officer</p></div></div>
+              <div class="panel-body">
+                <div class="detail-grid">
+                  <div><div class="detail-label">Candidates</div><div class="detail-value">6 ready</div></div>
+                  <div><div class="detail-label">Conflicts</div><div class="detail-value">2 blocked</div></div>
+                  <div><div class="detail-label">Drafts</div><div class="detail-value">11 pending</div></div>
+                  <div><div class="detail-label">Auto-publish</div><div class="detail-value">Never</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel ds-panel-gap">
+              <div class="panel-head"><div><h2>Rule 41-B</h2><p>Discovery, not publication</p></div></div>
+              <div class="panel-body">
+                <div class="ds-rule"><strong>Candidates are immutable drafts</strong><span>Every candidate keeps its source URL, crawl date, and confidence score. An officer must verify the record before publishing.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
 
       <!-- NEW FACILITY -->
       <section class="lgu-view" data-panel-view="new-facility" data-title="Plot a new facility">
@@ -419,7 +550,7 @@
       <section class="lgu-view" data-panel-view="assistance" data-title="Assistance">
         <div class="page-head">
           <div><div class="eyebrow">Programme catalogue</div><h1>Assistance</h1><p>Visible to every phone-verified citizen. No ID verification gate.</p></div>
-          <div class="head-actions"><button class="btn btn-primary" data-toast="New programme draft started."><span class="material-icons">add</span>Add programme</button></div>
+          <div class="head-actions"><button class="btn btn-outline" data-ds-open><span class="material-icons">travel_explore</span>DeepSearch</button><button class="btn btn-primary" data-toast="New programme draft started."><span class="material-icons">add</span>Add programme</button></div>
         </div>
 
         <div class="grid-12">
@@ -585,5 +716,7 @@
 
 <div class="toast" data-toast-el role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script src="deepsearch.js"></script>
+<script src="cinematic-tour.js" defer></script>
 </body>
 </html>

@@ -14,7 +14,8 @@ import 'profile/profile_models.dart';
 import 'profile/profile_panels.dart';
 import 'profile/profile_sheets.dart';
 import 'profile/profile_widgets.dart';
-import 'welfare_screen.dart';
+import 'assistance/assistance_screen.dart';
+import 'saved_screen.dart';
 
 class CitizenProfileScreen extends StatefulWidget {
   const CitizenProfileScreen({super.key});
@@ -129,14 +130,14 @@ class _CitizenProfileScreenState extends State<CitizenProfileScreen> {
         ),
         const SizedBox(height: 18),
         ProfileSectionTitle(
-          eyebrow: 'Offline readiness',
+          eyebrow: 'Saved & offline',
           title: 'Ready when the signal is not',
           subtitle: 'Keep your city, guides and contacts on this phone.',
         ),
         _OfflineReadinessCard(
           state: state,
           onSave: () => _saveOfflinePack(context, state),
-          onOpenSaved: () => state.setCitizenTab(2),
+          onOpenSaved: () => _push(context, const CitizenSavedScreen()),
         ),
         const SizedBox(height: 18),
         ProfileSectionTitle(
@@ -183,8 +184,8 @@ class _CitizenProfileScreenState extends State<CitizenProfileScreen> {
         const SizedBox(height: 18),
         ProfileQuickActions(
           onDirectory: () => _push(context, const DirectoryScreen()),
-          onSaved: () => state.setCitizenTab(2),
-          onWelfare: () => _push(context, const WelfareScreen()),
+          onSaved: () => _push(context, const CitizenSavedScreen()),
+          onWelfare: () => _push(context, const CitizenAssistanceScreen()),
           onAlerts: () => _push(context, const CitizenAlertsScreen()),
         ),
         const SizedBox(height: 18),
@@ -411,7 +412,9 @@ class _CitizenProfileScreenState extends State<CitizenProfileScreen> {
                           children: [
                             Text(
                               'Organ donor',
-                              style: EcTheme.smallStrong.copyWith(fontSize: 10.5),
+                              style: EcTheme.smallStrong.copyWith(
+                                fontSize: 10.5,
+                              ),
                             ),
                             Text(
                               'Shown on the medical ID card.',
@@ -1420,7 +1423,9 @@ class _BenefitsCard extends StatelessWidget {
           const SizedBox(height: 8),
           EcPressable(
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const WelfareScreen()),
+              MaterialPageRoute<void>(
+                builder: (_) => const CitizenAssistanceScreen(),
+              ),
             ),
             child: Row(
               children: [
@@ -1584,7 +1589,7 @@ class _OfflineReadinessCard extends StatelessWidget {
               EcPressable(
                 onTap: onOpenSaved,
                 child: Text(
-                  'Open saved',
+                  'Open saved items',
                   style: EcTheme.tiny.copyWith(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,

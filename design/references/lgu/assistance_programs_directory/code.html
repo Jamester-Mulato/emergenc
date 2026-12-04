@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface":"#e9fef2","on-secondary":"#ffffff","on-tertiary-fixed":"#141f00","primary-fixed":"#9ff5ba","primary-fixed-dim":"#84d8a0","primary":"#00512c","secondary-container":"#7ffba3","on-secondary-fixed":"#00210c","on-secondary-container":"#00743a","error":"#ba1a1a","on-tertiary":"#ffffff","on-error-container":"#93000a","inverse-primary":"#84d8a0","on-primary":"#ffffff","surface-dim":"#cadfd3","surface-container-highest":"#d3e7db","on-background":"#0d1f17","on-primary-container":"#93e9af","surface-container":"#def3e6","secondary":"#006d36","tertiary":"#374c00","surface-tint":"#0d6c3e","on-surface-variant":"#3f4941","inverse-on-surface":"#e1f6e9","surface-bright":"#e9fef2","surface-container-low":"#e4f9ec","primary-container":"#0a6b3d","on-error":"#ffffff","secondary-fixed":"#7ffba3","on-primary-fixed-variant":"#00522d","surface-container-high":"#d8ede1","tertiary-fixed-dim":"#abd550","on-tertiary-container":"#bbe55f","tertiary-container":"#4a6600","secondary-fixed-dim":"#62de8a","outline-variant":"#bec9be","inverse-surface":"#22342c","on-surface":"#0d1f17","on-tertiary-fixed-variant":"#384e00","tertiary-fixed":"#c7f16a","error-container":"#ffdad6","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#005227","on-primary-fixed":"#00210f","background":"#e9fef2","surface-variant":"#d3e7db","outline":"#6f7a70"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-sm":"0.5rem","margin-md":"1.5rem","space-lg":"1.25rem","space-xl":"2rem","margin-lg":"2rem","space-md":"0.875rem","space-xs":"0.25rem","gutter-lg":"1.5rem","gutter":"1.25rem","margin":"1rem"},fontFamily:{"display-lg-mobile":["Plus Jakarta Sans"],"label-sm":["Inter"],"body-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-md":["Inter"],"data-mono":["Inter"],"label-lg":["Inter"],"body-lg":["Inter"],"label-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"]},fontSize:{"display-lg-mobile":["28px",{lineHeight:"36px",letterSpacing:"-0.025em",fontWeight:"800"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["16px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"700"}],"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"700"}],"headline-lg-mobile":["22px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"700"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"-0.005em",fontWeight:"400"}],"data-mono":["13px",{lineHeight:"18px",letterSpacing:"-0.01em",fontWeight:"500"}],"label-lg":["13px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.02em",fontWeight:"700"}],"display-lg":["36px",{lineHeight:"44px",letterSpacing:"-0.03em",fontWeight:"800"}]}}}}</script></head><body class="bg-[#F4F8F4] text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-[260px] bg-[#EAF4EC] border-r border-[#E1E9E3] z-50 flex flex-col justify-between py-6 px-4"><div class="flex flex-col gap-5"><div class="px-2 flex flex-col gap-2.5"><div class="flex items-center gap-3"><img alt="EmergenC LGU Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAomajoSmC7BYRCL2nqt9E1aCFuvPzypZVHkltG9MWul9A0-_wcF8-rxpLcZaFkCLltufxMf-61uiq7GzYTNYemVZgc-6g7AVr9q3OQ1vSfbB3sAkrzJfarrM3ynabPmLnviwLwaIsW5x84y7f0I5mWJg6aFlwv8SA3TqMcGYP7QJEYyg-3oyZwOXqijA88RBUL2uWnX-J5Jn-JSlzLfKYLDsGXUBmBV0rq7YXdWA"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">EmergenC</span><span class="font-label-sm text-label-sm text-on-surface-variant tracking-normal uppercase">LGU Web Console</span></div></div><div class="px-2.5 py-1.5 rounded-xl bg-surface-container-lowest/80 border border-[#E1E9E3] flex flex-col"><span class="font-label-sm text-[11px] font-bold text-on-surface truncate">Meycauayan CHO</span><span class="font-label-sm text-[10px] text-on-surface-variant truncate">Region III · Central Luzon</span></div><div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/60 w-fit"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-[10px] text-secondary font-medium tracking-tight">Supabase 14ms latency</span></div></div><nav class="flex flex-col gap-1.5 mt-2" data-active-classes="bg-primary-container text-on-primary font-bold rounded-xl shadow-sm"><a class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="facilities" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">local_hospital</span><span class="font-label-lg text-label-lg">Facilities</span></div><div class="flex items-center gap-1"><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-surface-container-highest text-secondary font-semibold">42</span><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706] font-semibold">3</span></div></a><a aria-current="page" class="flex items-center justify-between px-3.5 py-2.5 transition-all bg-primary-container text-on-primary font-bold rounded-xl shadow-sm" data-path="assistance" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">volunteer_activism</span><span class="font-label-lg text-label-lg">Assistance</span></div><div class="flex items-center gap-1"><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-surface-container-highest text-secondary font-semibold">18</span><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706] font-semibold">1</span></div></a><a class="flex flex-col px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-lg text-label-lg">Settings</span></div><span class="font-label-sm text-[10px] text-on-surface-variant/80 pl-7">Publication rules &amp; TTLs</span></a></nav><div class="px-3.5 py-3 rounded-2xl bg-surface-container-lowest border border-[#E1E9E3] shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)]"><div class="flex items-center gap-1.5 mb-1"><span class="material-symbols-outlined text-primary text-[15px]">verified</span><span class="font-label-sm text-[11px] font-bold text-primary">Citizen Source of Truth</span></div><p class="font-body-sm text-[11px] leading-[15px] text-[#08170F]/80">Direct publish to public app. No dispatch or clinical records stored.</p></div></div><div class="pt-3 border-t border-[#E1E9E3] flex flex-col gap-2.5"><div class="flex items-center gap-2.5 px-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChmuQagqJqdYsKcUJBR0KBZjn5WqfSVXKsuuUesIk8cTsqcoJD44qMmU-813cpqrQtWw5455iDK5pK6aow-yq3OVQk10nnyjnM9BqQHieL34IL_-nXdDdn_MdUGVgNwBxSDVFdFxbcmbm3YB7JYWe4XzisMRJd2RHVI6K1WTriyV4cSyDSQOVvlQqOsEBhXClOR8ep3yooPE25LbkQToMU4IUbpD1e_m7oKvAfig"/><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Maria A. Reyes, MD</span><span class="font-label-sm text-[11px] text-on-surface-variant truncate">City Health Officer</span></div></div><div class="flex items-center justify-between px-2 pt-1"><span class="inline-flex items-center gap-1 font-label-sm text-[10px] text-secondary font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-[#16A356]"></span>Active Session</span><a class="font-label-sm text-[11px] text-on-surface-variant hover:text-error transition-colors flex items-center gap-0.5" data-path="login" href="#"><span class="material-symbols-outlined text-[14px]">logout</span>Sign Out</a></div></div></aside><div class="pl-[260px] min-h-screen"><header class="fixed top-0 left-[260px] right-0 h-16 bg-[#F4F8F4]/90 backdrop-blur-md border-b border-[#E1E9E3] z-40 px-8 flex items-center justify-between"><div class="flex items-center gap-3"><img alt="EmergenC LGU Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAomajoSmC7BYRCL2nqt9E1aCFuvPzypZVHkltG9MWul9A0-_wcF8-rxpLcZaFkCLltufxMf-61uiq7GzYTNYemVZgc-6g7AVr9q3OQ1vSfbB3sAkrzJfarrM3ynabPmLnviwLwaIsW5x84y7f0I5mWJg6aFlwv8SA3TqMcGYP7QJEYyg-3oyZwOXqijA88RBUL2uWnX-J5Jn-JSlzLfKYLDsGXUBmBV0rq7YXdWA"/><span class="font-headline-sm text-headline-sm text-on-surface font-bold">Verification &amp; Publishing Workspace</span></div><div class="flex items-center gap-4"><nav class="hidden md:flex items-center gap-6" data-active-classes="text-primary font-bold"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="facilities" href="#">Facilities Registry</a><a aria-current="page" class="transition-colors text-primary font-bold" data-path="assistance" href="#">Aid Programs</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="settings" href="#">Registry Governance</a></nav><div class="h-4 w-px bg-outline-variant/40 hidden md:block"></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChmuQagqJqdYsKcUJBR0KBZjn5WqfSVXKsuuUesIk8cTsqcoJD44qMmU-813cpqrQtWw5455iDK5pK6aow-yq3OVQk10nnyjnM9BqQHieL34IL_-nXdDdn_MdUGVgNwBxSDVFdFxbcmbm3YB7JYWe4XzisMRJd2RHVI6K1WTriyV4cSyDSQOVvlQqOsEBhXClOR8ep3yooPE25LbkQToMU4IUbpD1e_m7oKvAfig"/></div></header><main class="relative pt-16 bg-[#F4F8F4] min-h-screen p-8"><div class="flex flex-col w-full">
+<!-- TOP CONTEXTUAL BANNER / HEADER BAR -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+<div class="flex flex-col">
+<div class="flex items-center gap-2 mb-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          Direct-to-Citizen Feed Active
+        </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">·</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">LGU Portal v3.4</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Assistance Workspace</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-0.5">
+        City Social Welfare &amp; Health Financial Assistance Registry · Published directly to Citizen Assistance tab
+      </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-3">
+<button class="h-11 px-4 rounded-xl bg-surface-container-lowest text-primary border border-outline-variant/60 hover:bg-surface-container-high transition-all shadow-sm flex items-center gap-2 font-label-lg text-label-lg group" id="deepsearch-btn">
+<span class="material-symbols-outlined text-[19px] text-primary group-hover:rotate-45 transition-transform">travel_explore</span>
+<span>DeepSearch Assistance</span>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[10px] font-bold">1 Alert</span>
+</button>
+<button class="h-11 px-5 rounded-xl bg-primary-container text-on-primary hover:bg-primary transition-all shadow-md hover:shadow-lg flex items-center gap-2 font-label-lg text-label-lg active:scale-[0.98]" id="open-add-modal">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>+ Add Assistance Program</span>
+</button>
+</div>
+</div>
+<!-- OPERATIONAL METRICS CARDS (4 CARDS) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Card 1: Total Programs -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)] flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Total Programs</span>
+<span class="font-display-lg text-display-lg text-on-surface font-extrabold mt-1 tracking-tight">18</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">format_list_bulleted</span>
+</div>
+</div>
+<div class="pt-3 mt-2 border-t border-surface-container flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+          14 Municipal
+        </span>
+<span class="font-label-sm text-label-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+          4 National Agencies
+        </span>
+</div>
+</div>
+<!-- Card 2: Published to Citizen App -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)] flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Published to Citizen App</span>
+<span class="font-display-lg text-display-lg text-secondary font-extrabold mt-1 tracking-tight">16</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-container/50 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">sensors</span>
+</div>
+</div>
+<div class="pt-3 mt-2 border-t border-surface-container flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">smartphone</span>
+          Actively visible to residents
+        </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">88.8% Live</span>
+</div>
+</div>
+<!-- Card 3: Expiring / Budget Window -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)] flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Expiring / Budget Window</span>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-lg text-display-lg text-[#D97706] font-extrabold tracking-tight">2</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Programs</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-[#FEF3C7] flex items-center justify-center text-[#D97706]">
+<span class="material-symbols-outlined text-[22px]">schedule</span>
+</div>
+</div>
+<div class="pt-3 mt-2 border-t border-surface-container flex items-center">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] font-label-sm text-[11px] font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#D97706] animate-pulse"></span>
+          Application cycle closes &lt;14 days
+        </span>
+</div>
+</div>
+<!-- Card 4: Verification Freshness -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)] flex flex-col justify-between group hover:shadow-md transition-shadow">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Verification Freshness</span>
+<span class="font-display-lg text-display-lg text-primary font-extrabold mt-1 tracking-tight">100%</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+</div>
+<div class="pt-3 mt-2 border-t border-surface-container flex items-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">
+          Verified: 2024 Ordinance &amp; DSWD Memo
+        </span>
+</div>
+</div>
+</div>
+<!-- ASSISTANCE DEEPSEARCH BANNER -->
+<div class="relative overflow-hidden bg-gradient-to-r from-surface-container-high via-surface-container to-surface-container-high rounded-2xl p-4 sm:p-5 mb-6 shadow-sm border border-outline-variant/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start sm:items-center gap-3.5 z-10">
+<div class="w-10 h-10 shrink-0 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[22px]">smart_toy</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-primary text-on-primary">Automated Intelligence</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Detected 48m ago via Provincial Gazette</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-0.5">
+          LGU Assistance Crawler detected updated DSWD AICS hospital guarantee letter guidelines for Bulacan Provincial Hospital. Review candidate update.
+        </p>
+</div>
+</div>
+<div class="flex items-center gap-2.5 shrink-0 z-10 self-end md:self-center">
+<button class="px-4 py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors shadow-sm">
+        Dismiss
+      </button>
+<button class="px-4 py-2 rounded-xl bg-primary-container text-on-primary hover:bg-primary transition-all font-label-md text-label-md flex items-center gap-1.5 shadow-sm hover:shadow" id="crawler-review-btn">
+<span>Review in Assistance DeepSearch</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+<!-- Ambient SVG backdrop graphic -->
+<svg class="absolute -right-6 -bottom-10 opacity-15 text-primary pointer-events-none" fill="none" height="140" viewbox="0 0 200 120" width="220">
+<circle cx="100" cy="100" r="80" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5"></circle>
+<circle cx="100" cy="100" r="50" stroke="currentColor" stroke-width="1.5"></circle>
+<path d="M40 80 L160 80 M100 20 L100 140" stroke="currentColor" stroke-width="1.5"></path>
+</svg>
+</div>
+<!-- SEARCH & FILTER INTERACTION BAR -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 mb-6 shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)] flex flex-col gap-3">
+<div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+<!-- Search Input -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined text-outline absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-xl bg-surface-container-low/70 focus:bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md transition-all outline-none focus:ring-2 focus:ring-primary/20 border border-transparent focus:border-primary-container" id="search-input" placeholder="Search by program name, agency, eligibility, or benefit type..." type="text"/>
+<button class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface text-[18px] material-symbols-outlined" id="clear-search">
+          close
+        </button>
+</div>
+<!-- Quick Toggles -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+<div class="flex items-center bg-surface-container-low rounded-xl p-1 shrink-0">
+<button class="state-tab px-3 py-1.5 rounded-lg text-on-primary bg-primary-container font-label-md text-label-md transition-all shadow-sm" data-state-filter="all">All (18)</button>
+<button class="state-tab px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-state-filter="published">Published (16)</button>
+<button class="state-tab px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-state-filter="review">Needs Review (1)</button>
+<button class="state-tab px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-state-filter="expiring">Expiring (2)</button>
+</div>
+<button class="h-10 px-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors flex items-center gap-1.5 shrink-0" id="export-csv">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Registry CSV</span>
+</button>
+</div>
+</div>
+<!-- Secondary Filter Pills Row -->
+<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-surface-container">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider font-semibold mr-1">Filter by:</span>
+<!-- Category Dropdown -->
+<div class="relative inline-block">
+<select class="appearance-none h-8 pl-3 pr-8 rounded-lg bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium border-none cursor-pointer focus:ring-1 focus:ring-primary" id="category-filter">
+<option value="all">Category: All</option>
+<option value="subsidy">Medical Bill Subsidy</option>
+<option value="dialysis">Dialysis Support</option>
+<option value="chemo">Chemotherapy Fund</option>
+<option value="medicine">Maintenance Medicine</option>
+<option value="emergency">Emergency Cash / Transfer</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">arrow_drop_down</span>
+</div>
+<!-- Agency Dropdown -->
+<div class="relative inline-block">
+<select class="appearance-none h-8 pl-3 pr-8 rounded-lg bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium border-none cursor-pointer focus:ring-1 focus:ring-primary" id="agency-filter">
+<option value="all">Agency: All</option>
+<option value="CSWDO">CSWDO Meycauayan</option>
+<option value="CHO">City Health Office</option>
+<option value="Malasakit">Malasakit Center / DOH</option>
+<option value="CDRRMO">CDRRMO Rescue</option>
+<option value="DSWD">DSWD National</option>
+<option value="PhilHealth">PhilHealth</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">arrow_drop_down</span>
+</div>
+<!-- Active Filters Counters -->
+<div class="ml-auto text-on-surface-variant font-label-sm text-label-sm flex items-center gap-2">
+<span>Showing <strong class="text-on-surface font-bold" id="visible-count">6</strong> of 18 programs</span>
+</div>
+</div>
+</div>
+<!-- OPERATIONAL PROGRAMS TABLE / WORKBENCH -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)] overflow-hidden mb-6">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[1020px]">
+<thead>
+<tr class="bg-surface-container-low/60 text-on-surface-variant font-label-sm text-[11px] uppercase tracking-wider">
+<th class="py-3.5 px-4 font-bold">Program Name &amp; Coverage</th>
+<th class="py-3.5 px-4 font-bold">Agency</th>
+<th class="py-3.5 px-4 font-bold">Max Benefit / Subsidy</th>
+<th class="py-3.5 px-4 font-bold">Eligibility &amp; Requirements</th>
+<th class="py-3.5 px-4 font-bold">Application Deadline</th>
+<th class="py-3.5 px-4 font-bold">Publication State</th>
+<th class="py-3.5 px-4 font-bold">Last Verified Date</th>
+<th class="py-3.5 px-4 font-bold text-right pr-6">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container" id="programs-table-body">
+<!-- ROW 1: Meycauayan City Medical Assistance Program (CMAP) -->
+<tr class="program-row hover:bg-surface-container-low/40 transition-colors group" data-agency="CSWDO" data-category="subsidy" data-state="published">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-2.5">
+<span class="w-1.5 h-12 rounded-full bg-secondary shrink-0 mt-0.5"></span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                    Meycauayan City Medical Assistance Program (CMAP)
+                  </span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">
+                    Coverage: Inpatient Hospital Bills, Prescribed Surgical Implants
+                  </span>
+<div class="flex items-center gap-1.5 mt-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-[10px] text-primary font-bold">Ordinance No. 2023-018</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-data-mono text-[10px]">LGU-CMAP-01</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">CSWDO / Office of the Mayor</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">City Hall Annex, Meycauayan</span>
+<span class="font-label-sm text-[10px] text-secondary font-medium mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">call</span> (044) 935-1234
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-[#0A6B3D]">Up to ₱25,000</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">per hospitalization discharge</span>
+<span class="font-label-sm text-[10px] text-outline mt-1">Direct guarantee letter</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top max-w-[240px]">
+<div class="flex flex-col gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">Indigent residents with Certificate of Indigency, Clinical Summary</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Brgy Indigency</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">SOA / Bill</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Valid ID</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">No fixed deadline</span>
+<span class="font-label-sm text-[11px] text-secondary font-medium">Ongoing LGU Budget FY 2024</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                Published
+              </span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Oct 20, 2024</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">by Officer Reyes</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-right pr-6">
+<div class="flex items-center justify-end gap-1.5">
+<button class="h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center gap-1" onclick="openProgramDrawer('Meycauayan City Medical Assistance Program (CMAP)', 'CSWDO / Office of the Mayor', 'Up to ₱25,000', 'Published')">
+<span>Open Record</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 2: Free Hemodialysis Subsidy Quota -->
+<tr class="program-row hover:bg-surface-container-low/40 transition-colors group" data-agency="CHO" data-category="dialysis" data-state="published">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-2.5">
+<span class="w-1.5 h-12 rounded-full bg-secondary shrink-0 mt-0.5"></span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                    Free Hemodialysis Subsidy Quota
+                  </span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">
+                    Coverage: Dialyzer reuse, Erythropoietin, Routine monthly labs
+                  </span>
+<div class="flex items-center gap-1.5 mt-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-[10px] text-primary font-bold">CHO Special Program</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-data-mono text-[10px]">CHO-DIA-04</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">City Health Office Dialysis Center</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Malhacan Dialysis Satellite</span>
+<span class="font-label-sm text-[10px] text-secondary font-medium mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">medical_services</span> 24 Station Unit
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-[#0A6B3D]">100% Free Treatment</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Up to 12 sessions/month</span>
+<span class="font-label-sm text-[10px] text-outline mt-1">Zero co-pay model</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top max-w-[240px]">
+<div class="flex flex-col gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">PhilHealth indigent members residing in Meycauayan for &gt;1 yr</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">MDR PhilHealth</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Nephro Prescription</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Ongoing Allocation</span>
+<span class="font-label-sm text-[11px] text-secondary font-medium">Monthly Slot Refill</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                Published
+              </span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Oct 22, 2024</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">by Nurse Supervisor Galvez</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-right pr-6">
+<div class="flex items-center justify-end gap-1.5">
+<button class="h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center gap-1" onclick="openProgramDrawer('Free Hemodialysis Subsidy Quota', 'City Health Office Dialysis Center', '100% Free Treatment', 'Published')">
+<span>Open Record</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 3: Malasakit Center Emergency Hospital Guarantee -->
+<tr class="program-row hover:bg-surface-container-low/40 transition-colors group" data-agency="Malasakit" data-category="subsidy" data-state="published">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-2.5">
+<span class="w-1.5 h-12 rounded-full bg-secondary shrink-0 mt-0.5"></span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                    Malasakit Center Emergency Hospital Guarantee
+                  </span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">
+                    Coverage: One-Stop Shop Hospital Bill Zero Balance (DOH, PCSO, DSWD)
+                  </span>
+<div class="flex items-center gap-1.5 mt-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-[10px] text-primary font-bold">Republic Act 11463</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-data-mono text-[10px]">NAT-MAL-09</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Malasakit Center Bulacan Medical Center / DOH</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Desk: BMC Malolos / Rogaciano</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant font-medium mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">account_balance</span> National Convergence
+                </span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-[#0A6B3D]">Up to ₱50,000</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">medical bill credit</span>
+<span class="font-label-sm text-[10px] text-outline mt-1">Inter-agency ledger clearance</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top max-w-[240px]">
+<div class="flex flex-col gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">Admitted patients with zero remaining PhilHealth balance</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Hospital Statement</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Social Case Study</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Ongoing</span>
+<span class="font-label-sm text-[11px] text-secondary font-medium">Statutory Mandate</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                Published
+              </span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Oct 18, 2024</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">by Desk Officer Santos</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-right pr-6">
+<div class="flex items-center justify-end gap-1.5">
+<button class="h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center gap-1" onclick="openProgramDrawer('Malasakit Center Emergency Hospital Guarantee', 'Malasakit Center Bulacan Medical Center / DOH', 'Up to ₱50,000', 'Published')">
+<span>Open Record</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 4: Specialty Maintenance Medicine Allocation -->
+<tr class="program-row hover:bg-surface-container-low/40 transition-colors group bg-[#FFFDF5]" data-agency="CHO" data-category="medicine" data-state="review">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-2.5">
+<span class="w-1.5 h-12 rounded-full bg-[#D97706] shrink-0 mt-0.5"></span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors flex items-center gap-2">
+                    Specialty Maintenance Medicine Allocation (Hypertension &amp; Diabetes)
+                    <span class="material-symbols-outlined text-[#D97706] text-[18px]">warning</span>
+</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">
+                    Monthly prescription allotment (Losartan, Metformin, Amlodipine)
+                  </span>
+<div class="flex items-center gap-1.5 mt-1.5">
+<span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] font-label-sm text-[10px] text-[#B45309] font-bold">Review Cycle Pending</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-data-mono text-[10px]">CHO-MED-22</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">City Health Office &amp; Barangay Health Stations</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Distributed across 26 Barangays</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-on-surface">Full Monthly Supply</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Prescription value ~₱1,800/mo</span>
+<span class="font-label-sm text-[10px] text-outline mt-1">Dispensed at BHS</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top max-w-[240px]">
+<div class="flex flex-col gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">Registered Senior Citizens &amp; PWDs with NCD Booklet</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Senior / PWD ID</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">NCD Booklet</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] font-label-sm text-[11px] font-bold w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>
+                  Needs Review
+                </span>
+<span class="font-label-sm text-[10px] text-on-surface-variant mt-1">Restock schedule update pending</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                Published
+              </span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-[#D97706] font-semibold">Verified 35d ago</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Overdue 30d threshold</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-right pr-6">
+<div class="flex items-center justify-end gap-1.5">
+<button class="h-8 px-3 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] font-label-md text-label-md transition-colors flex items-center gap-1 font-bold" onclick="openProgramDrawer('Specialty Maintenance Medicine Allocation (Hypertension &amp; Diabetes)', 'City Health Office &amp; Barangay Health Stations', 'Full Monthly Supply', 'Needs Review')">
+<span>Review &amp; Update</span>
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 5: Barangay Emergency Ambulance Transfer Subsidy -->
+<tr class="program-row hover:bg-surface-container-low/40 transition-colors group" data-agency="CDRRMO" data-category="emergency" data-state="published">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-2.5">
+<span class="w-1.5 h-12 rounded-full bg-secondary shrink-0 mt-0.5"></span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                    Barangay Emergency Ambulance Transfer Subsidy
+                  </span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">
+                    Coverage: Level 3 ICU / Trauma inter-facility transfer with EMT team
+                  </span>
+<div class="flex items-center gap-1.5 mt-1.5">
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-[10px] text-primary font-bold">Meycauayan CDRRMO Fleet</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-data-mono text-[10px]">DIS-AMB-01</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">City Disaster Risk Reduction &amp; Management Office</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Central Operations Dispatch 911</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-[#0A6B3D]">100% Free Transfer</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Within Bulacan &amp; Metro Manila tertiary</span>
+<span class="font-label-sm text-[10px] text-outline mt-1">Includes oxygen &amp; paramedic support</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top max-w-[240px]">
+<div class="flex flex-col gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">Emergency triage code Red/Yellow with physician referral endorsement</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Doctor Transfer Form</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Ongoing 24/7</span>
+<span class="font-label-sm text-[11px] text-secondary font-medium">Standard Civic Service</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                Published
+              </span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Oct 12, 2024</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">by Dispatch Head Morales</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-right pr-6">
+<div class="flex items-center justify-end gap-1.5">
+<button class="h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center gap-1" onclick="openProgramDrawer('Barangay Emergency Ambulance Transfer Subsidy', 'City Disaster Risk Reduction &amp; Management Office', '100% Free Transfer', 'Published')">
+<span>Open Record</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- ROW 6: 2024 LGU Chemotherapy Assistance Round 2 -->
+<tr class="program-row hover:bg-surface-container-low/40 transition-colors group bg-[#FFFDF5]" data-agency="CSWDO" data-category="chemo" data-state="expiring">
+<td class="py-4 px-4 align-top">
+<div class="flex items-start gap-2.5">
+<span class="w-1.5 h-12 rounded-full bg-[#D97706] shrink-0 mt-0.5"></span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">
+                    2024 LGU Chemotherapy Assistance Round 2
+                  </span>
+<span class="font-label-sm text-[11px] text-on-surface-variant mt-0.5">
+                    Coverage: Infusion protocols, anti-emetic medications, lab surveillance
+                  </span>
+<div class="flex items-center gap-1.5 mt-1.5">
+<span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] font-label-sm text-[10px] text-[#B45309] font-bold">Tranche Expiring Soon</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-data-mono text-[10px]">CSWDO-ONCO-R2</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">CSWDO Special Health Fund</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Social Assistance Window 4</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold text-[#0A6B3D]">Up to ₱40,000</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">treatment assistance grant</span>
+<span class="font-label-sm text-[10px] text-outline mt-1">Direct hospital vendor billing</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top max-w-[240px]">
+<div class="flex flex-col gap-1">
+<span class="font-body-sm text-body-sm text-on-surface">Stage 2-4 oncology patients certified by Oncologist with Meycauayan COMELEC record</span>
+<div class="flex flex-wrap gap-1 mt-1">
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Biopsy / Histopath</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">Treatment Protocol</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] font-label-sm text-[11px] font-bold w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-[#D97706] animate-pulse"></span>
+                  November 15, 2024
+                </span>
+<span class="font-label-sm text-[11px] text-[#B45309] font-semibold mt-1">Expires in 21 days</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] font-label-sm text-label-sm font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#D97706]"></span>
+                Published (Closing)
+              </span>
+</td>
+<td class="py-4 px-4 align-top">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Oct 01, 2024</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">by City Social Worker D. Tan</span>
+</div>
+</td>
+<td class="py-4 px-4 align-top text-right pr-6">
+<div class="flex items-center justify-end gap-1.5">
+<button class="h-8 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors flex items-center gap-1" onclick="openProgramDrawer('2024 LGU Chemotherapy Assistance Round 2', 'CSWDO Special Health Fund', 'Up to ₱40,000', 'Published')">
+<span>Open Record</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="py-3 px-6 bg-surface-container-low/40 border-t border-surface-container flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span>Rows per page: <strong>10</strong></span>
+<span>·</span>
+<span>Displaying primary verified tier</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="px-3 py-1 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">1</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+<span class="font-label-sm text-label-sm">2</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- OPERATIONAL RULE CALLOUT (STRICT CLINICAL GOVERNANCE) -->
+<div class="bg-surface-container-low/70 border-l-4 border-primary rounded-2xl p-4 sm:p-5 mb-8 flex items-start gap-4 shadow-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container-high text-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">policy</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">
+        Operational Verification Protocol &amp; Automatic TTL Sunset
+      </span>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+<strong class="text-on-surface font-semibold">Operational Rule:</strong> Assistance amounts, eligibility criteria, and deadlines must strictly match official executive orders, Sangguniang Panlungsod ordinances, or verified agency guidelines. Unknown amounts remain classified as <code class="px-1.5 py-0.5 rounded bg-surface-container-high font-data-mono text-[12px] text-primary">Case-by-case evaluation</code>—never invent or extrapolate figures. Expired application deadlines automatically withdraw the program from citizen mobile application views within 60 seconds of cycle completion.
+      </p>
+</div>
+</div>
+<!-- CONTEXTUAL PROGRAM INSPECTOR DRAWER (OFF-CANVAS MODAL) -->
+<div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden transition-opacity" id="inspector-drawer">
+<div class="fixed right-0 top-0 h-full w-full max-w-[500px] bg-surface-container-lowest shadow-2xl p-6 overflow-y-auto flex flex-col justify-between transition-transform transform translate-x-full duration-300" id="drawer-panel">
+<div class="flex flex-col gap-5">
+<!-- Drawer Header -->
+<div class="flex items-start justify-between pb-4 border-b border-surface-container">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Assistance Record Inspector</span>
+<h3 class="font-headline-md text-headline-md text-on-surface font-bold mt-1 leading-snug" id="drawer-title">Program Record</h3>
+<span class="font-label-md text-label-md text-on-surface-variant mt-0.5" id="drawer-agency">Agency Details</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" id="close-drawer">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Verification Status Pill -->
+<div class="p-3 rounded-xl bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-primary font-bold" id="drawer-status">Published to Citizen Feed</span>
+</div>
+<span class="font-data-mono text-[11px] text-on-surface-variant">LGU Registry Sync: OK</span>
+</div>
+<!-- Metric Details -->
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Verified Max Grant</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold mt-1" id="drawer-grant">₱25,000</span>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Citizens Assisted (YTD)</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold mt-1">1,429 Beneficiaries</span>
+</div>
+</div>
+<!-- Audit Trail & Source Doc -->
+<div class="flex flex-col gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Source Citation</span>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">description</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">City_Ordinance_2024_08_Aid.pdf</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Signed by City Council · SHA256 verified</span>
+</div>
+</div>
+<button class="text-primary hover:text-on-surface font-label-sm text-label-sm font-bold flex items-center gap-0.5">
+<span>View</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</button>
+</div>
+</div>
+<!-- Publishing Switch Group -->
+<div class="flex flex-col gap-3 pt-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Publication Controls</span>
+<label class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high/60 transition-colors">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Citizen App Visibility</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Instant push to Meycauayan emergency app</span>
+</div>
+<input checked="" class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container-high/60 transition-colors">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Emergency SMS Broadcast Alert</span>
+<span class="font-label-sm text-[11px] text-on-surface-variant">Notify registered barangay health leaders</span>
+</div>
+<input class="w-5 h-5 rounded text-primary focus:ring-primary accent-primary" type="checkbox"/>
+</label>
+</div>
+</div>
+<!-- Drawer Bottom Actions -->
+<div class="pt-6 border-t border-surface-container flex flex-col gap-2">
+<button class="w-full h-11 rounded-xl bg-primary-container text-on-primary hover:bg-primary transition-all font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm" id="save-inspector-btn">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Save &amp; Re-Publish to Feed</span>
+</button>
+<button class="w-full h-10 rounded-xl bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-colors font-label-md text-label-md" id="close-drawer-bottom">
+          Cancel &amp; Close Inspector
+        </button>
+</div>
+</div>
+</div>
+<!-- ADD PROGRAM MODAL FORM -->
+<div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-4" id="add-program-modal">
+<div class="bg-surface-container-lowest rounded-2xl w-full max-w-xl p-6 shadow-2xl flex flex-col gap-4 border border-outline-variant/30 max-h-[921px] overflow-y-auto">
+<div class="flex items-start justify-between pb-3 border-b border-surface-container">
+<div>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">New Registry Entry</span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Add Assistance Program</h2>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" id="close-add-modal">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<form class="flex flex-col gap-3.5" id="add-program-form">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Program Name &amp; Title</label>
+<input class="h-10 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Meycauayan Dialysis Emergency Subsidy" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Managing Agency</label>
+<select class="h-10 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary">
+<option>CSWDO Meycauayan</option>
+<option>City Health Office (CHO)</option>
+<option>Malasakit Center</option>
+<option>Office of the Mayor</option>
+<option>DSWD Region III</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Benefit Category</label>
+<select class="h-10 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary">
+<option>Medical Bill Subsidy</option>
+<option>Dialysis Support</option>
+<option>Chemotherapy Fund</option>
+<option>Maintenance Medicine</option>
+<option>Ambulance Transfer Subsidy</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Maximum Benefit / Subsidy</label>
+<input class="h-10 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Up to ₱25,000 or 100% Free" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Application Deadline</label>
+<input class="h-10 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. November 30, 2024 or Ongoing" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Eligibility &amp; Mandatory Documents</label>
+<textarea class="p-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Indigent residents of Meycauayan with Certificate of Indigency, Valid ID, and Clinical Abstract" rows="2"></textarea>
+</div>
+<div class="p-3 rounded-xl bg-[#FFFDF5] border-l-2 border-[#D97706] flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[#D97706] text-[18px]">info</span>
+<span class="font-label-sm text-[11px]">Submitting instantly queues this program for Officer Reyes' digital signature before mobile app broadcast.</span>
+</div>
+<div class="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
+<button class="px-4 py-2 rounded-xl bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" id="cancel-add-modal" type="button">
+            Cancel
+          </button>
+<button class="px-5 py-2.5 rounded-xl bg-primary-container text-on-primary hover:bg-primary font-label-md text-label-md transition-all shadow-sm" type="submit">
+            Save &amp; Queue for Publish
+          </button>
+</div>
+</form>
+</div>
+</div>
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div class="fixed bottom-6 right-6 z-50 hidden transition-all duration-300" id="toast">
+<div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-primary text-on-primary shadow-xl font-label-md text-label-md">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span id="toast-message">Record updated and published to citizen feed.</span>
+</div>
+</div>
+</div>
+<!-- CLIENT INTERACTIONS JAVASCRIPT -->
+<script>
+  (function() {
+    // DOM Elements
+    const searchInput = document.getElementById('search-input');
+    const clearSearch = document.getElementById('clear-search');
+    const categoryFilter = document.getElementById('category-filter');
+    const agencyFilter = document.getElementById('agency-filter');
+    const stateTabs = document.querySelectorAll('.state-tab');
+    const rows = document.querySelectorAll('.program-row');
+    const visibleCount = document.getElementById('visible-count');
+    
+    // Modal & Drawer Elements
+    const drawer = document.getElementById('inspector-drawer');
+    const drawerPanel = document.getElementById('drawer-panel');
+    const closeDrawerBtn = document.getElementById('close-drawer');
+    const closeDrawerBottom = document.getElementById('close-drawer-bottom');
+    const saveInspectorBtn = document.getElementById('save-inspector-btn');
+    const drawerTitle = document.getElementById('drawer-title');
+    const drawerAgency = document.getElementById('drawer-agency');
+    const drawerGrant = document.getElementById('drawer-grant');
+    
+    const addModal = document.getElementById('add-program-modal');
+    const openAddBtn = document.getElementById('open-add-modal');
+    const closeAddBtn = document.getElementById('close-add-modal');
+    const cancelAddBtn = document.getElementById('cancel-add-modal');
+    const addForm = document.getElementById('add-program-form');
+
+    const deepsearchBtn = document.getElementById('deepsearch-btn');
+    const crawlerReviewBtn = document.getElementById('crawler-review-btn');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+
+    let currentTab = 'all';
+
+    // Show Toast Helper
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3500);
+    }
+
+    // Filter Logic
+    function filterTable() {
+      const query = (searchInput.value || '').toLowerCase().trim();
+      const selectedCategory = categoryFilter.value;
+      const selectedAgency = agencyFilter.value;
+      let count = 0;
+
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const matchesQuery = !query || text.includes(query);
+        const matchesCategory = selectedCategory === 'all' || row.getAttribute('data-category') === selectedCategory;
+        const matchesAgency = selectedAgency === 'all' || row.getAttribute('data-agency').includes(selectedAgency);
+        
+        let matchesTab = true;
+        const rowState = row.getAttribute('data-state');
+        if (currentTab === 'published') matchesTab = (rowState === 'published');
+        else if (currentTab === 'review') matchesTab = (rowState === 'review');
+        else if (currentTab === 'expiring') matchesTab = (rowState === 'expiring');
+
+        if (matchesQuery && matchesCategory && matchesAgency && matchesTab) {
+          row.style.display = '';
+          count++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      if (visibleCount) {
+        visibleCount.textContent = count;
+      }
+    }
+
+    // Search input handler
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        if (clearSearch) {
+          clearSearch.classList.toggle('hidden', !e.target.value);
+        }
+        filterTable();
+      });
+    }
+
+    if (clearSearch) {
+      clearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearch.classList.add('hidden');
+        filterTable();
+      });
+    }
+
+    // Dropdown filters
+    if (categoryFilter) categoryFilter.addEventListener('change', filterTable);
+    if (agencyFilter) agencyFilter.addEventListener('change', filterTable);
+
+    // State Filter Tab Switchers
+    stateTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        stateTabs.forEach(t => {
+          t.className = 'state-tab px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all';
+        });
+        tab.className = 'state-tab px-3 py-1.5 rounded-lg text-on-primary bg-primary-container font-label-md text-label-md transition-all shadow-sm';
+        currentTab = tab.getAttribute('data-state-filter');
+        filterTable();
+      });
+    });
+
+    // Inspector Drawer Controls
+    window.openProgramDrawer = function(title, agency, grant, status) {
+      if (drawerTitle) drawerTitle.textContent = title;
+      if (drawerAgency) drawerAgency.textContent = agency;
+      if (drawerGrant) drawerGrant.textContent = grant;
+      
+      drawer.classList.remove('hidden');
+      setTimeout(() => {
+        drawerPanel.classList.remove('translate-x-full');
+      }, 10);
+    };
+
+    function closeInspector() {
+      drawerPanel.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawer.classList.add('hidden');
+      }, 250);
+    }
+
+    if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeInspector);
+    if (closeDrawerBottom) closeDrawerBottom.addEventListener('click', closeInspector);
+    if (drawer) {
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) closeInspector();
+      });
+    }
+
+    if (saveInspectorBtn) {
+      saveInspectorBtn.addEventListener('click', () => {
+        closeInspector();
+        showToast('Assistance criteria re-verified & synced to Citizen App.');
+      });
+    }
+
+    // Add Modal Controls
+    function openAddModalHandler() {
+      addModal.classList.remove('hidden');
+    }
+
+    function closeAddModalHandler() {
+      addModal.classList.add('hidden');
+    }
+
+    if (openAddBtn) openAddBtn.addEventListener('click', openAddModalHandler);
+    if (closeAddBtn) closeAddBtn.addEventListener('click', closeAddModalHandler);
+    if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeAddModalHandler);
+    if (addModal) {
+      addModal.addEventListener('click', (e) => {
+        if (e.target === addModal) closeAddModalHandler();
+      });
+    }
+
+    if (addForm) {
+      addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeAddModalHandler();
+        showToast('New Assistance Program submitted and queued for verification.');
+        addForm.reset();
+      });
+    }
+
+    // DeepSearch & Crawler shortcuts
+    if (deepsearchBtn) {
+      deepsearchBtn.addEventListener('click', () => {
+        showToast('Querying Provincial & Regional Assistance Gazettes...');
+      });
+    }
+
+    if (crawlerReviewBtn) {
+      crawlerReviewBtn.addEventListener('click', () => {
+        window.openProgramDrawer(
+          'DSWD AICS Hospital Guarantee Update',
+          'DSWD Field Office III / Bulacan Medical Center',
+          'Up to ₱50,000 credit ceiling',
+          'Crawler Pending Review'
+        );
+      });
+    }
+
+    // Export CSV simulation
+    const exportBtn = document.getElementById('export-csv');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        showToast('Exporting 18 verified municipal assistance programs to CSV...');
+      });
+    }
+
+  })();
+</script></main></div></body></html>

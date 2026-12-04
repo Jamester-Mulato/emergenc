@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>EmergenC LGU Console</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.bg-grid-subtle{background-image:radial-gradient(rgba(0,81,44,0.06) 1px,transparent 1px);background-size:24px 24px;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"secondary-fixed-dim":"#4edea3","primary":"#00512c","on-background":"#111c2d","surface-container-highest":"#d8e3fb","primary-fixed":"#9ff5ba","surface-tint":"#0d6c3e","on-error-container":"#93000a","outline-variant":"#bec9be","on-primary":"#ffffff","on-surface-variant":"#3f4941","on-tertiary-fixed":"#141f00","error":"#ba1a1a","tertiary":"#374c00","secondary":"#006c49","tertiary-container":"#4a6600","on-error":"#ffffff","on-secondary-container":"#00714d","surface-container-high":"#dee8ff","on-primary-fixed":"#00210f","surface-container":"#e7eeff","surface":"#f9f9ff","surface-container-lowest":"#ffffff","outline":"#6f7a70","primary-fixed-dim":"#84d8a0","on-secondary-fixed":"#002113","tertiary-fixed-dim":"#abd550","secondary-fixed":"#6ffbbe","on-secondary":"#ffffff","on-primary-fixed-variant":"#00522d","secondary-container":"#6cf8bb","on-secondary-fixed-variant":"#005236","surface-bright":"#f9f9ff","surface-variant":"#d8e3fb","error-container":"#ffdad6","tertiary-fixed":"#c7f16a","inverse-on-surface":"#ecf1ff","inverse-surface":"#263143","on-primary-container":"#93e9af","on-tertiary-fixed-variant":"#384e00","primary-container":"#0a6b3d","surface-dim":"#cfdaf2","on-tertiary-container":"#bbe55f","inverse-primary":"#84d8a0","on-surface":"#111c2d","background":"#f9f9ff","on-tertiary":"#ffffff","surface-container-low":"#f0f3ff"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","space-sm":"0.5rem","gutter-mobile":"1rem","space-lg":"1.5rem","gutter":"1.5rem","margin":"2rem","space-xs":"0.25rem","space-xl":"2rem","margin-mobile":"1rem"},"fontFamily":{"body-sm":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"code-mono":["JetBrains Mono"],"label-md":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"]},"fontSize":{"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0.005em","fontWeight":"400"}],"display-hero-mobile":["30px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"code-mono":["12px",{"lineHeight":"16px","letterSpacing":"-0.01em","fontWeight":"500"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"600"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"600"}],"display-hero":["40px",{"lineHeight":"48px","letterSpacing":"-0.025em","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","letterSpacing":"0em","fontWeight":"400"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg-mobile":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.03em","fontWeight":"700"}]}}}}</script></head><body class="bg-[#F4F7F5] bg-grid-subtle font-body-md text-body-md text-on-surface antialiased min-h-screen flex flex-col selection:bg-secondary-container selection:text-on-secondary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-4 shrink-0"><div class="flex items-center gap-2"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-[20px]">local_hospital</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">EmergenC</span><span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wider font-bold">LGU Console</span></div></div></div><div class="h-5 w-px bg-outline-variant/40 hidden xl:block"></div><div class="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-primary text-[18px]">location_city</span><span class="font-label-md text-label-md text-on-surface font-semibold">Meycauayan City Health Office</span><span class="material-symbols-outlined text-on-surface-variant text-[16px]">expand_more</span></div><div class="hidden 2xl:flex items-center gap-1.5 px-2 py-1 rounded-full bg-surface-container text-on-surface-variant font-code-mono text-code-mono"><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span><span>Supabase 12ms · Live Sync</span></div></div><nav class="hidden lg:flex items-center p-1 rounded-xl bg-surface-container-low" data-active-classes="bg-surface-container-lowest text-primary shadow-[0_1px_4px_rgba(0,0,0,0.06)] font-bold"><a class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="facilities-workspace" href="#">Facilities Workspace</a><a class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="assistance-programs" href="#">Assistance Programs</a><a class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="deepsearch-discovery" href="#">DeepSearch Discovery</a><a class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all" data-path="registry-governance" href="#">Registry Governance</a></nav><div class="flex items-center gap-3 shrink-0"><div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest shadow-[0_1px_3px_rgba(10,107,61,0.04)] cursor-pointer text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm text-outline">Search facilities, records...</span><kbd class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-mono text-code-mono">⌘K</kbd></div><button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-colors shadow-[0_1px_3px_rgba(10,107,61,0.04)]"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></button><div class="hidden xl:flex items-center gap-2 px-2.5 py-1 rounded-full bg-secondary-container/30 text-on-secondary-container font-label-sm text-label-sm font-semibold"><span class="w-2 h-2 rounded-full bg-secondary"></span><span>Citizen Feed: Active</span></div><div class="flex items-center gap-2 pl-2"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface leading-tight font-semibold">Dr. Maria A. Reyes, MD</span><span class="font-label-sm text-label-sm text-outline leading-tight">City Health Officer</span></div><button aria-label="Sign out" class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-colors ml-1"><span class="material-symbols-outlined text-[20px]">logout</span></button></div></div></div></header><div class="fixed top-16 inset-x-0 z-40 bg-surface-container-lowest/80 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="w-full px-6 h-8 flex items-center justify-between"><div class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary text-[15px]">verified_user</span><span class="font-semibold text-primary">Official Source of Truth:</span><span class="text-outline">Direct feed to Citizen App · Zero Clinical/Dispatch Storage Policy Active</span></div><div class="flex items-center gap-3 font-code-mono text-code-mono text-outline"><span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Encrypted LGU Pipeline</span><span class="text-outline-variant">|</span><span>Cluster: NCR-BUL-03</span></div></div></div><main class="w-full pt-24 pb-12 flex-1"><div class="flex flex-col w-full">
+<!-- Interactive Toast / Notification Container (Triggered by JS) -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none" id="toast-banner">
+<div class="bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 font-label-md text-label-md">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span id="toast-message">Record synchronized with Citizen Pipeline</span>
+</div>
+</div>
+<div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+<!-- Sub-Header & Live Governance Banner -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pt-2">
+<!-- Breadcrumb & Telemetry Stamp -->
+<div class="flex flex-col gap-1.5 min-w-0">
+<div class="flex items-center gap-2 font-label-md text-label-md text-outline">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">domain</span>
+<span>Facilities Workspace</span>
+</a>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-semibold truncate">Meycauayan Doctors Hospital</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-code-mono text-code-mono text-primary font-bold">LGU-REC #91823</span>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-sm text-label-sm font-semibold">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span>Live &amp; Published in Citizen App</span>
+</div>
+<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-primary text-[15px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span>DOH NHFR Verified</span>
+</div>
+<div class="inline-flex items-center gap-1.5 font-code-mono text-code-mono text-outline">
+<span class="material-symbols-outlined text-[14px]">cloud_upload</span>
+<span>Last Telemetry: <strong class="text-on-surface font-semibold">RN M. Santos (ER Desk)</strong> 18m ago</span>
+</div>
+</div>
+</div>
+<!-- Action Button Group -->
+<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+<button class="px-3.5 py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface shadow-sm font-label-md text-label-md flex items-center gap-1.5 transition-all">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Workspace</span>
+</button>
+<button class="px-3.5 py-2 rounded-xl bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low shadow-sm font-label-md text-label-md transition-all" onclick="triggerToast('Draft parameters cached to local session')">
+          Save Draft
+        </button>
+<button class="px-3.5 py-2 rounded-xl bg-error-container/40 text-error hover:bg-error-container/70 shadow-sm font-label-md text-label-md flex items-center gap-1.5 transition-all" onclick="confirmWithdrawal()">
+<span class="material-symbols-outlined text-[17px]">visibility_off</span>
+<span>Delist from Feed</span>
+</button>
+<button class="px-3.5 py-2 rounded-xl bg-secondary-container/60 hover:bg-secondary-container text-on-secondary-container font-label-md text-label-md flex items-center gap-1.5 shadow-sm transition-all" onclick="triggerVerificationCall()">
+<span class="material-symbols-outlined text-[18px]">phone_in_talk</span>
+<span>Re-verify Telemetry</span>
+</button>
+<button class="px-4 py-2 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md hover:shadow-lg transition-all active:scale-[0.98]" onclick="publishSync()">
+<span class="material-symbols-outlined text-[18px]">sync_saved_locally</span>
+<span>Publish Changes &amp; Sync</span>
+</button>
+</div>
+</div>
+<!-- Facility Master Hero Card -->
+<div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-6 relative overflow-hidden">
+<!-- Decorative Emerald Backlight Mesh -->
+<div class="absolute -right-20 -top-20 w-96 h-96 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6">
+<div class="flex items-start sm:items-center gap-4">
+<!-- Hospital Photo Thumbnail with Badge Overlay -->
+<div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 shadow-md">
+<img class="w-full h-full object-cover" data-alt="Modern architectural exterior facade of Meycauayan Doctors Hospital in Bulacan Philippines on a sunny clear day, showing clinical entrance, triage ramp, ambulance bay, professional medical building photography, civic emerald accents and modern glass windows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxYvKBhn4nNaoO7ycyaRCWTZAoMfZ63Nu-C6gA1unYPUABsL2o7n3iDqdQlWi3wpF3yn0DIyf1aQPMQCSXgqYXn8I6uVVl_TnLuEFNj7N3wk_-sFEHIvPCer66KvC1db5rEgjSBfc3_13SuO-fzVlaDIYgWkTW6uyKTFQsl1H9V-mUlua9Ll_6T94SAO4HWokekNu52wSUlrCqTuTrwKlF6FiFkeO4l8QXOBsv5Q"/>
+<div class="absolute top-1.5 left-1.5 p-1 rounded-lg bg-surface-container-lowest/90 backdrop-blur-xs text-primary shadow-xs">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">medical_services</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight truncate">
+                Meycauayan Doctors Hospital
+              </h1>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">format_image_left</span>
+<span>LGU Validated</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Private Tertiary · Level 2
+              </span>
+</div>
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline">location_on</span>
+                KM 18 MacArthur Hwy, Brgy. Saluysoy, Meycauayan City, Bulacan
+              </span>
+<button class="flex items-center gap-1 text-primary hover:underline font-code-mono text-code-mono" onclick="navigator.clipboard.writeText('14.734102, 120.958319'); triggerToast('Centroid GPS coordinates copied');">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>14.734102° N, 120.958319° E</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-3 pt-1 font-label-md text-label-md">
+<span class="flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-secondary text-[16px]">call</span>
+<span>ER: (044) 769-1234</span>
+</span>
+<span class="text-outline-variant">·</span>
+<span class="text-outline">NHFR Code: <code class="font-code-mono text-code-mono text-on-surface">DOH-L2-03-91823</code></span>
+<span class="text-outline-variant">·</span>
+<span class="text-outline">City Permit: <code class="font-code-mono text-code-mono text-on-surface">FAC-2024-0042</code></span>
+</div>
+</div>
+</div>
+<!-- Quick Live Facility Metrics -->
+<div class="flex items-center gap-3 bg-surface-container-low px-4 py-3 rounded-2xl shrink-0 self-stretch sm:self-auto justify-around sm:justify-start">
+<div class="flex flex-col text-center px-3">
+<span class="font-display-hero text-[28px] leading-8 font-bold text-primary">12</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Avail. Beds</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/50"></div>
+<div class="flex flex-col text-center px-3">
+<span class="font-display-hero text-[28px] leading-8 font-bold text-secondary">2</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">ICU Empty</span>
+</div>
+<div class="h-8 w-px bg-outline-variant/50"></div>
+<div class="flex flex-col text-center px-3">
+<span class="font-display-hero text-[28px] leading-8 font-bold text-tertiary">1</span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Ambulance</span>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs Strip -->
+<div class="flex items-center gap-2 overflow-x-auto pt-2 -mb-2 border-t border-surface-container-low">
+<button class="px-4 py-2.5 rounded-xl bg-surface-container font-label-md text-label-md text-primary font-bold whitespace-nowrap shadow-xs">
+          1. Overview &amp; Identity
+        </button>
+<button class="px-4 py-2.5 rounded-xl hover:bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors">
+          2. Emergency &amp; Live Beds (Telemetry)
+        </button>
+<button class="px-4 py-2.5 rounded-xl hover:bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors">
+          3. Services &amp; Capacities <span class="px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-[11px] ml-1">14</span>
+</button>
+<button class="px-4 py-2.5 rounded-xl hover:bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors">
+          4. GPS Wayfinding &amp; Gates
+        </button>
+<button class="px-4 py-2.5 rounded-xl hover:bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors">
+          5. Official Sources &amp; Licenses
+        </button>
+<button class="px-4 py-2.5 rounded-xl hover:bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors">
+          6. Audit History
+        </button>
+</div>
+</div>
+<!-- Main Two-Column Verification Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- ================= LEFT COLUMN: Ground Truth & Live Inspection Desk (8 COLS) ================= -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- SECTION A: Official DOH Registry vs Citizen Alias -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Official DOH Registry vs. Citizen Alias</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Sync Status: Matched SEC Database</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Official SEC / DOH Tile -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-outline uppercase tracking-wider">Legal Entity (DOH NHFR)</span>
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg font-bold text-on-surface">MEYCAUAYAN DOCTORS HOSPITAL AND MEDICAL CENTER, INC.</p>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">SEC Reg: CS200812903 · TIN: 263-889-102-000</p>
+</div>
+<div class="pt-2 border-t border-surface-container flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">License Tier: <strong class="text-on-surface">Level 2 General Hospital</strong></span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-code-mono text-code-mono">100-Bed Cap</span>
+</div>
+</div>
+<!-- Citizen Friendly App Alias -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-secondary uppercase tracking-wider">Citizen Public Alias (EmergenC)</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">smartphone</span>
+</div>
+<div>
+<p class="font-label-lg text-label-lg font-bold text-primary">Meycauayan Doctors Hospital</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Shown in search suggestions, map pins, and triage dispatcher view.</p>
+</div>
+<div class="pt-2 border-t border-surface-container flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">PhilHealth Status:</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-semibold">Center of Quality (Accredited)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION B: Live Telemetry & Bed Capacity Desk -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 rounded-full bg-secondary"></span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Live Telemetry &amp; Bed Capacity Desk</h2>
+</div>
+<div class="flex items-center gap-2 font-label-sm text-label-sm bg-surface-container-low px-3 py-1.5 rounded-xl">
+<span class="material-symbols-outlined text-primary text-[16px] animate-spin">autorenew</span>
+<span class="text-outline">Auto-fallback to Call Ahead in:</span>
+<span class="font-code-mono text-code-mono font-bold text-primary" id="countdown-timer">41:48</span>
+</div>
+</div>
+<!-- Emergency Room Status Tile -->
+<div class="p-4 rounded-xl bg-primary-container/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[24px]">emergency</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface">24/7 Emergency Room: FULLY ACCEPTING</h3>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">Unrestricted</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Accepting acute trauma, cardio-respiratory triage, routine emergencies, and pediatric walk-ins.
+                </p>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-sm text-label-sm shadow-xs font-semibold" onclick="triggerToast('Updated ER capacity logged to audit stream')">
+                Adjust Intake Status
+              </button>
+</div>
+</div>
+<!-- Capacity Tiles Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<!-- ICU Beds -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface">Intensive Care (ICU)</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-outline font-code-mono text-code-mono">8 Total</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-hero text-[34px] leading-9 font-bold text-primary">02</span>
+<span class="font-label-md text-label-md text-outline">Beds Vacant</span>
+</div>
+<!-- Progress Ring / Bar -->
+<div class="space-y-1">
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+<div class="bg-primary h-2 rounded-full" style="width: 75%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">75% Occupancy · Ventilators Ready</span>
+</div>
+</div>
+<!-- General Inpatient -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface">General Inpatient</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-outline font-code-mono text-code-mono">54 Total</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-hero text-[34px] leading-9 font-bold text-secondary">12</span>
+<span class="font-label-md text-label-md text-outline">Beds Vacant</span>
+</div>
+<div class="space-y-1">
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+<div class="bg-secondary h-2 rounded-full" style="width: 78%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">78% Occupancy · Private &amp; Ward</span>
+</div>
+</div>
+<!-- Standby Ambulance -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface">Active Ambulance</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">Type II ACLS</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-hero text-[34px] leading-9 font-bold text-tertiary">01</span>
+<span class="font-label-md text-label-md text-outline">On Standby Bay</span>
+</div>
+<div class="space-y-1">
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+<div class="bg-tertiary h-2 rounded-full" style="width: 50%"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Unit #2 Out on Inter-facility Transfer</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION C: Emergency Contacts & Dispatch Lines -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Emergency Hotlines &amp; Verified Dispatch</h2>
+</div>
+<button class="font-label-md text-label-md text-primary hover:underline font-semibold flex items-center gap-1" onclick="triggerToast('Voice dial test signal initiated to ER Station')">
+<span class="material-symbols-outlined text-[16px]">ring_volume</span>
+<span>Test All Numbers</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- 24/7 ER Hotline -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col justify-between gap-3 group hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-error-container text-error font-label-sm text-label-sm font-bold">Priority Triage</span>
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-outline">24/7 Emergency Line</span>
+<p class="font-headline-sm text-headline-sm font-bold text-on-surface mt-0.5 tracking-tight">(044) 769-1234</p>
+<p class="font-code-mono text-code-mono text-outline mt-0.5">Verified today 08:30 AM</p>
+</div>
+<button class="w-full py-2 rounded-lg bg-surface-container-lowest text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md font-bold shadow-xs flex items-center justify-center gap-1.5 transition-all" onclick="triggerToast('Dialing ER Hotline: (044) 769-1234')">
+<span class="material-symbols-outlined text-[16px]">call</span>
+<span>Call Hotline</span>
+</button>
+</div>
+<!-- Hospital Trunkline -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col justify-between gap-3 group hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">Trunkline / Info</span>
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-outline">Information Desk &amp; Admitting</span>
+<p class="font-headline-sm text-headline-sm font-bold text-on-surface mt-0.5 tracking-tight">(044) 769-5678</p>
+<p class="font-code-mono text-code-mono text-outline mt-0.5">Verified yesterday 14:15</p>
+</div>
+<button class="w-full py-2 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all" onclick="triggerToast('Dialing Trunkline: (044) 769-5678')">
+<span class="material-symbols-outlined text-[16px]">call</span>
+<span>Call Trunk</span>
+</button>
+</div>
+<!-- Direct Ambulance Dispatch Mobile -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col justify-between gap-3 group hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">Ambulance Bay</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">e911_emergency</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-outline">Mobile Dispatch Line</span>
+<p class="font-headline-sm text-headline-sm font-bold text-on-surface mt-0.5 tracking-tight">0917-823-4567</p>
+<p class="font-code-mono text-code-mono text-outline mt-0.5">Cellular Standby Ready</p>
+</div>
+<button class="w-full py-2 rounded-lg bg-surface-container-lowest text-secondary hover:bg-secondary hover:text-on-secondary font-label-md text-label-md font-bold shadow-xs flex items-center justify-center gap-1.5 transition-all" onclick="triggerToast('Initiating emergency patch to driver radio')">
+<span class="material-symbols-outlined text-[16px]">chat</span>
+<span>Radio Dispatch</span>
+</button>
+</div>
+</div>
+</div>
+<!-- SECTION D: GPS Pins & Citizen Wayfinding Guidance -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">GPS Pins &amp; Navigation Gate Dispatch</h2>
+</div>
+<span class="font-code-mono text-code-mono text-outline">WGS84 High Precision</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+<!-- Map Container with Visual Overlay -->
+<div class="md:col-span-6 relative rounded-2xl overflow-hidden min-h-[220px] shadow-sm">
+<div class="w-full h-full bg-cover bg-center absolute inset-0" data-location="Meycauayan Doctors Hospital MacArthur Highway Saluysoy Meycauayan Bulacan" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDLjl1XWNB-XCloJ9-M4NbcM_LaNuKzuwTBICAdR208_sO_nzqW4QoNf9NYUZdpOTPU9x1NVSw4YSHDhXpalSX8VVJbzRgKgW3L5Iv7iajyNhPZn65F50IqCnLte-OgeWchmNK9xMfHCZ3e9rsOdywIHsotTnYAeIQshO4-lMH5SduFg3upgx5Y-BU43ocN0KoEAq1i-1hruqykp60ZyDaZTujxyhkVz7Ga5IIpsg')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-transparent"></div>
+<div class="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-xs px-2.5 py-1 rounded-lg text-primary font-label-sm text-label-sm font-bold flex items-center gap-1 shadow-xs">
+<span class="material-symbols-outlined text-[16px]">near_me</span>
+<span>Gate Geo-Anchors Active</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 text-on-primary">
+<p class="font-label-md text-label-md font-bold leading-tight">MacArthur Highway Frontage</p>
+<p class="font-body-sm text-body-sm text-inverse-on-surface/90 text-[12px]">Direct ramp entry for emergency EMS vehicles</p>
+</div>
+</div>
+<!-- Wayfinding Driver Notes & Precision Geocodes -->
+<div class="md:col-span-6 flex flex-col justify-between gap-3">
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="font-bold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-[16px]">local_hospital</span>
+<span>Triage Drop-Off Gate (Ambulance Entry)</span>
+</span>
+<button class="text-primary hover:underline font-code-mono text-code-mono" onclick="navigator.clipboard.writeText('14.734280, 120.958510'); triggerToast('Emergency gate GPS copied');">Copy</button>
+</div>
+<code class="font-code-mono text-code-mono text-on-surface text-[12px] bg-surface-container px-2 py-1 rounded">14.734280° N, 120.958510° E</code>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[13px]">
+<strong>Dispatch Note:</strong> Use MacArthur Highway service road north ramp for triage drop-off. Keep right lane clear for arriving rescue units.
+                </p>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col gap-2">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="font-bold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-outline text-[16px]">door_front</span>
+<span>South Lobby (Walk-in &amp; Outpatient)</span>
+</span>
+<button class="text-primary hover:underline font-code-mono text-code-mono" onclick="navigator.clipboard.writeText('14.734102, 120.958319'); triggerToast('Centroid GPS copied');">Copy</button>
+</div>
+<code class="font-code-mono text-code-mono text-on-surface text-[12px] bg-surface-container px-2 py-1 rounded">14.734102° N, 120.958319° E</code>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[13px]">
+                  Dedicated visitor parking entrance and outpatient diagnostic laboratory reception.
+                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION E: Accreditations & Sanitary Clearance -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Regulatory Compliance &amp; Certifications</h2>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-outline font-semibold">100% Audit Compliant</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+</div>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-surface">PhilHealth Tier 2</p>
+<p class="font-body-sm text-body-sm text-outline text-[12px]">HCI Code: H03014881</p>
+<p class="font-code-mono text-code-mono text-secondary text-[11px] font-semibold mt-1">Valid thru Dec 2025</p>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">health_and_safety</span>
+</div>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-surface">DOH License 2024-2025</p>
+<p class="font-body-sm text-body-sm text-outline text-[12px]">LTO-03-2024-00192</p>
+<p class="font-code-mono text-code-mono text-secondary text-[11px] font-semibold mt-1">Full Level 2 General</p>
+</div>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">cleaning_services</span>
+</div>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-surface">City Sanitary Clearance</p>
+<p class="font-body-sm text-body-sm text-outline text-[12px]">Meycauayan CHO #2024-B83</p>
+<p class="font-code-mono text-code-mono text-secondary text-[11px] font-semibold mt-1">Inspected Q4 2024</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ================= RIGHT COLUMN: Live Citizen App Preview & Officer Sign-Off (4 COLS) ================= -->
+<div class="lg:col-span-4 flex flex-col gap-6 sticky top-24">
+<!-- Citizen App Mobile Simulator -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-5 flex flex-col gap-4 border border-surface-container">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">phone_iphone</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Citizen App Live Card</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-code-mono text-code-mono text-[11px] text-outline">Sync: Live</span>
+</div>
+</div>
+<!-- Phone Card Container with Realistic Mobile Shell -->
+<div class="w-full bg-[#FAFCFA] rounded-2xl p-4 shadow-inner border border-surface-container-high/60 flex flex-col gap-3">
+<!-- Mobile Header inside Mockup -->
+<div class="flex items-center justify-between text-outline text-[11px] font-code-mono pb-1 border-b border-surface-container">
+<span>EmergenC Triage Feed</span>
+<span>1.4 km · 6 min drive</span>
+</div>
+<!-- Hospital Card as seen by Citizen -->
+<div class="bg-surface-container-lowest rounded-xl p-3.5 shadow-sm border border-surface-container-low flex flex-col gap-2.5">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-1">
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface leading-tight">Meycauayan Doctors Hospital</h4>
+</div>
+<p class="font-body-sm text-body-sm text-outline text-[12px]">KM 18 MacArthur Hwy, Saluysoy</p>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold shrink-0">
+                  ER Open
+                </span>
+</div>
+<!-- Citizen Bed Chips -->
+<div class="grid grid-cols-2 gap-2 py-1">
+<div class="bg-surface-container-low rounded-lg p-2 text-center">
+<span class="font-code-mono text-code-mono text-[11px] text-outline block">ICU Beds</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">2 Open</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-2 text-center">
+<span class="font-code-mono text-code-mono text-[11px] text-outline block">Regular Beds</span>
+<span class="font-headline-sm text-headline-sm font-bold text-secondary">12 Open</span>
+</div>
+</div>
+<!-- Direct Citizen Buttons -->
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="py-2 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold flex items-center justify-center gap-1 shadow-xs">
+<span class="material-symbols-outlined text-[15px]">call</span>
+<span>Call ER Desk</span>
+</button>
+<button class="py-2 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">directions</span>
+<span>Directions</span>
+</button>
+</div>
+<!-- LGU Trust Seal Bar -->
+<div class="flex items-center justify-between text-[11px] font-label-sm text-outline pt-1 border-t border-surface-container-low">
+<span class="flex items-center gap-1 text-primary font-semibold">
+<span class="material-symbols-outlined text-[13px]">verified_user</span>
+<span>Meycauayan CHO Verified</span>
+</span>
+<span class="font-code-mono">18m ago</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-outline text-[12px] text-center italic">
+              Preview reflects citizen view on iOS &amp; Android within 15km jurisdiction.
+            </p>
+</div>
+</div>
+<!-- City Health Office Sign-off & Freshness TTL -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface">City Health Officer Sign-off</h3>
+<span class="material-symbols-outlined text-primary text-[20px]">badge</span>
+</div>
+<div class="p-3.5 rounded-xl bg-surface-container-low flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_circle</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Dr. Maria A. Reyes, MD</span>
+<span class="font-label-sm text-label-sm text-outline truncate">City Health Officer · License #0089211</span>
+<span class="font-code-mono text-code-mono text-primary text-[11px] mt-0.5">Signed Today, 08:32 AM PHT</span>
+</div>
+</div>
+<!-- TTL Re-verification Countdown Progress -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Mandatory 30-Day Re-check:</span>
+<span class="font-bold text-on-surface">29 Days Remaining</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+<div class="bg-secondary h-2 rounded-full" style="width: 96%"></div>
+</div>
+<span class="font-code-mono text-code-mono text-outline text-[11px] block">Next inspection due: Nov 22, 2025</span>
+</div>
+<!-- Auto-Sync Toggle -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Auto-Sync Citizen GPS Cache</span>
+<span class="font-body-sm text-body-sm text-outline text-[12px]">Pushes geo-boundaries immediately</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" onchange="triggerToast('Auto-Sync policy updated')" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:border-outline-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+<!-- Quick Operator Actions Desk -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm p-6 flex flex-col gap-3">
+<h3 class="font-label-lg text-label-lg font-bold text-on-surface">Quick Operator Actions</h3>
+<button class="w-full py-2.5 px-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold flex items-center justify-between transition-colors" onclick="triggerVerificationCall()">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">support_agent</span>
+<span>Call Hospital Admitting Desk</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full py-2.5 px-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold flex items-center justify-between transition-colors" onclick="triggerToast('Generating official LGU validation PDF certificate...')">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">print</span>
+<span>Print LGU Verification Certificate</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full py-2.5 px-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md font-semibold flex items-center justify-between transition-colors" onclick="triggerToast('Bulacan PHO interoperability payload downloaded')">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">share</span>
+<span>Export Bulacan PHO Dossier</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Micro-interactions JavaScript -->
+<script>
+    function triggerToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msg = document.getElementById('toast-message');
+      if (banner && msg) {
+        msg.textContent = message;
+        banner.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+        banner.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          banner.classList.remove('translate-y-0', 'opacity-100');
+          banner.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        }, 3200);
+      }
+    }
+
+    function publishSync() {
+      triggerToast('Synced: Meycauayan Doctors Hospital telemetry broadcast to 34,290 citizens');
+    }
+
+    function confirmWithdrawal() {
+      if (confirm('Delist this facility from public Citizen App view temporarily?')) {
+        triggerToast('Facility withdrawn from public view. Emergency dispatchers notified.');
+      }
+    }
+
+    function triggerVerificationCall() {
+      triggerToast('Patching secure VoIP connection to RN M. Santos at ER Triage Station...');
+    }
+
+    // Live countdown micro-timer
+    let totalSeconds = 41 * 60 + 48;
+    setInterval(() => {
+      if (totalSeconds > 0) {
+        totalSeconds--;
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        const el = document.getElementById('countdown-timer');
+        if (el) {
+          el.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+      }
+    }, 1000);
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.02)] py-4"><div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-2 font-label-sm text-label-sm text-outline"><div>© 2025 City Government of Meycauayan · City Health Office Digital Services</div><div class="flex items-center gap-4"><a class="hover:text-primary transition-colors" href="#">Security Protocol</a><a class="hover:text-primary transition-colors" href="#">Audit Log Policy</a><a class="hover:text-primary transition-colors" href="#">Citizen Sync Telemetry</a></div></div></footer></body></html>

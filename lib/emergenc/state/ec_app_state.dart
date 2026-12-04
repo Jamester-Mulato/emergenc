@@ -81,6 +81,15 @@ class EcAppState extends ChangeNotifier {
   // Basic citizen profile, editable from You. Demo values only.
   String fullName = 'Ka-barangay';
   String phone = '+63 917 555 0142';
+  String bloodType = 'O+';
+  String allergies = 'Penicillin, shellfish';
+  String conditions = 'Asthma';
+  String medications = 'Salbutamol inhaler';
+  bool organDonor = true;
+  String philhealthNumber = '12-345678901-2';
+  String insurance = 'PhilHealth';
+  String beneficiaryCategory = 'Adult';
+  String assistanceNotes = 'No assistance requested yet.';
   String emergencyContactName = 'Ana Cruz';
   String emergencyContactPhone = '+63 9••• ••• 204';
   DateTime? profileUpdatedAt = DateTime.now();
@@ -109,6 +118,23 @@ class EcAppState extends ChangeNotifier {
 
   int get iceContactCount => personalContacts.length + 1;
 
+  double get profileCompleteness {
+    final fields = <bool>[
+      fullName.trim().isNotEmpty,
+      phone.trim().isNotEmpty,
+      bloodType.trim().isNotEmpty,
+      allergies.trim().isNotEmpty,
+      conditions.trim().isNotEmpty,
+      medications.trim().isNotEmpty,
+      emergencyContactName.trim().isNotEmpty,
+      emergencyContactPhone.trim().isNotEmpty,
+      philhealthNumber.trim().isNotEmpty,
+      insurance.trim().isNotEmpty,
+    ];
+    final filled = fields.where((value) => value).length;
+    return filled / fields.length;
+  }
+
   void updateProfile({
     String? fullName,
     String? phone,
@@ -126,6 +152,85 @@ class EcAppState extends ChangeNotifier {
     }
     if (language != null) this.language = language;
     profileUpdatedAt = DateTime.now();
+    unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  void updateMedicalId({
+    String? fullName,
+    String? phone,
+    String? bloodType,
+    String? allergies,
+    String? conditions,
+    String? medications,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    bool? organDonor,
+    String? philhealthNumber,
+    String? insurance,
+    String? beneficiaryCategory,
+    String? assistanceNotes,
+  }) {
+    if (fullName != null) this.fullName = fullName;
+    if (phone != null) this.phone = phone;
+    if (bloodType != null) this.bloodType = bloodType;
+    if (allergies != null) this.allergies = allergies;
+    if (conditions != null) this.conditions = conditions;
+    if (medications != null) this.medications = medications;
+    if (emergencyContactName != null) {
+      this.emergencyContactName = emergencyContactName;
+    }
+    if (emergencyContactPhone != null) {
+      this.emergencyContactPhone = emergencyContactPhone;
+    }
+    if (organDonor != null) this.organDonor = organDonor;
+    if (philhealthNumber != null) this.philhealthNumber = philhealthNumber;
+    if (insurance != null) this.insurance = insurance;
+    if (beneficiaryCategory != null) {
+      this.beneficiaryCategory = beneficiaryCategory;
+    }
+    if (assistanceNotes != null) this.assistanceNotes = assistanceNotes;
+    profileUpdatedAt = DateTime.now();
+    unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  void saveOfflinePack() {
+    offlinePackSavedAt = DateTime.now();
+    unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  /// There is no incident or case history to delete in the healthcare build.
+  /// The action remains in the restored profile so the privacy promise has a
+  /// visible control rather than an empty menu row.
+  void deleteHistory() {
+    savedProgrammeIds.clear();
+    pinnedGuideTitles.clear();
+    unawaited(_persistSaved());
+    notifyListeners();
+  }
+
+  void resetSampleData() {
+    savedFacilityIds
+      ..clear()
+      ..addAll(const [
+        'cabadbaran-district',
+        'duay-hospital',
+        'city-health-office',
+      ]);
+    savedFacilityAt
+      ..clear()
+      ..addEntries(
+        const [
+          'cabadbaran-district',
+          'duay-hospital',
+          'city-health-office',
+        ].map((id) => MapEntry(id, DateTime.now())),
+      );
+    savedProgrammeIds.clear();
+    facilityAliases.clear();
+    primaryFacilityId = null;
     unawaited(_persistSaved());
     notifyListeners();
   }
@@ -320,6 +425,18 @@ class EcAppState extends ChangeNotifier {
         if (decoded is Map) {
           fullName = decoded['fullName'] as String? ?? fullName;
           phone = decoded['phone'] as String? ?? phone;
+          bloodType = decoded['bloodType'] as String? ?? bloodType;
+          allergies = decoded['allergies'] as String? ?? allergies;
+          conditions = decoded['conditions'] as String? ?? conditions;
+          medications = decoded['medications'] as String? ?? medications;
+          organDonor = decoded['organDonor'] as bool? ?? organDonor;
+          philhealthNumber =
+              decoded['philhealthNumber'] as String? ?? philhealthNumber;
+          insurance = decoded['insurance'] as String? ?? insurance;
+          beneficiaryCategory =
+              decoded['beneficiaryCategory'] as String? ?? beneficiaryCategory;
+          assistanceNotes =
+              decoded['assistanceNotes'] as String? ?? assistanceNotes;
           emergencyContactName =
               decoded['emergencyContactName'] as String? ??
               emergencyContactName;
@@ -371,6 +488,15 @@ class EcAppState extends ChangeNotifier {
         jsonEncode({
           'fullName': fullName,
           'phone': phone,
+          'bloodType': bloodType,
+          'allergies': allergies,
+          'conditions': conditions,
+          'medications': medications,
+          'organDonor': organDonor,
+          'philhealthNumber': philhealthNumber,
+          'insurance': insurance,
+          'beneficiaryCategory': beneficiaryCategory,
+          'assistanceNotes': assistanceNotes,
           'emergencyContactName': emergencyContactName,
           'emergencyContactPhone': emergencyContactPhone,
           'language': language,

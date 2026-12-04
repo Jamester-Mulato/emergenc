@@ -38,11 +38,7 @@ class ProfileTopBar extends StatelessWidget {
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white, width: 2),
           ),
-          child: const Icon(
-            Icons.check_rounded,
-            size: 8,
-            color: Colors.white,
-          ),
+          child: const Icon(Icons.check_rounded, size: 8, color: Colors.white),
         ),
       ),
       eyebrow: 'Your account',

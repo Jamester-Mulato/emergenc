@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary": "#00512c", "secondary-fixed": "#7ffba3", "primary-fixed-dim": "#84d8a0", "on-tertiary-fixed": "#141f00", "on-secondary": "#ffffff", "on-primary-fixed-variant": "#00522d", "surface": "#e8ffee", "on-surface": "#0c1f15", "on-tertiary-container": "#bbe55f", "on-secondary-container": "#00743a", "primary-container": "#0a6b3d", "background": "#e8ffee", "on-surface-variant": "#3f4941", "secondary-container": "#7ffba3", "surface-container-low": "#e2f9e8", "tertiary-container": "#4a6600", "inverse-surface": "#213529", "secondary": "#006d36", "on-error-container": "#93000a", "primary-fixed": "#9ff5ba", "on-tertiary-fixed-variant": "#384e00", "surface-container-highest": "#d1e8d8", "tertiary-fixed": "#c7f16a", "surface-variant": "#d1e8d8", "surface-container": "#dcf4e3", "on-tertiary": "#ffffff", "on-primary-fixed": "#00210f", "outline": "#6f7a70", "surface-container-lowest": "#ffffff", "inverse-on-surface": "#dff7e6", "secondary-fixed-dim": "#62de8a", "surface-container-high": "#d7eedd", "error-container": "#ffdad6", "on-background": "#0c1f15", "inverse-primary": "#84d8a0", "on-secondary-fixed": "#00210c", "outline-variant": "bec9be", "on-secondary-fixed-variant": "#005227", "tertiary": "#374c00", "on-error": "#ffffff", "surface-bright": "#e8ffee", "error": "#ba1a1a", "on-primary-container": "#93e9af", "surface-dim": "#c9e0cf", "tertiary-fixed-dim": "#abd550", "on-primary": "#ffffff", "surface-tint": "#0d6c3e" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xl": "2rem", "space-lg": "1.25rem", "gutter-desktop": "1.5rem", "gutter-tablet": "1.25rem", "margin-desktop": "2.5rem", "margin-tablet": "1.5rem", "space-xs": "0.25rem", "margin": "1rem", "space-md": "0.75rem", "gutter": "1rem", "space-sm": "0.5rem" }, "fontFamily": { "body-lg": ["Inter"], "headline-xl-mobile": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-sm": ["Inter"], "headline-xl": ["Plus Jakarta Sans"], "label-sm": ["Inter"], "headline-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-md": ["Inter"], "label-lg": ["Inter"], "label-md": ["Inter"] }, "fontSize": { "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.025em", "fontWeight": "800" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-[280px] bg-surface-container-low shadow-[0_4px_16px_-2px_rgba(10,107,61,0.06)] z-50 flex flex-col justify-between p-space-md"><div class="flex flex-col gap-space-md"><div class="flex items-center gap-space-sm px-space-xs py-space-xs"><img alt="EmergenC CHO Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVPy7iMUTdHC6IjiYGpeY1Mw06t8UULdbec6qtw_qT_YT6FsyKx4wEEi0VN9WFi9C6YUhQP3pFpvcoi0fnkcKywRx3SySkd8I2oivecYtshnTp1dJCB8JDXNJtjmm4xPi4wefa5CKQ7a2qxjV3pGF-mDIC5PAyMhorVYOYkGfcunTAv5Zoupn5JqoqJWqtLU1KZQHYSAF-ljsDQ-WavVFfNyXwz1p82RJ9E9AAoQQ"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">EmergenC</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">CHO LGU Console</span></div></div><div class="bg-surface-container px-space-sm py-space-xs rounded-xl flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-label-sm text-secondary font-bold truncate">Supabase Live: Pasig CHO</span></div><nav class="flex flex-col gap-space-xs pt-space-xs" data-active-classes="bg-primary-container text-on-primary font-bold shadow-[0_4px_16px_-2px_rgba(10,107,61,0.12)]"><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl transition-colors bg-primary-container text-on-primary font-bold shadow-[0_4px_16px_-2px_rgba(10,107,61,0.12)]" data-path="facilities" href="#"><span class="material-symbols-outlined text-[20px]">local_hospital</span>Facilities</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="assistance" href="#"><span class="material-symbols-outlined text-[20px]">emergency</span>Assistance</a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span>Settings</a></nav></div><div class="flex flex-col gap-space-sm bg-surface-container-lowest p-space-sm rounded-xl shadow-[0_4px_16px_-2px_rgba(10,107,61,0.04)]"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col overflow-hidden"><span class="font-label-md text-label-md text-on-surface font-bold truncate">Officer J. Santos, R.N.</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">CHO Verification Lead</span></div></div><a class="flex items-center justify-center gap-space-xs w-full py-space-xs px-space-sm rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-sm text-label-sm transition-colors" data-path="login" href="#"><span class="material-symbols-outlined text-[16px]">logout</span>Sign Out</a></div></aside><div class="pl-[280px]"><header class="fixed top-0 left-[280px] right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(10,107,61,0.05)] z-40 flex items-center justify-between px-margin-desktop"><div class="flex items-center gap-space-md"><img alt="EmergenC CHO Logo" class="h-8 w-auto object-contain md:hidden" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVPy7iMUTdHC6IjiYGpeY1Mw06t8UULdbec6qtw_qT_YT6FsyKx4wEEi0VN9WFi9C6YUhQP3pFpvcoi0fnkcKywRx3SySkd8I2oivecYtshnTp1dJCB8JDXNJtjmm4xPi4wefa5CKQ7a2qxjV3pGF-mDIC5PAyMhorVYOYkGfcunTAv5Zoupn5JqoqJWqtLU1KZQHYSAF-ljsDQ-WavVFfNyXwz1p82RJ9E9AAoQQ"/><div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-[0_4px_16px_-2px_rgba(10,107,61,0.04)]"><span class="material-symbols-outlined text-outline text-[18px]">search</span><span class="font-body-sm text-body-sm text-outline">Search records, facilities, or ID...</span><kbd class="font-label-sm text-label-sm bg-surface-container px-space-xs py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-secondary-container px-space-md py-space-xs rounded-full shadow-[0_4px_16px_-2px_rgba(10,107,61,0.04)]"><span class="w-2 h-2 rounded-full bg-on-secondary-container animate-ping"></span><span class="font-label-sm text-label-sm text-on-secondary-container font-bold">Publishing to Citizen App</span></div><button class="flex items-center gap-space-xs bg-primary text-on-primary px-space-md py-space-xs rounded-xl font-label-md text-label-md shadow-[0_4px_16px_-2px_rgba(10,107,61,0.07)] hover:bg-primary-container transition-colors"><span class="material-symbols-outlined text-[18px]">add_circle</span>New Update</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 bg-background px-margin-desktop pb-space-xl"><div class="flex flex-col w-full">
+<!-- Record Navigation Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+<div class="flex items-center gap-space-sm">
+<a class="flex items-center gap-space-xs text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md py-space-xs px-space-sm rounded-lg hover:bg-surface-container" data-path="facilities" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        Back to Facilities
+      </a>
+<span class="text-outline text-label-sm">/</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Tertiary Public LGU Hospital</span>
+<span class="text-outline text-label-sm">/</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">REC-2024-PCGH-01</span>
+</div>
+<!-- Quick Status & Draft Notice -->
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-space-xs bg-surface-container-high px-space-md py-space-xs rounded-full">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">DOH Lic. #04-00129</span>
+</div>
+<button class="flex items-center gap-space-xs bg-surface-container-lowest hover:bg-surface-container text-on-surface px-space-md py-space-xs rounded-xl font-label-md text-label-md shadow-[0_4px_16px_-2px_rgba(10,107,61,0.04)] transition-all">
+<span class="material-symbols-outlined text-[16px] text-outline">save</span>
+        Save Draft
+      </button>
+</div>
+</div>
+<!-- Primary Canvas Card Container -->
+<div class="bg-surface-container-lowest rounded-[24px] shadow-[0_4px_24px_-4px_rgba(10,107,61,0.08)] p-space-lg md:p-space-xl flex flex-col gap-space-xl">
+<!-- Top Record Title & Master Action Bar -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg pb-space-lg">
+<div class="flex flex-col gap-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+            Pasig City General Hospital (PCGH)
+          </h1>
+<span class="inline-flex items-center gap-space-xs bg-secondary-fixed text-on-primary-fixed-variant px-space-sm py-0.5 rounded-full font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+            Civic Verified
+          </span>
+<span class="bg-surface-container text-on-surface-variant px-space-sm py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+            Level 3 Regional Referral
+          </span>
+</div>
+<div class="flex flex-wrap items-center gap-space-md pt-1">
+<div class="flex items-center gap-space-xs text-on-secondary-container">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm font-bold">Published to Citizen App — Live Snapshot v4.2</span>
+</div>
+<span class="text-outline text-label-sm">|</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">schedule</span>
+            Next mandatory CHO cycle: 18 days remaining
+          </span>
+</div>
+</div>
+<!-- Action Controls Group -->
+<div class="flex flex-wrap items-center gap-space-sm self-start xl:self-center">
+<button class="flex items-center gap-space-xs bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-space-md py-space-sm rounded-xl font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[18px]">update</span>
+          Re-Verify (30-day TTL)
+        </button>
+<button class="flex items-center gap-space-xs bg-secondary-container hover:bg-secondary-fixed-dim text-on-secondary-container px-space-md py-space-sm rounded-xl font-label-md text-label-md font-bold transition-colors">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+          Approve Verification
+        </button>
+<button class="flex items-center gap-space-xs bg-primary text-on-primary hover:bg-primary-container px-space-lg py-space-sm rounded-xl font-label-md text-label-md font-bold shadow-[0_4px_16px_rgba(0,81,44,0.25)] transition-all">
+<span class="material-symbols-outlined text-[18px]">cell_tower</span>
+          Publish to Citizen App
+        </button>
+<button class="flex items-center gap-space-xs bg-surface-container-lowest hover:bg-error-container text-error px-space-sm py-space-sm rounded-xl font-label-sm text-label-sm transition-colors" title="Withdraw directly from mobile civic live stream">
+<span class="material-symbols-outlined text-[18px]">cloud_off</span>
+          Withdraw
+        </button>
+</div>
+</div>
+<!-- Multi-Tab Navigation Strip -->
+<div class="flex items-center gap-space-xs bg-surface-container-low p-1.5 rounded-2xl w-fit overflow-x-auto max-w-full">
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-xl font-label-md text-label-md font-bold bg-surface-container-lowest text-primary shadow-[0_2px_8px_rgba(10,107,61,0.06)]">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+        Overview
+      </button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">medical_services</span>
+        Services &amp; Capabilities
+        <span class="bg-surface-container-high text-on-surface-variant text-[10px] px-1.5 py-0.2 rounded-full font-bold">8</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">policy</span>
+        Verified Sources
+        <span class="bg-secondary text-on-secondary text-[10px] px-1.5 py-0.2 rounded-full font-bold">4</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-xl font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">history</span>
+        Audit History
+        <span class="bg-surface-container-high text-on-surface-variant text-[10px] px-1.5 py-0.2 rounded-full font-bold">12</span>
+</button>
+</div>
+<!-- Tab Content (Overview Canvas) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl">
+<!-- LEFT COLUMN: Identity, Geodetic Positioning & ER Bay Entrances (7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-space-lg">
+<!-- Hospital Basic Specs Card -->
+<div class="bg-surface-container-low p-space-lg rounded-2xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">domain</span>
+              Civic Identification &amp; Ownership
+            </span>
+<span class="font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed px-space-sm py-0.5 rounded-full font-bold">
+              Autonomous LGU Entity
+            </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pt-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Official Registry Name</span>
+<span class="font-body-md text-body-md text-on-surface font-semibold">Pasig City General Hospital</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Common / Public Alias</span>
+<span class="font-body-md text-body-md text-on-surface font-semibold">PCGH / Pasig General</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Administrative Classification</span>
+<span class="font-body-md text-body-md text-on-surface">LGU Tertiary Public General Hospital</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">DOH Facility UID</span>
+<span class="font-body-md text-body-md text-on-surface font-mono">DOH-NCR-PSG-0021</span>
+</div>
+</div>
+</div>
+<!-- Geodetic & Wayfinding Canvas -->
+<div class="bg-surface-container-low p-space-lg rounded-2xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">pin_drop</span>
+              Location, Geofence &amp; Triage Routing
+            </span>
+<span class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">gps_fixed</span> GPS High-Precision
+            </span>
+</div>
+<!-- Official Street Address Strip -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">location_on</span>
+<div class="flex flex-col w-full">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Registered Physical Address</span>
+<span class="font-body-md text-body-md text-on-surface font-semibold">M. Eusebio Avenue, Barangay San Nicolas, Pasig City, 1600 Metro Manila</span>
+<div class="flex items-center gap-space-md mt-space-xs font-label-sm text-label-sm text-outline">
+<span>Centroid Coordinates:</span>
+<code class="font-mono bg-surface-container px-space-xs py-0.5 rounded text-on-surface">14.5612° N, 121.0825° E</code>
+<button class="text-primary hover:underline flex items-center gap-0.5">Copy</button>
+</div>
+</div>
+</div>
+<!-- Dedicated ER Trauma Bay Entrance Callout -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Emergency Room &amp; Trauma Bay Gate</span>
+</div>
+<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-space-sm py-0.5 rounded-full font-bold">
+                West Gate 2 Direct Approach
+              </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm text-body-sm font-body-sm pt-space-xs">
+<div>
+<span class="text-on-surface-variant block">Precision Routing Target:</span>
+<span class="font-mono text-on-surface font-bold">14.5618° N, 121.0831° E</span>
+</div>
+<div>
+<span class="text-on-surface-variant block">Clearance Height:</span>
+<span class="text-on-surface font-semibold">3.80 Meters (Full Medic Ambulance)</span>
+</div>
+</div>
+<!-- Night Protocol Warning Notice -->
+<div class="bg-surface-container-high p-space-sm rounded-lg flex items-start gap-space-xs mt-space-xs">
+<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0 mt-0.5">nightlight</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Night Dispatch Protocol (18:00 - 06:00 PHT):</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Post 6:00 PM: ER Bay 2 direct gate approach. Security buzzer active. Do not use Main West Atrium Gate. Ambulance direct roll-in via ramp A.</span>
+</div>
+</div>
+</div>
+<!-- Direct Communication Channels -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-[20px]">call</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">24/7 Trunkline</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">(02) 8643-0000</span>
+<span class="font-label-sm text-label-sm text-secondary font-semibold">Operator Standby</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary text-[20px]">emergency</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Direct ER Triage Desk</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">(02) 8643-0000 / Loc 102</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Dedicated Radio Backup: Ch 4</span>
+</div>
+</div>
+</div>
+<!-- Location Map Visual -->
+<div class="w-full h-48 bg-cover bg-center rounded-xl overflow-hidden relative shadow-inner" data-location="Pasig City General Hospital, M. Eusebio Avenue, Pasig, Philippines" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB219YGPRVTyY9F5KoBWsTu-BnKoZwkTl8H7O-1ExF_SUENwm8P7iSXaql87khdQl97Wq5LlAqy2Y2O1gqasSr605lMznwa36ZjRAZLggbpr-FSgz-GOVS8HDeKQ7qYYl7X1uyZ-PfpilmbcTnlueovdwrrC5onqtlaJHLDbmgeHPRcK5-g5HYSOgWs1trroK8fjm0aDqbu92YUmbtt-JBd-NGggFSZBBrGgfllU1M')">
+<div class="absolute bottom-space-sm left-space-sm bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-space-xs rounded-xl flex items-center gap-space-xs shadow">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">CHO Field Verified Geofence (Radius: 150m)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: 1-Hour Live Operational Beacon Control (5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- Live Beacon Controller Card -->
+<div class="bg-surface-container-low p-space-lg rounded-2xl flex flex-col gap-space-md relative shadow-[0_4px_16px_rgba(10,107,61,0.04)]">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[24px]">sensors</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Operational Beacon</span>
+</div>
+<div class="flex items-center gap-1.5 bg-secondary text-on-secondary px-space-sm py-0.5 rounded-full font-label-sm text-label-sm font-bold">
+<span class="w-2 h-2 rounded-full bg-surface animate-ping"></span>
+              Live (CHO Monitored)
+            </div>
+</div>
+<!-- 60-Minute Guard Warning -->
+<div class="bg-surface-container-highest p-space-sm rounded-xl flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0">timer</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+<strong class="text-on-surface">Live TTL: 60 minutes.</strong> If unverified after 1 hour, Citizen App automatically downgrades status pill to <span class="font-bold text-tertiary">"Call Ahead / Unconfirmed"</span>.
+            </p>
+</div>
+<!-- ER Trauma Status Switch Panel -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">Emergency Room Trauma Status</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Live Intake Policy for Pasig Dispatch 911</span>
+</div>
+<div class="w-12 h-6 bg-secondary rounded-full flex items-center justify-end px-1 cursor-pointer">
+<div class="w-4 h-4 bg-surface rounded-full shadow"></div>
+</div>
+</div>
+<div class="mt-space-xs bg-secondary-fixed/50 px-space-sm py-space-xs rounded-lg flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-on-secondary-container">check_circle</span>
+<span class="font-label-sm text-label-sm font-bold text-on-secondary-container">Accepting High-Acuity Trauma Cases</span>
+</div>
+</div>
+<!-- Inpatient Bed Capacity Real-Time Counters -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-space-sm">
+<span class="font-label-md text-label-md font-bold text-on-surface flex items-center justify-between">
+<span>Inpatient &amp; Critical Beds</span>
+<span class="font-label-sm text-label-sm text-outline font-normal">Auto-syncs via EMR</span>
+</span>
+<div class="grid grid-cols-3 gap-space-sm text-center">
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col">
+<span class="font-headline-md text-headline-md font-bold text-primary">14</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Regular Beds</span>
+<span class="text-[10px] text-secondary font-bold mt-1">Available</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col">
+<span class="font-headline-md text-headline-md font-bold text-tertiary">2</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ICU Beds</span>
+<span class="text-[10px] text-tertiary font-bold mt-1">Limited</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-xl flex flex-col">
+<span class="font-headline-md text-headline-md font-bold text-error">0</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Burn Unit</span>
+<span class="text-[10px] text-error font-bold mt-1">Full / Diverting</span>
+</div>
+</div>
+</div>
+<!-- Diagnostic & Logistics Readiness -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md font-bold text-on-surface">Equipment &amp; Fleet Status</span>
+<div class="flex items-center justify-between py-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary">biotech</span>
+<span class="font-body-sm text-body-sm text-on-surface">CT Scan (64-slice) / X-Ray</span>
+</div>
+<span class="font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-container px-2 py-0.5 rounded font-bold">
+                Fully Operational
+              </span>
+</div>
+<div class="flex items-center justify-between py-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-primary">ambulance</span>
+<span class="font-body-sm text-body-sm text-on-surface">Dedicated Ambulance Bay</span>
+</div>
+<span class="font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded font-bold">
+                2 Units Stationed
+              </span>
+</div>
+</div>
+<!-- Beacon Telemetry Metadata -->
+<div class="flex items-center gap-space-xs text-on-surface-variant bg-surface-container-lowest/60 p-space-sm rounded-xl text-body-sm font-body-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0">history_toggle_off</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Updated 22 minutes ago</span>
+<span class="text-[11px] text-on-surface-variant">Nurse Supervisor M. Reyes via Facility Operator Auth (2FA Token #4928)</span>
+</div>
+</div>
+<!-- Quick Refresh Beacon Button -->
+<button class="w-full py-space-sm bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md rounded-xl flex items-center justify-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+            Confirm &amp; Extend Beacon (Reset 60m TTL)
+          </button>
+</div>
+<!-- Facility Operator On-Duty Quick Contact -->
+<div class="bg-surface-container-low p-space-md rounded-2xl flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px]">badge</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Station Lead on Duty</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Dr. A. Valenzuela, MD</span>
+<span class="text-[11px] text-secondary">Chief Medical Officer (Ext 105)</span>
+</div>
+</div>
+<button class="p-2 hover:bg-surface-container rounded-lg text-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sources & Evidence Panel (Audited Data Lineage) -->
+<div class="bg-surface-container-low p-space-lg rounded-2xl flex flex-col gap-space-md">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[22px]">fact_check</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Verified Sources &amp; Evidence Log</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">All items certified under Pasig City Health Data Ordinance (PCHDO-2023)</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-space-xs">
+<!-- Source 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col justify-between gap-space-sm shadow-[0_2px_8px_rgba(10,107,61,0.03)]">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary font-bold">Primary Authority</span>
+<span class="bg-secondary-fixed text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-[10px] font-bold">100% Match</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">DOH National Health Facility Registry 2024</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">Level 3 Hospital Accreditation Certificate. Valid through Dec 31, 2025.</p>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline pt-space-xs">
+<span>Ref: NHFR-NCR-2024</span>
+<a class="text-primary hover:underline flex items-center gap-0.5 font-bold" href="#">View PDF</a>
+</div>
+</div>
+<!-- Source 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col justify-between gap-space-sm shadow-[0_2px_8px_rgba(10,107,61,0.03)]">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary font-bold">LGU Executive Charter</span>
+<span class="bg-secondary-fixed text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-[10px] font-bold">Official Seal</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">Pasig City Executive Order #12-2023</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">Designation of PCGH as Primary Public Trauma Receiving Facility for Pasig East Corridor.</p>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline pt-space-xs">
+<span>Ref: LGU-EO-12-2023</span>
+<a class="text-primary hover:underline flex items-center gap-0.5 font-bold" href="#">Inspect</a>
+</div>
+</div>
+<!-- Source 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col justify-between gap-space-sm shadow-[0_2px_8px_rgba(10,107,61,0.03)]">
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary font-bold">Ground Verification</span>
+<span class="bg-secondary-fixed text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-[10px] font-bold">GPS Verified</span>
+</div>
+<span class="font-label-md text-label-md font-bold text-on-surface">On-Site CHO GPS Verification Log</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">Calibrated RTK GPS fix on Emergency Ambulance Gate #2. Audited by Inspector J. Delos Santos.</p>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline pt-space-xs">
+<span>Timestamp: 12-Feb-2024</span>
+<a class="text-primary hover:underline flex items-center gap-0.5 font-bold" href="#">Coordinates</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Mini Footer for Legal Compliance & Console Audit Trace -->
+<div class="flex flex-col md:flex-row items-center justify-between py-space-md text-outline font-label-sm text-label-sm gap-space-xs">
+<span>EmergenC Unified Civic Registry Engine • Pasig City Health Office (CHO) • Session Token: #PSG-88219-LIVE</span>
+<span class="text-primary font-semibold">Protected Municipal Healthcare Asset under RA 10173</span>
+</div>
+</div></main></div></body></html>

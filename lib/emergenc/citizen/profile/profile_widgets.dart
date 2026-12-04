@@ -587,7 +587,10 @@ class ProfileAccessRow extends StatelessWidget {
                         style: EcTheme.smallStrong.copyWith(fontSize: 11),
                       ),
                     ),
-                    Text(entry.time, style: EcTheme.tiny.copyWith(fontSize: 10.5)),
+                    Text(
+                      entry.time,
+                      style: EcTheme.tiny.copyWith(fontSize: 10.5),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 1),
@@ -782,7 +785,10 @@ class ProfileTipCard extends StatelessWidget {
                       const SizedBox(height: 1),
                       Text(
                         tip.body,
-                        style: EcTheme.tiny.copyWith(fontSize: 10.5, height: 1.4),
+                        style: EcTheme.tiny.copyWith(
+                          fontSize: 10.5,
+                          height: 1.4,
+                        ),
                       ),
                     ],
                   ),
@@ -1092,7 +1098,10 @@ class ProfileFooter extends StatelessWidget {
                       'This build uses fictional reports, offices and contacts. '
                       'Statuses marked Demo are illustrations, not LGU acknowledgments. '
                       'In a real emergency, call 911.',
-                      style: EcTheme.tiny.copyWith(fontSize: 10.5, height: 1.45),
+                      style: EcTheme.tiny.copyWith(
+                        fontSize: 10.5,
+                        height: 1.45,
+                      ),
                     ),
                   ],
                 ),

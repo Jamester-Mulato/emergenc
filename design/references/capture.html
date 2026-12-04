@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference capture</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #04110a; overflow: hidden; }
+  iframe { display: block; border: 0; background: #f5f7f4; }
+</style>
+</head>
+<body>
+<iframe id="frame" src="about:blank" scrolling="no" title="Reference screen"></iframe>
+<script>
+  const params = new URLSearchParams(location.search);
+  const frame = document.getElementById('frame');
+  const width = Number(params.get('w')) || 1440;
+  const height = Number(params.get('h')) || 900;
+  const zoom = Number(params.get('zoom')) || 1;
+  frame.style.width = width + 'px';
+  frame.style.height = height + 'px';
+  frame.addEventListener('load', () => {
+    try {
+      const doc = frame.contentDocument;
+      const style = doc.createElement('style');
+      style.textContent = '::-webkit-scrollbar{display:none!important}html{scrollbar-width:none!important}body{overscroll-behavior:none!important}';
+      doc.head.appendChild(style);
+      doc.documentElement.style.scrollbarWidth = 'none';
+      if (zoom !== 1) {
+        doc.body.style.zoom = String(zoom);
+        doc.body.style.width = `${100 / zoom}%`;
+      }
+    } catch (error) {}
+  });
+  frame.src = params.get('src') || '';
+</script>
+</body>
+</html>

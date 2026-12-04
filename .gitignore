@@ -53,3 +53,8 @@ supabase/.temp/
 
 # Superpowers execution workspace (scratch)
 .superpowers/sdd/
+
+# Node & build artifacts
+node_modules/
+dist/
+

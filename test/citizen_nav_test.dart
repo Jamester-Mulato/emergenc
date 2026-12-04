@@ -48,9 +48,12 @@ void main() {
 
   testWidgets('Saved items are reachable from Profile', (tester) async {
     await pumpCitizen(tester, const CitizenProfileScreen());
-    expect(find.text('Saved & offline'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 900));
+    tester.view.physicalSize = const Size(390, 2800);
+    await tester.pump();
+    expect(find.text('SAVED & OFFLINE'), findsOneWidget);
     expect(find.text('Open saved items'), findsOneWidget);
-    expect(find.text('Refresh published data'), findsOneWidget);
+    expect(find.text('Medical ID'), findsWidgets);
   });
 
   testWidgets('Saved items include an Assistance tab', (tester) async {
@@ -63,3 +66,4 @@ void main() {
     expect(find.textContaining('Malasakit'), findsWidgets);
   });
 }
+

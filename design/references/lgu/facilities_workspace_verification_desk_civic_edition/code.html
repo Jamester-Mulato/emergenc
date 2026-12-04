@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface":"#e9fef2","on-secondary":"#ffffff","on-tertiary-fixed":"#141f00","primary-fixed":"#9ff5ba","primary-fixed-dim":"#84d8a0","primary":"#00512c","secondary-container":"#7ffba3","on-secondary-fixed":"#00210c","on-secondary-container":"#00743a","error":"#ba1a1a","on-tertiary":"#ffffff","on-error-container":"#93000a","inverse-primary":"#84d8a0","on-primary":"#ffffff","surface-dim":"#cadfd3","surface-container-highest":"#d3e7db","on-background":"#0d1f17","on-primary-container":"#93e9af","surface-container":"#def3e6","secondary":"#006d36","tertiary":"#374c00","surface-tint":"#0d6c3e","on-surface-variant":"#3f4941","inverse-on-surface":"#e1f6e9","surface-bright":"#e9fef2","surface-container-low":"#e4f9ec","primary-container":"#0a6b3d","on-error":"#ffffff","secondary-fixed":"#7ffba3","on-primary-fixed-variant":"#00522d","surface-container-high":"#d8ede1","tertiary-fixed-dim":"#abd550","on-tertiary-container":"#bbe55f","tertiary-container":"#4a6600","secondary-fixed-dim":"#62de8a","outline-variant":"#bec9be","inverse-surface":"#22342c","on-surface":"#0d1f17","on-tertiary-fixed-variant":"#384e00","tertiary-fixed":"#c7f16a","error-container":"#ffdad6","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#005227","on-primary-fixed":"#00210f","background":"#e9fef2","surface-variant":"#d3e7db","outline":"#6f7a70"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-sm":"0.5rem","margin-md":"1.5rem","space-lg":"1.25rem","space-xl":"2rem","margin-lg":"2rem","space-md":"0.875rem","space-xs":"0.25rem","gutter-lg":"1.5rem","gutter":"1.25rem","margin":"1rem"},fontFamily:{"display-lg-mobile":["Plus Jakarta Sans"],"label-sm":["Inter"],"body-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-md":["Inter"],"data-mono":["Inter"],"label-lg":["Inter"],"body-lg":["Inter"],"label-md":["Inter"],"headline-lg":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"]},fontSize:{"display-lg-mobile":["28px",{lineHeight:"36px",letterSpacing:"-0.025em",fontWeight:"800"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.03em",fontWeight:"700"}],"body-sm":["13px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"400"}],"headline-sm":["16px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"700"}],"headline-md":["20px",{lineHeight:"28px",letterSpacing:"-0.015em",fontWeight:"700"}],"headline-lg-mobile":["22px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"700"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"-0.005em",fontWeight:"400"}],"data-mono":["13px",{lineHeight:"18px",letterSpacing:"-0.01em",fontWeight:"500"}],"label-lg":["13px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"400"}],"label-md":["12px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"600"}],"headline-lg":["28px",{lineHeight:"36px",letterSpacing:"-0.02em",fontWeight:"700"}],"display-lg":["36px",{lineHeight:"44px",letterSpacing:"-0.03em",fontWeight:"800"}]}}}}</script></head><body class="bg-[#F4F8F4] text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-[260px] bg-[#EAF4EC] border-r border-[#E1E9E3] z-50 flex flex-col justify-between py-6 px-4"><div class="flex flex-col gap-5"><div class="px-2 flex flex-col gap-2.5"><div class="flex items-center gap-3"><img alt="EmergenC LGU Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAomajoSmC7BYRCL2nqt9E1aCFuvPzypZVHkltG9MWul9A0-_wcF8-rxpLcZaFkCLltufxMf-61uiq7GzYTNYemVZgc-6g7AVr9q3OQ1vSfbB3sAkrzJfarrM3ynabPmLnviwLwaIsW5x84y7f0I5mWJg6aFlwv8SA3TqMcGYP7QJEYyg-3oyZwOXqijA88RBUL2uWnX-J5Jn-JSlzLfKYLDsGXUBmBV0rq7YXdWA"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">EmergenC</span><span class="font-label-sm text-label-sm text-on-surface-variant tracking-normal uppercase">LGU Web Console</span></div></div><div class="px-3 py-2 rounded-xl bg-surface-container-lowest/90 border border-[#D5E5D9] flex items-center gap-2.5 shadow-xs"><div class="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 text-primary"><span class="material-symbols-outlined text-[18px]">account_balance</span></div><div class="flex flex-col min-w-0"><span class="font-label-sm text-[11px] font-bold text-on-surface truncate">Meycauayan CHO</span><span class="font-label-sm text-[10px] text-on-surface-variant truncate">Bulacan · Region III</span></div></div><div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/60 w-fit"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-[10px] text-secondary font-medium tracking-tight">Supabase 14ms latency</span></div></div><nav class="flex flex-col gap-1.5 mt-2" data-active-classes="bg-primary-container text-on-primary font-bold rounded-xl shadow-sm"><a aria-current="page" class="flex items-center justify-between px-3.5 py-2.5 transition-all bg-primary-container text-on-primary font-bold rounded-xl shadow-sm" data-path="facilities" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">local_hospital</span><div class="flex flex-col"><span class="font-label-lg text-label-lg leading-tight">Pasilidad</span><span class="text-[9px] text-on-primary-container font-normal">Facilities Registry</span></div></div><div class="flex items-center gap-1"><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-surface-container-highest text-secondary font-semibold">42</span><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706] font-semibold">3</span></div></a><a class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="assistance" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">volunteer_activism</span><div class="flex flex-col"><span class="font-label-lg text-label-lg leading-tight">Ayuda &amp; Tulong</span><span class="text-[9px] text-on-surface-variant/80 font-normal">Assistance Programs</span></div></div><div class="flex items-center gap-1"><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-surface-container-highest text-secondary font-semibold">18</span><span class="font-label-sm text-[10px] px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#D97706] font-semibold">1</span></div></a><a class="flex flex-col px-3.5 py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[20px]">tune</span><div class="flex flex-col"><span class="font-label-lg text-label-lg leading-tight">Pamamahala</span><span class="text-[9px] text-on-surface-variant/80 font-normal">Governance &amp; TTLs</span></div></div></a></nav><div class="px-3.5 py-3 rounded-2xl bg-surface-container-lowest border border-[#E1E9E3] shadow-[0_10px_30px_-10px_rgba(10,107,61,0.06)]"><div class="flex items-center gap-1.5 mb-1"><span class="material-symbols-outlined text-primary text-[15px]">verified</span><span class="font-label-sm text-[11px] font-bold text-primary">Pinagkakatiwalaang Datos</span></div><p class="font-body-sm text-[11px] leading-[15px] text-[#08170F]/80">Diretsong napupunta sa mobile app ng mamamayan. Walang clinical record na nakatago.</p></div></div><div class="pt-3 border-t border-[#E1E9E3] flex flex-col gap-2.5"><div class="flex items-center gap-2.5 px-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChmuQagqJqdYsKcUJBR0KBZjn5WqfSVXKsuuUesIk8cTsqcoJD44qMmU-813cpqrQtWw5455iDK5pK6aow-yq3OVQk10nnyjnM9BqQHieL34IL_-nXdDdn_MdUGVgNwBxSDVFdFxbcmbm3YB7JYWe4XzisMRJd2RHVI6K1WTriyV4cSyDSQOVvlQqOsEBhXClOR8ep3yooPE25LbkQToMU4IUbpD1e_m7oKvAfig"/><div class="flex flex-col min-w-0 flex-1"><span class="font-label-md text-label-md text-on-surface font-semibold truncate leading-tight">Maria A. Reyes, MD</span><span class="font-label-sm text-[11px] text-on-surface-variant truncate">City Health Officer</span></div></div><div class="flex items-center justify-between px-2 pt-1"><span class="inline-flex items-center gap-1 font-label-sm text-[10px] text-secondary font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-[#16A356]"></span>Naka-duty Ngayon</span><a class="font-label-sm text-[11px] text-on-surface-variant hover:text-error transition-colors flex items-center gap-0.5" data-path="login" href="#"><span class="material-symbols-outlined text-[14px]">logout</span>Sign Out</a></div></div></aside><div class="pl-[260px] min-h-screen"><header class="fixed top-0 left-[260px] right-0 h-16 bg-[#F4F8F4]/90 backdrop-blur-md border-b border-[#E1E9E3] z-40 px-8 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00512c] to-[#16a356] text-white flex items-center justify-center shadow-xs"><span class="material-symbols-outlined text-[18px]">verified_user</span></div><div class="flex flex-col"><span class="font-headline-sm text-[14px] text-on-surface font-bold leading-tight">Tanggapan ng Kalusugan · Lungsod ng Meycauayan</span><span class="font-label-sm text-[10px] text-on-surface-variant font-medium">City Health Office Verification &amp; Public Registry Desk</span></div></div><div class="flex items-center gap-4"><nav class="hidden md:flex items-center gap-5" data-active-classes="text-primary font-bold"><a aria-current="page" class="transition-colors text-primary font-bold flex items-center gap-1 text-[13px]" data-path="facilities" href="#"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Mga Pasilidad</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="assistance" href="#">Ayuda</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="settings" href="#">Panuntunan</a></nav><div class="h-4 w-px bg-outline-variant/40 hidden md:block"></div><div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-secondary-container/60 border border-secondary/20"><span class="w-2 h-2 rounded-full bg-[#16A356] animate-pulse"></span><span class="font-label-sm text-[11px] text-on-secondary-container font-semibold">Live sa Citizen App</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChmuQagqJqdYsKcUJBR0KBZjn5WqfSVXKsuuUesIk8cTsqcoJD44qMmU-813cpqrQtWw5455iDK5pK6aow-yq3OVQk10nnyjnM9BqQHieL34IL_-nXdDdn_MdUGVgNwBxSDVFdFxbcmbm3YB7JYWe4XzisMRJd2RHVI6K1WTriyV4cSyDSQOVvlQqOsEBhXClOR8ep3yooPE25LbkQToMU4IUbpD1e_m7oKvAfig"/></div></header><main class="relative pt-16 bg-[#F4F8F4] min-h-screen p-8"><div class="flex flex-col w-full gap-6">
+<!-- Friendly LGU Civic Greeting Banner with Official Badging -->
+<div class="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#004724] via-[#0a6b3d] to-[#137a47] text-white p-6 shadow-lg">
+<div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="flex items-start gap-4 max-w-3xl">
+<!-- Official LGU Civic Badge -->
+<div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-2 flex flex-col items-center justify-center shrink-0 shadow-inner text-center">
+<span class="material-symbols-outlined text-[26px] text-tertiary-fixed">apartment</span>
+<span class="font-label-sm text-[8px] uppercase font-bold tracking-tight text-white/90 leading-tight">LGU Meyc</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="inline-flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-[#141f00] font-label-sm text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs">
+<span class="material-symbols-outlined text-[13px]">verified</span> Republika ng Pilipinas · Lalawigan ng Bulacan
+          </span>
+<span class="font-data-mono text-[11px] text-white/80">GEO ID: 031418000 · Shift: 08:00 - 17:00</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-extrabold tracking-tight text-white mt-0.5">
+          Mabuhay, Doktora Maria! 👋
+        </h1>
+<p class="font-body-md text-white/90 text-[14px] leading-relaxed">
+          Maligayang pagdating sa <strong class="text-tertiary-fixed font-semibold">City Health Verification Desk</strong>. Narito ang buong listahan ng mga klinika, lying-in, at ospital ng Meycauayan para sa mamamayan. May <strong class="underline decoration-tertiary-fixed decoration-2">3 pasilidad</strong> na kailangan ng iyong kumpirmasyon bago maipakita sa app.
+        </p>
+</div>
+</div>
+<!-- Quick Status Action Pods -->
+<div class="flex items-center flex-wrap sm:flex-nowrap gap-3 shrink-0">
+<div class="flex flex-col px-4 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white">
+<span class="text-[10px] uppercase font-semibold text-white/70">Oras ng Pagsusuri</span>
+<span class="font-data-mono text-headline-sm text-tertiary-fixed font-bold leading-none mt-1">10:42 AM</span>
+<span class="text-[10px] text-white/80 mt-0.5">Lunes · Re-sync bawat 15m</span>
+</div>
+<button class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-tertiary-fixed hover:bg-[#b5e04c] text-[#141f00] font-label-lg text-label-lg font-bold shadow-md transition-all transform hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>Magdagdag ng Pasilidad</span>
+</button>
+</div>
+</div>
+<!-- Decorative subtle emblem glow -->
+<div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/5 pointer-events-none blur-2xl"></div>
+<div class="absolute right-1/4 -top-12 w-44 h-44 rounded-full bg-tertiary-fixed/15 pointer-events-none blur-3xl"></div>
+</div>
+<!-- 3 Madaling Hakbang / Visual Pipeline Tracker for Non-Technical Staff -->
+<div class="rounded-[22px] bg-surface-container-lowest p-5 shadow-[0_8px_24px_-8px_rgba(10,107,61,0.06)] border border-[#E1E9E3]">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 pb-3 border-b border-surface-container-high/60">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">alt_route</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-[16px] font-bold text-on-surface">3 Madaling Hakbang sa Pagpapatunay (Verification Flow)</h2>
+<p class="font-body-sm text-[12px] text-on-surface-variant">Simple at malinaw na proseso para sa lahat ng health desk officers at barangay aides</p>
+</div>
+</div>
+<span class="font-label-sm text-[11px] text-secondary font-semibold bg-surface-container px-3 py-1 rounded-full inline-flex items-center gap-1.5 self-start md:self-auto">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Autoratibong LGU Portal
+    </span>
+</div>
+<!-- Interactive 3-Step Flow Pipeline -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+<!-- Step 1: Tuklasin -->
+<div class="p-4 rounded-2xl bg-surface-container-low border border-surface-container-high flex flex-col justify-between relative group hover:border-primary/40 transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-primary/15 text-primary font-bold text-[13px] flex items-center justify-center">1</span>
+<div>
+<span class="font-label-md text-label-md font-bold text-on-surface block">1. Tuklasin (Discovered)</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">AI Crawler &amp; DOH Sync</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-primary font-data-mono text-[11px] font-bold">3 Bago</span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant/90 mt-2.5">
+        Awtomatikong nakita sa web o DOH master registry. Hinihintay ang pagsusuri ng CHO desk.
+      </p>
+<div class="mt-3 pt-2.5 border-t border-surface-container flex items-center justify-between">
+<span class="text-[11px] font-semibold text-primary inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">smart_toy</span> May AI assist
+        </span>
+<button class="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-0.5">
+          Tingnan <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Step 2: Suriin at Patunayan (Active Alert) -->
+<div class="p-4 rounded-2xl bg-[#FEF3C7]/40 border-2 border-[#F59E0B]/50 flex flex-col justify-between relative shadow-xs">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-[#D97706] text-white font-bold text-[13px] flex items-center justify-center shadow-xs">2</span>
+<div>
+<span class="font-label-md text-label-md font-bold text-[#92400E] block">2. Suriin (Verify by CHO)</span>
+<span class="font-body-sm text-[11px] text-[#B45309]">Desk Review at Tawag</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B]/40 text-[#D97706] font-data-mono text-[11px] font-bold">3 Kailangan</span>
+</div>
+<p class="font-body-sm text-[12px] text-[#92400E] mt-2.5 font-medium">
+        Tawagan ang pasilidad o kumpirmahin ang oras ng ER, telepono, at doktor na nakatalaga.
+      </p>
+<div class="mt-3 pt-2.5 border-t border-[#FCD34D]/60 flex items-center justify-between">
+<span class="text-[11px] font-bold text-[#D97706] inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">priority_high</span> Kailangan ng Aksyon
+        </span>
+<a class="text-[11px] font-bold text-[#B45309] hover:underline inline-flex items-center gap-0.5" href="#urgent-queue">
+          Gawin Ngayon <span class="material-symbols-outlined text-[13px]">arrow_downward</span>
+</a>
+</div>
+</div>
+<!-- Step 3: Live sa Citizen App -->
+<div class="p-4 rounded-2xl bg-[#E8F8EE] border border-[#84D8A0]/60 flex flex-col justify-between relative group hover:border-[#16A356] transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-2.5">
+<span class="w-7 h-7 rounded-full bg-[#16A356] text-white font-bold text-[13px] flex items-center justify-center shadow-xs">3</span>
+<div>
+<span class="font-label-md text-label-md font-bold text-[#065F36] block">3. I-Publish sa Publiko</span>
+<span class="font-body-sm text-[11px] text-[#006D36]">Live sa EmergenC Citizen App</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-[#7FFBA3]/50 text-[#006D36] font-data-mono text-[11px] font-bold">42 Aktibo</span>
+</div>
+<p class="font-body-sm text-[12px] text-[#0A6B3D] mt-2.5">
+        Ligtas at tiyak na nakikita ng bawat residente sa kanilang mapa, telepono, at emergency listahan.
+      </p>
+<div class="mt-3 pt-2.5 border-t border-[#B8ECCE] flex items-center justify-between">
+<span class="text-[11px] font-bold text-[#006D36] inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">cell_tower</span> 87.5% Coverage
+        </span>
+<button class="text-[11px] font-bold text-[#006D36] hover:underline inline-flex items-center gap-0.5">
+          Buksan Mapa <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Urgent Review Queue Visual Callout: 3 Pasilidad ang Kailangan ng Aksyon -->
+<section class="rounded-[22px] bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7]/60 border-2 border-[#F59E0B]/40 p-5 shadow-[0_10px_30px_-10px_rgba(217,119,6,0.12)]" id="urgent-queue">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-[#F59E0B] text-white flex items-center justify-center shrink-0 shadow-sm animate-pulse">
+<span class="material-symbols-outlined text-[24px]">crisis_alert</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-[17px] font-extrabold text-[#92400E]">Atensyon: 3 Pasilidad ang Kailangan ng Aksyon</h2>
+<span class="px-2 py-0.5 rounded-full bg-[#DC2626] text-white font-label-sm text-[10px] font-bold uppercase">Urgente</span>
+</div>
+<p class="font-body-sm text-[12px] text-[#B45309]">Suriin bago mapaso ang 30-day freshness guarantee sa mamamayan ng Meycauayan</p>
+</div>
+</div>
+<span class="font-data-mono text-[11px] text-[#B45309] font-semibold bg-white/70 px-3 py-1.5 rounded-xl border border-[#FCD34D]">
+      Huling pagsusuri: 45 minuto ang nakalipas
+    </span>
+</div>
+<!-- Cards Grid for Urgent Action Items -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Item 1: Phone Conflict -->
+<div class="bg-white rounded-2xl p-4 border border-[#FCD34D] shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-label-sm text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">phone_in_talk</span> Salungat na Telepono
+          </span>
+<span class="text-[11px] font-data-mono text-on-surface-variant">GEO #MEY-019</span>
+</div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">St. Francis of Assisi Maternity Clinic</h3>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Brgy. Pandayan, Provincial Rd.
+        </p>
+<div class="mt-2.5 p-2 rounded-xl bg-surface-container-low text-[11px] text-on-surface leading-tight">
+<span class="font-bold text-[#D97706]">Bakit kailangan ayusin:</span> Magkaiba ang numero sa DOH directory (<span class="font-mono font-semibold">(044) 769-1234</span>) at sa Google Maps profile (<span class="font-mono font-semibold">0917-555-8901</span>).
+        </div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container-high flex items-center gap-2">
+<button class="flex-1 py-2 px-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-label-md text-label-md font-bold text-center transition-all flex items-center justify-center gap-1.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">call</span> Tawagan &amp; I-verify
+        </button>
+</div>
+</div>
+<!-- Item 2: Stale Hours -->
+<div class="bg-white rounded-2xl p-4 border border-[#FCD34D] shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-label-sm text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> Lumang Oras (&gt;60 araw)
+          </span>
+<span class="text-[11px] font-data-mono text-on-surface-variant">GEO #MEY-033</span>
+</div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">Our Lady of Mercy Diagnostic &amp; Clinic</h3>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Brgy. Calvario, St. Francis St.
+        </p>
+<div class="mt-2.5 p-2 rounded-xl bg-surface-container-low text-[11px] text-on-surface leading-tight">
+<span class="font-bold text-[#D97706]">Bakit kailangan ayusin:</span> May ulat sa Facebook page na 8:00 AM - 5:00 PM na lamang ang lab test tuwing Sabado imbes na 24 oras.
+        </div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container-high flex items-center gap-2">
+<button class="flex-1 py-2 px-3 rounded-xl bg-primary-container hover:bg-primary text-white font-label-md text-label-md font-bold text-center transition-all flex items-center justify-center gap-1.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span> Kumpirmahin Oras
+        </button>
+</div>
+</div>
+<!-- Item 3: AI Crawler Candidate Discovery -->
+<div class="bg-white rounded-2xl p-4 border border-secondary/30 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">radar</span> Bagong Tuklas (AI)
+          </span>
+<span class="text-[10px] font-data-mono text-secondary font-bold">42m ago</span>
+</div>
+<h3 class="font-headline-sm text-[15px] font-bold text-on-surface leading-snug">Bulacan Medical Mission Clinic</h3>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Malhacan Road corner McArthur
+        </p>
+<div class="mt-2.5 p-2 rounded-xl bg-secondary-container/20 text-[11px] text-on-surface leading-tight">
+<span class="font-bold text-secondary">Bakit kailangan ayusin:</span> Bagong bukas na outpatient at dialysis unit. 7 fields na-parse, kailangan ng LGU registration sign-off bago maipakita sa app.
+        </div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-container-high flex items-center gap-2">
+<button class="flex-1 py-2 px-3 rounded-xl bg-secondary hover:bg-primary text-white font-label-md text-label-md font-bold text-center transition-all flex items-center justify-center gap-1.5 shadow-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">how_to_reg</span> Suriin &amp; Tanggapin
+        </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Filter, Search, and Display Mode Controls -->
+<div class="flex flex-col gap-3 p-4 rounded-[22px] bg-surface-container-lowest shadow-[0_8px_24px_-8px_rgba(10,107,61,0.06)] border border-[#E1E9E3]">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+<!-- Search Bar with clear Tagalog label helper -->
+<div class="relative flex-1 max-w-xl">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full pl-10 pr-12 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-primary/40 border border-transparent focus:border-primary/20 transition-all" placeholder="Maghanap ng ospital, clinic, barangay health station, o serbisyo..." type="text"/>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+<kbd class="font-data-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant uppercase">⌘K</kbd>
+</div>
+</div>
+<!-- View Toggle: Visual Cards vs Compact Listahan -->
+<div class="flex items-center gap-2 self-end lg:self-auto">
+<span class="font-label-sm text-[11px] text-on-surface-variant font-medium hidden sm:inline">Panoorin:</span>
+<div class="inline-flex p-1 rounded-xl bg-surface-container-low border border-surface-container-high">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-label-md text-[12px] font-bold shadow-xs" type="button">
+<span class="material-symbols-outlined text-[17px]">grid_view</span>
+<span>Visual Cards (Madaling Tingnan)</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-[12px] transition-colors" type="button">
+<span class="material-symbols-outlined text-[17px]">table_rows</span>
+<span>Compact Listahan</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Filter Pills with Tagalog Context -->
+<div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-surface-container-high/60">
+<div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+<span class="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider pr-1">Salain (Filter):</span>
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-[11px] font-bold shadow-xs">Lahat (48)</button>
+<button class="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] font-label-sm text-[11px] font-bold hover:bg-[#FDE68A] transition-colors inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span> May Kailangang Suriin (3)
+      </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-label-sm text-[11px] hover:bg-surface-container transition-colors">
+        🏥 May 24/7 Emergency Room (9)
+      </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-label-sm text-[11px] hover:bg-surface-container transition-colors">
+        🏛️ Barangay Health Station (24)
+      </button>
+<button class="px-3 py-1 rounded-full bg-surface-container-low text-on-surface font-label-sm text-[11px] hover:bg-surface-container transition-colors">
+        👶 Maternity &amp; Lying-In (7)
+      </button>
+</div>
+<div class="flex items-center gap-2 ml-auto">
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label-sm text-[11px] transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">sort</span>
+<span>Pagkakasunod: Kamakailang Na-update</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Visual Facility Cards Stream (Non-Technical & Visual Friendly Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+<!-- Facility Card 1: Meycauayan Doctors Hospital (Full Tertiary Private) -->
+<div class="bg-white rounded-[22px] border border-[#E1E9E3] hover:border-secondary/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div>
+<!-- Card Header Banner with Emergency Badge -->
+<div class="p-5 pb-3 bg-gradient-to-br from-surface-container-lowest to-surface-container-low/60 border-b border-surface-container">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[26px]">local_hospital</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-[10px] font-bold uppercase">Level 2 Hospital</span>
+<span class="text-on-surface-variant text-[11px]">Pribado</span>
+</div>
+<h3 class="font-headline-sm text-[17px] font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                Meycauayan Doctors Hospital
+              </h3>
+</div>
+</div>
+<!-- Live Status Pill -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F8EE] text-[#065F36] border border-[#84D8A0]/40 font-label-sm text-[10px] font-bold shrink-0">
+<span class="w-2 h-2 rounded-full bg-[#16A356] animate-pulse"></span> Live sa App
+          </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant flex items-center gap-1.5 mt-2.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">location_on</span>
+<span>Brgy. Saluysoy, MacArthur Highway · <strong class="font-data-mono text-[11px]">GEO #MEY-001</strong></span>
+</p>
+</div>
+<!-- Live Clinical Telemetry & Capabilities -->
+<div class="p-5 pt-4 flex flex-col gap-3">
+<!-- Prominent Status Pill Grid -->
+<div class="grid grid-cols-2 gap-2">
+<div class="p-2.5 rounded-xl bg-[#E8F8EE] border border-[#84D8A0]/40 flex flex-col">
+<span class="text-[10px] font-bold text-[#065F36] uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">emergency</span> May Bukas na ER 24/7
+            </span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface mt-0.5">12 Bakanteng Kama</span>
+<span class="text-[9px] text-on-surface-variant">Auto-TTL: 24m remaining</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">medical_services</span> ICU &amp; Trauma
+            </span>
+<span class="text-[13px] font-bold text-on-surface mt-0.5">3 Surgeon on Duty</span>
+<span class="text-[9px] text-on-surface-variant">CT Scan Ready</span>
+</div>
+</div>
+<!-- Big Clickable Official Phone Hotline -->
+<div class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">call</span>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-medium">Opisyal na Telepono (Live sa App)</span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface">(044) 815-2000 / 0922-890-1122</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container text-[10px] font-bold">Kumpirmado</span>
+</div>
+<!-- Assistive Tags -->
+<div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">PhilHealth Accredited</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">Hemodialysis Center</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">Blood Bank</span>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="px-5 py-3.5 bg-surface-container-low/50 border-t border-surface-container flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface-variant text-[11px]">
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+<span>Na-verify kaninang 8:30 AM ni Doktora Reyes</span>
+</div>
+<button class="px-3.5 py-1.5 rounded-xl bg-surface-container hover:bg-primary hover:text-white text-primary font-label-md text-label-md font-bold transition-all inline-flex items-center gap-1 shadow-2xs" type="button">
+<span>Buksan ang Rekord</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Facility Card 2: Meycauayan CHO Super Health Center (Flagship Public) -->
+<div class="bg-white rounded-[22px] border-2 border-primary/20 hover:border-primary shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div>
+<!-- Card Header Banner with Official LGU Badge -->
+<div class="p-5 pb-3 bg-gradient-to-br from-[#E8F8EE]/70 to-surface-container-lowest border-b border-[#D5E5D9]">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[26px]">medical_services</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[10px] font-bold uppercase tracking-wider">Flagship LGU Center</span>
+<span class="text-secondary text-[11px] font-bold">Pampubliko (Libre)</span>
+</div>
+<h3 class="font-headline-sm text-[17px] font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                Meycauayan CHO Super Health Center
+              </h3>
+</div>
+</div>
+<!-- Live Status Pill -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F8EE] text-[#065F36] border border-[#84D8A0]/40 font-label-sm text-[10px] font-bold shrink-0">
+<span class="w-2 h-2 rounded-full bg-[#16A356] animate-pulse"></span> Live sa App
+          </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant flex items-center gap-1.5 mt-2.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">location_on</span>
+<span>Brgy. Camalig, City Hall Complex · <strong class="font-data-mono text-[11px]">GEO #MEY-LGU-01</strong></span>
+</p>
+</div>
+<!-- Live Capabilities -->
+<div class="p-5 pt-4 flex flex-col gap-3">
+<!-- Status Pill Grid -->
+<div class="grid grid-cols-2 gap-2">
+<div class="p-2.5 rounded-xl bg-[#E8F8EE] border border-[#84D8A0]/40 flex flex-col">
+<span class="text-[10px] font-bold text-[#065F36] uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">ambulance</span> 2 Ambulansya Nakatalaga
+            </span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface mt-0.5">Basic ER Standby</span>
+<span class="text-[9px] text-secondary font-medium">GPS Fleet Telemetry OK</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">vaccines</span> Konsulta &amp; Bakuna
+            </span>
+<span class="text-[13px] font-bold text-on-surface mt-0.5">Lunes - Biyernes (8-5)</span>
+<span class="text-[9px] text-on-surface-variant">Doktor &amp; Midwife Available</span>
+</div>
+</div>
+<!-- Big Phone Hotline -->
+<div class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">call</span>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-medium">LGU CHO Hotline (Libre)</span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface">(044) 323-5566 / LGU Local 112</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed-variant text-[10px] font-bold">Direktang Linya</span>
+</div>
+<!-- Assistive Tags -->
+<div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container/40 text-on-secondary-container font-medium">Libreng Gamot &amp; Botika</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">TB-DOTS Clinic</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">Dental Unit</span>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="px-5 py-3.5 bg-surface-container-low/50 border-t border-surface-container flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface-variant text-[11px]">
+<span class="material-symbols-outlined text-[14px] text-secondary">sync</span>
+<span>Awtomatikong naka-sync sa City Hall Dispatch</span>
+</div>
+<button class="px-3.5 py-1.5 rounded-xl bg-primary text-white hover:bg-[#004724] font-label-md text-label-md font-bold transition-all inline-flex items-center gap-1 shadow-2xs" type="button">
+<span>Buksan ang Rekord</span>
+<span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Facility Card 3: St. Francis Maternity (NEEDS ATTENTION - PHONE CONFLICT) -->
+<div class="bg-white rounded-[22px] border-2 border-[#F59E0B] shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div>
+<!-- Card Header Banner with Warning Alert -->
+<div class="p-5 pb-3 bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7]/40 border-b border-[#FCD34D]">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-[#FEF3C7] text-[#D97706] border border-[#F59E0B]/30 flex items-center justify-center shrink-0 shadow-xs">
+<span class="material-symbols-outlined text-[26px]">pregnant_woman</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-label-sm text-[10px] font-bold uppercase">Maternity Lying-In</span>
+<span class="text-on-surface-variant text-[11px]">Pribado</span>
+</div>
+<h3 class="font-headline-sm text-[17px] font-bold text-on-surface group-hover:text-[#D97706] transition-colors leading-snug">
+                St. Francis of Assisi Maternity Clinic
+              </h3>
+</div>
+</div>
+<!-- Action Needed Pill -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] font-label-sm text-[10px] font-bold shrink-0 animate-pulse">
+<span class="w-2 h-2 rounded-full bg-[#D97706]"></span> Kailangang Suriin
+          </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant flex items-center gap-1.5 mt-2.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">location_on</span>
+<span>Brgy. Pandayan, Provincial Rd. · <strong class="font-data-mono text-[11px]">GEO #MEY-019</strong></span>
+</p>
+</div>
+<!-- Attention Reason Callout -->
+<div class="p-5 pt-4 flex flex-col gap-3">
+<div class="p-3 rounded-xl bg-[#FEF3C7] border border-[#FCD34D] text-[#92400E] flex flex-col gap-1">
+<div class="flex items-center gap-1.5 font-bold text-[12px]">
+<span class="material-symbols-outlined text-[16px] text-[#D97706]">warning</span>
+<span>Salungat ang numero ng telepono:</span>
+</div>
+<p class="text-[11px] leading-tight">
+            Nakalagay sa DOH: <span class="font-mono font-semibold">(044) 769-1234</span> · Nakalagay sa Google: <span class="font-mono font-semibold">0917-555-8901</span>. Tawagan ang klinika upang mai-save ang tamang hotline bago tumawag ang buntis na pasyente.
+          </p>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase">Panganganak (Normal)</span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface mt-0.5">2 Delivery Beds</span>
+<span class="text-[9px] text-on-surface-variant">Lisensyadong Kumadrona</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase">Emergency Trauma</span>
+<span class="text-[13px] font-semibold text-on-surface mt-0.5">Wala (Outpatient)</span>
+<span class="text-[9px] text-[#D97706]">Transfer to Meyc Doctors</span>
+</div>
+</div>
+<!-- Current Live in App Banner (Safe Fallback) -->
+<div class="flex items-center justify-between text-[11px] px-2 text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-secondary">check</span> Nakadisplay pa rin ang lumang snapshot sa app
+          </span>
+<span class="font-data-mono text-[10px] text-[#D97706] font-bold">Mapapaso sa 48 oras</span>
+</div>
+</div>
+</div>
+<!-- Card Action Footer with High Priority Button -->
+<div class="px-5 py-3.5 bg-[#FFFBEB] border-t border-[#FCD34D] flex items-center justify-between">
+<span class="text-[11px] font-bold text-[#92400E] flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">pending</span> Tawagan ang Desk
+      </span>
+<button class="px-4 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-label-md text-label-md font-bold transition-all inline-flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">rule</span>
+<span>Suriin at I-verify</span>
+</button>
+</div>
+</div>
+<!-- Facility Card 4: Perez Barangay Health Station (Draft / Non-Technical Friendly) -->
+<div class="bg-white rounded-[22px] border border-[#E1E9E3] hover:border-secondary/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div>
+<!-- Card Header Banner -->
+<div class="p-5 pb-3 bg-surface-container-low/50 border-b border-surface-container">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">health_and_safety</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm text-[10px] font-bold uppercase">Barangay Station (BHS)</span>
+<span class="text-on-surface-variant text-[11px]">Pampubliko</span>
+</div>
+<h3 class="font-headline-sm text-[17px] font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                Perez Barangay Health Station
+              </h3>
+</div>
+</div>
+<!-- Draft / Unpublished Pill -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-[10px] font-semibold shrink-0">
+<span class="material-symbols-outlined text-[12px]">visibility_off</span> Hindi Pa Live
+          </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant flex items-center gap-1.5 mt-2.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">location_on</span>
+<span>Brgy. Perez, Perez Community Hall · <strong class="font-data-mono text-[11px]">GEO #MEY-BHS-04</strong></span>
+</p>
+</div>
+<div class="p-5 pt-4 flex flex-col gap-3">
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container text-on-surface text-[12px]">
+<span class="font-bold text-primary">Status:</span> Binuo kahapon ni Operator Santos. Nakasaad: Primary triage, BHW Midwife on duty (8:00 AM - 5:00 PM). Hinihintay ang CHO approval para lumabas sa Mapa.
+        </div>
+<div class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">contact_phone</span>
+<div class="flex flex-col">
+<span class="text-[10px] text-on-surface-variant uppercase font-medium">BHW Desk Number</span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface">0918-123-4567</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant text-[10px]">Barangay Hall</span>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">First Aid</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">Bakuna sa Sanggol</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant">Blood Pressure Check</span>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="px-5 py-3.5 bg-surface-container-low/50 border-t border-surface-container flex items-center justify-between">
+<span class="text-[11px] text-on-surface-variant">Kailangan ng 1-click verify</span>
+<button class="px-3.5 py-1.5 rounded-xl bg-primary text-white hover:bg-[#004724] font-label-md text-label-md font-bold transition-all inline-flex items-center gap-1 shadow-2xs" type="button">
+<span class="material-symbols-outlined text-[16px]">send_and_archive</span>
+<span>I-verify at I-publish</span>
+</button>
+</div>
+</div>
+<!-- Facility Card 5: Our Lady of Mercy (NEEDS ATTENTION - STALE HOURS) -->
+<div class="bg-white rounded-[22px] border border-[#F59E0B]/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div>
+<!-- Card Header Banner -->
+<div class="p-5 pb-3 bg-gradient-to-br from-[#FFFBEB] to-surface-container-lowest border-b border-[#FCD34D]/60">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">biotech</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-[10px] font-bold uppercase">Klinika &amp; Laboratoryo</span>
+<span class="text-on-surface-variant text-[11px]">Pribado</span>
+</div>
+<h3 class="font-headline-sm text-[17px] font-bold text-on-surface group-hover:text-primary transition-colors leading-snug">
+                Our Lady of Mercy Diagnostic Center
+              </h3>
+</div>
+</div>
+<!-- Status Pill -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/50 font-label-sm text-[10px] font-bold shrink-0">
+<span class="w-2 h-2 rounded-full bg-[#D97706]"></span> Lumang Oras
+          </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant flex items-center gap-1.5 mt-2.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">location_on</span>
+<span>Brgy. Calvario, St. Francis St. · <strong class="font-data-mono text-[11px]">GEO #MEY-033</strong></span>
+</p>
+</div>
+<div class="p-5 pt-4 flex flex-col gap-3">
+<div class="p-2.5 rounded-xl bg-[#FEF3C7]/40 border border-[#FCD34D]/50 text-[#92400E] text-[11px]">
+<span class="font-bold">Paalala sa Opisyal:</span> Hindi pa nakumpirma ang oras ng operasyon sa huling 45 araw. Mangyaring tawagan upang matiyak kung bukas sa Sabado at Linggo.
+        </div>
+<div class="grid grid-cols-2 gap-2">
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase">X-Ray &amp; Blood Chem</span>
+<span class="text-[13px] font-bold text-on-surface mt-0.5">Kumpleto</span>
+<span class="text-[9px] text-on-surface-variant">Release: Same-day</span>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col">
+<span class="text-[10px] font-bold text-on-surface-variant uppercase">Emergency Room</span>
+<span class="text-[13px] font-semibold text-on-surface mt-0.5">Wala (Outpatient)</span>
+<span class="text-[9px] text-on-surface-variant">Clinic Only</span>
+</div>
+</div>
+<div class="p-2.5 rounded-xl bg-surface-container-lowest border border-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">call</span>
+<span class="font-data-mono text-[13px] font-bold text-on-surface">(044) 299-8800</span>
+</div>
+<span class="text-[10px] text-on-surface-variant font-medium">Calvario Branch</span>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="px-5 py-3.5 bg-surface-container-low/50 border-t border-surface-container flex items-center justify-between">
+<span class="text-[11px] text-[#B45309] font-medium">45 araw nang walang re-check</span>
+<button class="px-3.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white font-label-md text-label-md font-bold transition-all inline-flex items-center gap-1 shadow-2xs" type="button">
+<span class="material-symbols-outlined text-[16px]">published_with_changes</span>
+<span>I-update ang Oras</span>
+</button>
+</div>
+</div>
+<!-- Facility Card 6: Legacy Malhacan Urgent Care (WITHDRAWN / DECOMMISSIONED) -->
+<div class="bg-white/80 rounded-[22px] border border-[#FCA5A5] shadow-xs flex flex-col justify-between overflow-hidden opacity-85 hover:opacity-100 transition-all">
+<div>
+<!-- Card Header Banner -->
+<div class="p-5 pb-3 bg-[#FEE2E2]/30 border-b border-[#FECACA]">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-2xl bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">block</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#DC2626] font-label-sm text-[10px] font-bold uppercase">Nakasara / Inalis</span>
+<span class="text-on-surface-variant text-[11px]">Dating Klinika</span>
+</div>
+<h3 class="font-headline-sm text-[17px] font-bold text-on-surface/75 line-through leading-snug">
+                Legacy Malhacan Urgent Care Center
+              </h3>
+</div>
+</div>
+<!-- Withdrawn Pill -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[#DC2626] font-label-sm text-[10px] font-bold shrink-0">
+<span class="material-symbols-outlined text-[12px]">cancel</span> Inalis sa App
+          </span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant flex items-center gap-1.5 mt-2.5">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">location_on</span>
+<span>Brgy. Malhacan, Old Market Road · <strong class="font-data-mono text-[11px]">GEO #MEY-ARC-02</strong></span>
+</p>
+</div>
+<div class="p-5 pt-4 flex flex-col gap-3">
+<div class="p-3 rounded-xl bg-[#FEE2E2]/40 border border-[#FECACA] text-[#991B1B] text-[11px] leading-tight">
+<span class="font-bold">Audit Note:</span> Nagpalit ng lokasyon at tinapos ang DOH operational permit noong Oktubre 14. Hindi na makikita sa mobile app ng mamamayan upang maiwasan ang maling pagtakbo sa saradong pasilidad.
+        </div>
+<div class="p-2.5 rounded-xl bg-surface-container-low text-on-surface-variant text-[12px] flex items-center justify-between">
+<span>Decommissioned by CHO Inspection Team</span>
+<span class="font-data-mono text-[11px] font-bold text-error">Status: Terminated</span>
+</div>
+</div>
+</div>
+<!-- Card Action Footer -->
+<div class="px-5 py-3.5 bg-[#FEE2E2]/20 border-t border-[#FECACA] flex items-center justify-between">
+<span class="text-[11px] text-on-surface-variant">Inalis noong Oktubre 14</span>
+<button class="px-3.5 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface-variant font-label-md text-label-md transition-colors" type="button">
+        Tingnan ang Audit Log
+      </button>
+</div>
+</div>
+</div>
+<!-- Interactive Pagination & Counter -->
+<div class="px-6 py-4 rounded-2xl bg-surface-container-lowest border border-[#E1E9E3] flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+<div class="flex items-center gap-2 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span>Ipinapakita: <strong>6 sa 48</strong> rehistradong pasilidad pangkalusugan sa Meycauayan</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface disabled:opacity-40 flex items-center gap-1 text-[12px]" disabled="">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span> Nakaraan
+    </button>
+<button class="w-8 h-8 rounded-xl bg-primary text-white font-label-sm text-[12px] font-bold flex items-center justify-center shadow-xs">1</button>
+<button class="w-8 h-8 rounded-xl hover:bg-surface-container text-on-surface-variant font-label-sm text-[12px] flex items-center justify-center transition-colors">2</button>
+<button class="w-8 h-8 rounded-xl hover:bg-surface-container text-on-surface-variant font-label-sm text-[12px] flex items-center justify-center transition-colors">3</button>
+<button class="px-3 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center gap-1 text-[12px] transition-colors">
+      Susunod <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- LGU Protocol Footnote Card with Official Tagalog / English Policy -->
+<div class="p-5 rounded-[22px] bg-gradient-to-r from-surface-container-low to-surface-container border border-[#D5E5D9] flex items-start gap-4 shadow-xs">
+<div class="w-10 h-10 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+<span class="material-symbols-outlined text-[22px]">policy</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-label-md text-label-md text-primary font-bold">Patakaran ng Meycauayan City Health Office: 60-Minute Telemetry TTL</span>
+<span class="px-2 py-0.2 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-[10px] font-bold">Standard Protocol</span>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant leading-relaxed">
+      Ang mobile app ng mga mamamayan ay nagpapakita ng emergency room status at dami ng bakanteng kama sa loob lamang ng <strong>60 minuto</strong>. Kung lumagpas ng 1 oras na walang bagong update mula sa health desk officer, kusa itong babalik sa babalang <em>"Tumawag muna bago magtungo upang matiyak ang kasalukuyang surge status"</em> upang protektahan ang buhay ng ating mga kababayan.
+    </p>
+</div>
+</div>
+</div></main></div></body></html>

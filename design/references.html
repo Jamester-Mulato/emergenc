@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergenC — Reference surfaces</title>
+<meta name="description" content="The LGU console and citizen app references, presented side by side.">
+<link rel="stylesheet" href="references.css">
+</head>
+<body class="ref-page" data-mode="both">
+<div class="ref-ambient" aria-hidden="true"></div>
+<div class="ref-grid" aria-hidden="true"></div>
+
+<header class="ref-top">
+  <div class="ref-brand">
+    <img src="assets/brand/emergenc_app_icon.svg" alt="">
+    <span class="ref-brand-name">EmergenC</span>
+    <span class="ref-brand-chip">Reference surfaces</span>
+  </div>
+
+  <div class="ref-modes" role="group" aria-label="Reference view">
+    <button type="button" class="is-active" data-mode-btn="both">Both</button>
+    <button type="button" data-mode-btn="lgu">LGU console</button>
+    <button type="button" data-mode-btn="citizen">Citizen app</button>
+  </div>
+
+  <div class="ref-tools">
+    <span class="ref-count"><b data-counter>01</b><span>/ 06</span></span>
+    <button type="button" class="ref-icon" data-pause aria-label="Pause the tour" title="Pause (Space)">
+      <span class="ref-pause-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <button type="button" class="ref-icon" data-fullscreen aria-label="Fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="ref-stage" data-stage>
+  <section class="ref-col ref-col--lgu" aria-label="LGU console reference">
+    <div class="ref-col-head">
+      <span class="ref-kicker"><i></i>LGU console</span>
+      <b data-lgu-name>Facilities master registry</b>
+    </div>
+
+    <div class="browser-frame">
+      <div class="browser-chrome" aria-hidden="true">
+        <span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span>
+        <span class="browser-url"><span class="lock"></span>cho.cabadbaran.gov.ph</span>
+        <span class="browser-live"><i></i>LIVE REFERENCE</span>
+      </div>
+      <div class="browser-viewport">
+        <img data-lgu-img src="assets/references/lgu-registry.png" alt="LGU facilities master registry reference">
+        <span class="screen-sheen" aria-hidden="true"></span>
+      </div>
+      <span class="frame-tag">City Health Office</span>
+    </div>
+
+    <div class="ref-caption">
+      <p data-lgu-caption>The city’s single source of truth — verified records, a review queue, and live status.</p>
+      <span class="ref-caption-rule" aria-hidden="true"></span>
+      <span class="ref-caption-meta">Desktop · 1531 × 1600 reference</span>
+    </div>
+  </section>
+
+  <div class="ref-bridge" aria-hidden="true">
+    <span class="bridge-line"></span>
+    <span class="bridge-dot"></span>
+    <span class="bridge-text">one verified record</span>
+    <span class="bridge-dot"></span>
+    <span class="bridge-line"></span>
+  </div>
+
+  <section class="ref-col ref-col--citizen" aria-label="Citizen app reference">
+    <div class="ref-col-head">
+      <span class="ref-kicker"><i></i>Citizen app</span>
+      <b data-citizen-name>Care near you</b>
+    </div>
+
+    <div class="phone-frame">
+      <span class="phone-button left" aria-hidden="true"></span>
+      <span class="phone-button right" aria-hidden="true"></span>
+      <div class="phone-screen">
+        <img data-citizen-img src="assets/references/citizen-care.png" alt="Citizen care reference">
+        <span class="screen-sheen" aria-hidden="true"></span>
+      </div>
+      <span class="frame-tag">Resident</span>
+    </div>
+
+    <div class="ref-caption ref-caption--phone">
+      <p data-citizen-caption>The resident’s calm entry point — verified facilities and the nearest ER.</p>
+      <span class="ref-caption-rule" aria-hidden="true"></span>
+      <span class="ref-caption-meta">Mobile · 480 × 1600 reference</span>
+    </div>
+  </section>
+</main>
+
+<footer class="ref-bottom">
+  <div class="ref-progress" aria-hidden="true"><i data-progress></i></div>
+  <nav class="ref-stops" data-stops aria-label="Reference stops"></nav>
+  <div class="ref-foot">
+    <span>One city. Two surfaces. Real interface references.</span>
+    <span class="ref-auto"><i></i><b data-auto-label>Auto tour · 9s</b></span>
+  </div>
+</footer>
+
+<div class="present-gate" data-present hidden>
+  <div class="present-card">
+    <img src="assets/brand/emergenc_app_icon.svg" alt="">
+    <span class="present-kicker">EmergenC · Reference surfaces</span>
+    <h2>Present the<br>real interfaces.</h2>
+    <p>One click enters fullscreen. The tour then moves through the LGU console and citizen app, side by side.</p>
+    <button type="button" class="present-cta" data-present-go>Enter fullscreen</button>
+    <button type="button" class="present-skip" data-present-skip>View inline</button>
+  </div>
+</div>
+
+<div class="ref-hint" data-hint><span class="hint-key">←</span><span class="hint-key">→</span> move · <span class="hint-key">F</span> fullscreen · hover to pause</div>
+
+<script src="references.js"></script>
+</body>
+</html>
