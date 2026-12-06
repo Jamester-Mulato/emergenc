@@ -41,7 +41,7 @@
     /* Citizen — the exact Stitch source in the phone. */
     {
       phase: 'citizen', kicker: 'Citizen · Care', title: 'Care near you',
-      source: 'references/citizen/care_emergency_health_triage/code.html',
+      source: 'stitch_emergenc_citizen_portal/care_emergency_health_triage/code.html',
       features: [
         { name: 'Search care', body: 'Facility, service, or need — the resident’s first question.', label: 'Search', rect: [.04, .14, .92, .08] },
         { name: 'Find the right service', body: 'Emergency, maternity, dialysis, or a barangay health station.', label: 'Filters', rect: [.04, .24, .92, .07] },
@@ -50,7 +50,7 @@
     },
     {
       phase: 'citizen', kicker: 'Citizen · Facility', title: 'Facility detail',
-      source: 'references/citizen/facility_details_pasig_city_general_hospital/code.html',
+      source: 'stitch_emergenc_citizen_portal/facility_details_pasig_city_general_hospital/code.html',
       features: [
         { name: 'City-verified', body: 'The record says who confirmed it and when — before the trip.', label: 'Verified', rect: [.04, .08, .92, .09] },
         { name: 'Know before you go', body: 'Trauma, ICU, and ER capacity in plain language.', label: 'Capacity', rect: [.04, .36, .92, .18] },
@@ -59,7 +59,7 @@
     },
     {
       phase: 'citizen', kicker: 'Citizen · Map', title: 'Health map',
-      source: 'references/citizen/map_spatial_care_finder/code.html',
+      source: 'stitch_emergenc_citizen_portal/map_spatial_care_finder/code.html',
       features: [
         { name: '14 nearby', body: 'Every pin is a verified record, not a scraped place.', label: 'Nearby', rect: [.04, .07, .6, .07] },
         { name: 'Filter by need', body: '24/7 ER, maternity, or all — the map answers the need.', label: 'Filters', rect: [.04, .15, .92, .07] },
@@ -68,7 +68,7 @@
     },
     {
       phase: 'citizen', kicker: 'Citizen · Saved', title: 'Saved & offline',
-      source: 'references/citizen/saved_records_emergency_cache/code.html',
+      source: 'stitch_emergenc_citizen_portal/saved_records_emergency_cache/code.html',
       features: [
         { name: 'Ready offline', body: 'A saved pack keeps the record when the signal drops.', label: 'Offline pack', rect: [.04, .1, .92, .18] },
         { name: 'The places you keep', body: 'Saved facilities, assistance, and the people to call.', label: 'Saved', rect: [.04, .38, .92, .14] },
@@ -77,7 +77,7 @@
     },
     {
       phase: 'citizen', kicker: 'Citizen · You', title: 'You, in one place',
-      source: 'references/citizen/you_saved_care_offline_pack/code.html',
+      source: 'stitch_emergenc_citizen_portal/you_saved_care_offline_pack/code.html',
       features: [
         { name: 'Your profile', body: 'The number the city can reach, and the record behind it.', label: 'Profile', rect: [.04, .08, .92, .17] },
         { name: 'People to call', body: 'Emergency contacts and the hotlines that matter.', label: 'Contacts', rect: [.04, .34, .92, .18] },
@@ -86,7 +86,7 @@
     },
     {
       phase: 'citizen', kicker: 'Citizen · SOS', title: 'SOS dispatch',
-      source: 'references/citizen/sos_emergency_guided_first_aid/code.html',
+      source: 'stitch_emergenc_citizen_portal/sos_emergency_guided_first_aid/code.html',
       features: [
         { name: '911 stays the call', body: 'One tap to the emergency line — no case, no tracking.', label: 'Call 911', rect: [.06, .1, .88, .2] },
         { name: 'The nearest ER', body: 'The verified facility and the entrance, right under the call.', label: 'Nearest ER', rect: [.04, .39, .92, .17] },
