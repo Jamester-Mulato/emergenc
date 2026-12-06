@@ -16,9 +16,9 @@ emergency channel.
 
 </div>
 
-| Citizen care | Facility record | LGU facilities |
+| Citizen assistance | Facility record | LGU facilities |
 | --- | --- | --- |
-| ![Citizen care](design/stitch_emergenc_citizen_portal/civic_health_triage/screen.png) | ![Facility record](design/stitch_emergenc_citizen_portal/facility_record_pasig_city_general_hospital/screen.png) | ![LGU facilities](design/stitch_emergenc_citizen_portal/facilities_verification_publishing_directory/screen.png) |
+| ![Citizen assistance](design/stitch_emergenc_citizen_portal/assistance_civic_health_programmes/screen.png) | ![Facility record](design/stitch_emergenc_citizen_portal/facility_record_pasig_city_general_hospital/screen.png) | ![LGU facilities](design/stitch_emergenc_citizen_portal/facilities_verification_publishing_directory/screen.png) |
 
 ## Why it exists
 
